@@ -36,8 +36,8 @@ views.locked = id => {
   const t = checkById.get(id)
   if (!t) return home()
   const next = t.units.find(u => !did(u.join(':')))
-  return card('پیش‌نیاز ادامهٔ مسیر', '<p>برای دسترسی به درس‌های بعدی، در آزمون «' + esc(t.title) +
-    '» دست‌کم ۸۰٪ بگیر. اگر آماده‌ای می‌توانی مستقیم امتحان بدهی.</p>' +
+  return card('پیش‌نیاز ادامهٔ مسیر', illustratedState('blocked', 'برای دسترسی به درس‌های بعدی، در آزمون «' + esc(t.title) +
+    '» دست‌کم ۸۰٪ بگیر. اگر آماده‌ای می‌توانی مستقیم امتحان بدهی.') +
     (next && !t.final ? unitRow(...next, 'درس پیشنهادی') : '') + checkControls(t) +
     btn('نقشهٔ مسیر', 'go', ['path'], 'quiet') + btn('تنظیم قفل آزمون', 'go', ['settings'], 'quiet'))
 }

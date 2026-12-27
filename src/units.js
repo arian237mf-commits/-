@@ -182,7 +182,7 @@ const UNIT = {
     ids: () => [], info: () => ({ title: 'مرور فعال' }),
     steps(id) {
       const qs = dueCards().map(id => { try { return askCard(id) } catch { return null } }).filter(Boolean).slice(0, Number(id) || 20)
-      return qs.length ? qs.map(q => ({ title: 'به یاد بیاور', q })) : [{ title: 'مرور', html: '<p>الان چیزی برای مرور نیست.</p>' }]
+      return qs.length ? qs.map(q => ({ title: 'به یاد بیاور', q })) : [{ title: 'مرور', html: illustratedState('noReviews', 'الان چیزی برای مرور نیست.') }]
     }
   }
 }

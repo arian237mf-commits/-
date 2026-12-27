@@ -1,30 +1,21 @@
 'use strict'
 
-const brand = '<span class="brand" dir="ltr"><svg viewBox="0 0 40 60" aria-hidden="true"><path d="M2 54V20q0-4 4-6L37 0zm35-48v32q0 4-4 6L2 60Z"/></svg>LISAN</span>'
+const brand = '<span class="brand" role="img" aria-label="لسان"><span class="brand-full">' +
+  LisanMotion.logo() + '</span><span class="brand-compact">' + LisanMotion.logo(true) + '</span></span>'
 function navigation() {
   return brand + NAV.map(([v, f, a]) => btn(icon(v) + '<span>' + (state.set.arabic ? a : f) +
     '</span>', 'go', [v], (PARENT[view] || view) === v ? 'on' : '')).join('')
 }
 function topbar() {
-  return '<header class="topbar">' + btn(icon('me') + '<span class="sr">من</span>', 'go', ['me'], 'quiet') +
-    brand + btn(icon('settings') + '<span class="sr">تنظیمات</span>', 'go', ['settings'], 'quiet') + '</header>'
+  return '<header class="topbar">' + brand + '<div class="topbar-tools">' + themeSelect() +
+    btn(icon('me') + '<span class="sr">من</span>', 'go', ['me'], 'quiet') +
+    btn(icon('settings') + '<span class="sr">تنظیمات</span>', 'go', ['settings'], 'quiet') + '</div></header>'
 }
-const deskTools = () => '<div class="desk-tools">' + btn(icon('me') + '<span class="sr">من</span>', 'go', ['me'], 'quiet') +
-  btn(icon('settings') + '<span class="sr">تنظیمات</span>', 'go', ['settings'], 'quiet') + '</div>'
-const seals = [
-  'M12 21q3-7 0-14M2 9q4-6 10-2 5-5 10 1M4 14q0-7 8-7 7-1 8 6M6 3q5-1 6 4 0-4 6-5M7 21h11',
-  'M2 21V10h4v11m12 0V10h4v11M1 21h22M6 11h12M8 11Q5 7 12 3q7 4 4 8M10 21v-4q2-5 4 0v4M4 6v3m16-3v3',
-  'M12 17V2L4 14h8m2-8 5 8h-5M2 17h20l-4 3H6ZM3 22h18',
-  'M2 21h20M4 20V9l2-5 2 5v11m1-7q5-10 10 0v7M14 7V4m-5 11h10m-7 5v-2q2-3 4 0v2',
-  'M12 9Q4-2 4 6q0 3 5 6-10 0-6 5 3 3 8-2-4 9 1 7 4 0 1-7 6 8 9 1 0-3-7-4 9-5 4-9-4 0-7 6Zm2 3a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
-  'M3 20q9 1 13-6l3-5 3-1-3-2q-3-2-6 4L3 3l1 5 5 6Zm8-6L3 8m4 9-5-1',
-  'M20 15A9 9 0 0 1 9 3a9.5 9.5 0 1 0 11 12Zm-4-8h5m-2.5-2.5v5'
-]
 function dayStamp(i) {
   const d = new Date()
   d.setDate(d.getDate() - (d.getDay() + 1) % 7 + i)
   const active = !!state.sessions[today(d)]
-  const seal = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${seals[i]}"/></svg>`
+  const seal = '<span class="day-mark">' + kitIcon(lisanArt.days[i]) + '</span>'
   return '<div class="stamp' + (today(d) === today() ? ' current' : '') + (active ? ' studied' : '') + '">' +
     seal + '<span>' + d.toLocaleDateString('fa-IR', { weekday: 'long' }) + '<small>' +
     d.toLocaleDateString('fa-IR', { day: 'numeric', month: 'long' }) + (active ? ' ✓' : '') + '</small></span></div>'
@@ -43,8 +34,8 @@ function todayDesk(plan) {
   const action = next ? ['open', [next.kind, next.id]] : ['go', ['practice']]
   const period = '<span>' + fa(minutes) + (limit ? ' از ' + fa(limit) : '') + ' دقیقه</span>'
   const hero = `<div class="today-title"><h1>${state.set.arabic ? 'برنامج اليوم' : 'برنامهٔ امروز'}</h1>
-    <div class="meter">${limit ? `<progress aria-label="زمان فعال امروز" value="${Math.min(limit, minutes)}" max="${limit}"></progress>` : ''}${period}</div></div>
-    <section class="hero etching"><div class="city" aria-hidden="true"></div><div class="hero-copy">
+    <time datetime="${today()}">${new Date().toLocaleDateString('fa-IR', { weekday: 'long', month: 'long', day: 'numeric' })}</time></div>
+    <section class="hero etching">${artImage(lisanArt.sections.home, 'city', lisanArt.sections.heritageHome[0])}<div class="hero-copy">
     <div class="rubric">${esc(head)}${next ? ' <i></i> ' + fa(next.min) + ' دقیقه' : ''}</div>
     <h2 class="${title.length > 18 ? 'long' : ''}">${esc(title)}</h2>
     ${btn((next ? next.resume ? 'ادامهٔ درس' : next.kind === 'checkpoint' ? 'شروع آزمون' : next.kind === 'review' ? 'شروع مرور' : 'شروع درس' : 'انتخاب تمرین') + icon('arrow'), ...action, 'primary')}</div></section>`
@@ -64,12 +55,29 @@ function todayDesk(plan) {
   if (!foundationReady()) picks.push(deskRow('تمرین خط', ar('بَ   بُ   بِ'), 'نوشتن', 'go', ['writing']))
   if (!plan.some(a => a.kind === 'review') && due.length) picks.push(deskRow('مرور فعال', 'یادآوری از حافظه', fa(due.length) + ' کارت', 'open', ['review', 'due']))
   else picks.push(deskRow('واژه‌های من', 'یادآوری واژه در بافت', 'معجم', 'go', ['lexicon', '@mine']))
-  return hero + '<div class="schedule">' + picks.join('') + '</div><div class="week-strip">' +
-    seals.map((_, i) => dayStamp(i)).join('') + '</div><div class="desk-footer"><div class="row">' +
-    btn(fa(streak()) + ' روز متوالی', 'go', ['progress'], 'quiet') +
-    btn(state.set.busy ? 'برنامهٔ کامل' : 'امروز وقت کم دارم', 'busy', [], 'quiet') +
-    (!state.log.length ? btn('تعیین سطح', 'open', ['place', 'now'], 'quiet') : '') +
-    btn('همهٔ سنجش‌ها', 'go', ['goals'], 'quiet') + '</div>' + deskTools() + '</div>'
+  return hero + (navigator.onLine ? '' : illustratedState('offline', 'حالت آفلاین')) + `<div class="home-grid">
+    <section class="card home-schedule" aria-labelledby="schedule-title">
+      <header><h2 id="schedule-title">صف تمرین امروز</h2>
+        ${btn(state.set.busy ? 'برنامهٔ کامل' : 'امروز وقت کم دارم', 'busy', [], 'quiet')}</header>
+      ${next ? '' : illustratedState('dailyDone', 'الان درس زمان‌بندی‌شده‌ای برای امروز نداری.')}
+      <div class="schedule">${picks.join('')}</div>
+    </section>
+    <div class="home-side">
+      <section class="card study-week" aria-labelledby="week-title">
+        <header><h2 id="week-title">مطالعهٔ این هفته</h2>${icon('home')}</header>
+        <div class="week-strip">${lisanArt.days.map((_, i) => dayStamp(i)).join('')}</div>
+        <div class="meter">
+          <div><span>زمان مطالعهٔ امروز</span>${period}</div>
+          ${limit ? `<progress aria-label="زمان فعال امروز" value="${Math.min(limit, minutes)}" max="${limit}"></progress>` : ''}
+        </div>
+        ${btn(fa(streak()) + ' روز متوالی ' + icon('arrow'), 'go', ['progress'], 'quiet streak-link')}
+      </section>
+      <section class="card home-links" aria-label="سنجش">
+        ${!state.log.length ? btn(icon('exam') + '<span>تعیین سطح</span>' + icon('arrow'), 'open', ['place', 'now'], 'quiet') : ''}
+        ${btn(icon('path') + '<span>همهٔ سنجش‌ها</span>' + icon('arrow'), 'go', ['goals'], 'quiet')}
+      </section>
+    </div>
+  </div>`
 }
 
 const mapColors = { speak: '#75bce6', quran: '#e493b2', form: '#ffcf76', read: '#85d5a3', review: '#a8abae' }
@@ -91,24 +99,29 @@ views.path = key => {
     const closed = prerequisite(k, kind, id)
     const active = !closed && !done && i === (next < 0 ? tasks.length - 1 : next)
     const title = kind === 'checkpoint' ? 'آزمون' : kind === 'recap' ? 'مرور' : short([kind, id])
-    const marker = done ? icon('check') : closed ? icon('lock') : state.skip[k] ? 'م' : active ? '●' : ''
+    const marker = done ? icon('check') : closed ? icon('lock') : state.skip[k] ? 'م' : active ? '★' : ''
     const col = Math.floor(i / 3) % 2 ? 3 - i % 3 : i % 3 + 1
     const status = done ? 'تکمیل شد' : closed ? 'قفل' : state.skip[k] ? 'معاف' : active ? 'گام بعد' : ''
     const path = i === tasks.length - 1 ? '' : i % 3 === 2 ? 'down' : Math.floor(i / 3) % 2 ? 'right' : 'left'
     return `<div class="station ${path}" style="grid-area:${Math.floor(i / 3) + 1}/${col};--rail:${mapColors[track]}">` +
-      btn(`<span>${esc(title)}</span><i>${marker}</i><small>${status}</small>`, 'open', [kind, id],
+      btn(`<span class="station-label">${esc(title)}</span><i aria-hidden="true">${marker}</i><small>${status}</small>`, 'open', [kind, id],
         (active ? 'next-stop' : done ? 'arrived' : '')) + '</div>'
   }).join('')
   const ix = checkpoints.indexOf(topic)
   const move = delta => checkpoints[ix + delta] ? btn(delta === -1 ? 'قبلی' : 'بعدی', 'go', ['path', checkpoints[ix + delta].id], 'quiet') : ''
   const blocked = prerequisite(step.join(':'), ...step)
-  return `<div class="map-heading"><h1>نقشهٔ یادگیری <bdi>${topic.level}</bdi></h1>
+  const [desktop, mobile] = lisanArt.maps[level]
+  const topicArt = lisanArt.route[topic.id]
+  return `<div class="map-heading"><h1>${artImage([lisanArt.levels[level]], 'level-emblem')} نقشهٔ یادگیری <bdi>${topic.level}</bdi></h1>
     ${btn('چهار خروجی', 'go', ['goals'], 'quiet')}</div>
     <div class="row map-pick">${move(-1)}<select class="grow" aria-label="انتخاب مبحث" data-change="mapTopic">${options}</select>${move(1)}</div>
-    <div class="railway"><section><div class="stations" dir="ltr">${nodes}</div>
+    <div class="railway"><section><div class="map-scene" style="--map-rows:${Math.ceil(tasks.length / 3)}">
+    ${artImage([desktop, desktop, mobile], 'map-art')}
+    <div class="stations" dir="ltr">${nodes}</div></div>
     <div class="keyline">${Object.entries({ read: 'خط', speak: 'گفتار', quran: 'قرآن', form: 'ساختار و واژه' }).map(([k, t]) =>
       `<span style="--rail:${mapColors[k]}">${t}</span>`).join('')}</div></section>
-    <aside><small>${locked ? 'مبحث پیش‌رو' : completed ? 'مبحث تکمیل شد' : 'ایستگاه بعدی'}</small>
+    <aside>${topicArt ? artImage(topicArt, 'topic-art') : ''}
+    <small>${locked ? 'مبحث پیش‌رو' : completed ? 'مبحث تکمیل شد' : 'ایستگاه بعدی'}</small>
     <h2>${esc(next < 0 ? topic.title : short(step))}</h2>
     <p>${esc(locked ? 'پیش‌نیاز: ' + pending.title : completed ? 'برای یادآوری، مرور مبحث را انجام بده.' : next < 0 ? 'مرور کن و برای قبولی در آزمون دست‌کم ۸۰٪ بگیر.' : learningGoal(...step))}</p>
     ${next >= 0 ? '<p>' + fa(UNIT[step[0]].min) + ' دقیقه</p>' : ''}
@@ -119,6 +132,53 @@ views.path = key => {
 }
 changes.mapTopic = id => go('path', id)
 
+const clockTimes = [[2,25], [7,10], [4,45], [12,5], [9,30], [5,55], [11,20], [1,40]]
+const clockHours = ['','الواحدة','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة','الحادية عشرة','الثانية عشرة']
+const clockMinutes = {
+  5: 'خمس دقائق', 10: 'عشر دقائق', 20: 'عشرون دقيقة', 25: 'خمس وعشرون دقيقة',
+  30: 'النصف', 40: 'أربعون دقيقة', 45: 'خمس وأربعون دقيقة', 55: 'خمس وخمسون دقيقة'
+}
+let clockQuestion = 0
+views.clock = () => {
+  const [hours, minutes] = clockTimes[clockQuestion]
+  const choices = values => '<option value="" selected disabled>انتخاب کن</option>' +
+    values.map(n => `<option value="${n}">${fa(n)}</option>`).join('')
+  return `${btn('بازگشت به تمرین‌ها', 'go', ['practice'], 'quiet')}<h1>خواندن ساعت</h1>
+    <div class="card clock-practice">
+      <div class="clock-dial" role="img" aria-label="ساعت عقربه‌ای برای تمرین">
+        ${artImage(['TIME02','TIME01'])}
+        <svg viewBox="0 0 512 512" aria-hidden="true">
+          <path class="clock-hour" transform="rotate(${(hours % 12) * 30 + minutes / 2} 256 256)" d="M256 269V163"/>
+          <path class="clock-minute" transform="rotate(${minutes * 6} 256 256)" d="M256 269V126"/>
+          <circle cx="256" cy="256" r="8"/>
+        </svg>
+      </div>
+      <form class="clock-form" data-do="readClock">
+        <h2>ساعت چند است؟</h2>
+        <div class="row"><label>ساعت <select name="hours" required>${choices(Array.from({ length: 12 }, (_, i) => i + 1))}</select></label>
+        <label>دقیقه <select name="minutes" required>${choices(Array.from({ length: 12 }, (_, i) => i * 5))}</select></label></div>
+        <button class="primary">بررسی پاسخ</button>
+        ${btn('ساعت بعدی', 'nextClock', [], 'quiet')}
+        <p id="clock-feedback" aria-live="polite"></p>
+        <details><summary>راهنما</summary><p>عقربهٔ کوتاه ساعت را نشان می‌دهد. هر فاصلهٔ شماره‌دارِ عقربهٔ بلند پنج دقیقه است.</p></details>
+      </form>
+    </div>`
+}
+actions.readClock = form => {
+  const [h, m] = clockTimes[clockQuestion]
+  const ok = +form.get('hours') === h && +form.get('minutes') === m
+  const feedback = $('#clock-feedback')
+  feedback.className = ok ? 'note good' : 'note bad'
+  feedback.innerHTML = ok
+    ? 'درست است. ' + ar('الساعة ' + clockHours[h] + ' و' + clockMinutes[m])
+    : 'یک بار دیگر جای عقربهٔ کوتاه و بلند را بررسی کن.'
+}
+actions.nextClock = () => {
+  clockQuestion = (clockQuestion + 1) % clockTimes.length
+  draw()
+  $('#app .clock-form select').focus()
+}
+
 const writingLetters = C.letters.slice(1).concat(C.letters[0])
 function writingSounds(l) {
   if (l === 'ا') return ['بَ', 'بَا']
@@ -128,7 +188,7 @@ views.writing = arg => {
   const n = writingLetters.some(x => x.l === arg) ? writingLetters.findIndex(x => x.l === arg) : 0
   const letter = writingLetters[n]
   const sounds = writingSounds(letter.l)
-  return `<div class="row"><h1 class="grow">تمرین خط</h1>
+  return `<div class="row writing-heading">${artImage(lisanArt.sections.writing)}<h1 class="grow">تمرین خط</h1>
     <select data-change="letter" aria-label="انتخاب حرف">${writingLetters.map((item, i) => `<option value="${item.l}"${i === n ? ' selected' : ''}>${item.name}</option>`).join('')}</select></div>
     <div class="row"><progress class="grow" max="${writingLetters.length}" value="${n + 1}" aria-label="جایگاه حرف"></progress>${fa(n + 1)} از ${fa(writingLetters.length)}</div>
     <div class="pad" data-letter="${letter.l}">${tracePad(letter.l)}

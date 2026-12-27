@@ -294,18 +294,23 @@ with sync_playwright() as p:
       }
       return true
     }""")
-    for width, theme in [(360, 'dark'), (1280, 'light')]:
+    for width, dark, choice, expected in [
+        (360, True, None, 'night'),
+        (1280, False, None, 'baghdad'),
+        (360, True, 'heritage', 'heritage'),
+    ]:
         g.set_viewport_size({"width": width, "height": 800})
-        assert g.evaluate("""theme => {
+        assert g.evaluate("""([dark, choice, expected]) => {
           state = fresh(); state.set.gates = false
-          state.set.dark = theme === 'dark'
+          state.set.dark = dark
+          if (choice) state.set.theme = choice
           for (const [kind, id] of [['read','1'], ['speak','1.1'], ['gram','10'], ['listen','3c055'], ['syntax','form8'], ['sense','hear'], ['exchange','tea'], ['duet','windows'], ['text','n175'], ['text','f213'], ['text','pairspace']]) {
             openRun(kind, id, 0)
-            if (document.documentElement.dataset.theme !== theme || document.documentElement.scrollWidth > innerWidth + 1)
+            if (document.documentElement.dataset.theme !== expected || document.documentElement.scrollWidth > innerWidth + 1)
               throw Error('Theme or width: ' + kind)
           }
           return true
-        }""", theme)
+        }""", [dark, choice, expected])
     g.set_viewport_size({"width": 390, "height": 800})
     # Observe the scheduled notes at the actual answer, skip and completion entry points.
     assert g.evaluate("""() => {

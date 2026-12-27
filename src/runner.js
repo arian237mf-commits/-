@@ -55,7 +55,8 @@ function runView() {
   if (!run) return home()
   const s = run.steps[run.i], u = UNIT[run.kind].info(run.id)
   const bar = `<div class="runbar">${btn('✕ خروج', 'leave', [], 'quiet')}<div class="grow"><small>${esc(u.title)}</small><progress aria-label="پیشرفت درس" max="${run.steps.length}" value="${run.i + 1}"></progress></div><small>${fa(run.i + 1)}/${fa(run.steps.length)}</small>${soundSwitch()}</div>`
-  if (!s.q) return bar + `<section class="step">${stepHeading(s)}${typeof s.html === 'function' ? s.html() : s.html}<div class="foot">${run.i && !run.exam.length ? btn('قبلی', 'step', [-1], 'quiet') : ''}${btn(run.i === run.steps.length - 1 ? 'پایان' : 'ادامه', 'step', [1], 'primary')}</div></section>`
+  const dialogue = !run.i && run.kind === 'speak' && lisanArt.dialogues[run.id]
+  if (!s.q) return bar + `<section class="step">${stepHeading(s)}${dialogue ? artImage(dialogue, 'dialogue-art') : ''}${typeof s.html === 'function' ? s.html() : s.html}<div class="foot">${run.i && !run.exam.length ? btn('قبلی', 'step', [-1], 'quiet') : ''}${btn(run.i === run.steps.length - 1 ? 'پایان' : 'ادامه', 'step', [1], 'primary')}</div></section>`
   if (run.course && run.results[run.i]) {
     return bar + `<section class="step">${stepHeading(s)}<div class="ask">${s.q.ask}</div>
       <div class="note good">پاسخ ثبت شد • ${STATUS[run.results[run.i]]}

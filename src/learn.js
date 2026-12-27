@@ -214,7 +214,7 @@ views.reply = arg => {
   const { d, i, id } = turns[0] || examples[n]
   const question = d.lines[i - 1], answer = d.lines[i]
   const clip = lineClip(d, i - 1)
-  return '<div class="speaking"><h1>نوبت تو</h1><div class="river"></div><small>' +
+  return '<div class="speaking"><h1>نوبت تو</h1>' + artImage(lisanArt.sections.reply, 'river') + '<small>' +
     (id ? 'پاسخ از حافظه · ' + fa(turns.length) + ' نوبت مانده' : 'تمرین آزاد · ' + fa(n + 1) + ' از ' + fa(examples.length)) +
     '</small><h2>' + esc(d.title) + '</h2><p>به ' + esc(question[0]) + ' گوش بده و به جای ' + esc(answer[0]) + ' جواب بده.</p>' +
     '<div class="player-line">' + btn(icon('play') + '<span class="sr">پخش</span>', 'hearTurn', [clip], 'say') +
@@ -275,7 +275,7 @@ actions.roleAfter = id => {
 let scene = null
 views.role = id => {
   const d = C.dlg.find(x => x.id === id), who = [...new Set(d.lines.map(l => l[0]))]
-  return btn('← گفت‌وگوها', 'go', ['baghdad'], 'quiet') + '<h1>نقش‌آفرینی: ' + esc(d.title) + '</h1><p>' + esc(d.ctx) + '</p><p>طرف مقابل حرف می‌زند، تو فقط معنای جواب را به فارسی می‌بینی و باید پیش از تمام شدن نوار، بلند بگویی. اگر برش صوتی موجود باشد، بعد از پاسخ صدای گوینده را می‌شنوی. برای سطرهای دیگر متن را می‌بینی.</p><label><input type="checkbox" id="untimed"> بدون محدودیت زمان</label><div class="row">' + who.map(w => btn('من ' + esc(w) + ' هستم', 'scene', [id, w], 'primary')).join('') + '</div><div id="stage"></div>'
+  return btn('← گفت‌وگوها', 'go', ['baghdad'], 'quiet') + '<h1>نقش‌آفرینی: ' + esc(d.title) + '</h1><p>' + esc(d.ctx) + '</p>' + artImage(lisanArt.dialogues[d.id], 'dialogue-art') + '<p>طرف مقابل حرف می‌زند، تو فقط معنای جواب را به فارسی می‌بینی و باید پیش از تمام شدن نوار، بلند بگویی. اگر برش صوتی موجود باشد، بعد از پاسخ صدای گوینده را می‌شنوی. برای سطرهای دیگر متن را می‌بینی.</p><label><input type="checkbox" id="untimed"> بدون محدودیت زمان</label><div class="row">' + who.map(w => btn('من ' + esc(w) + ' هستم', 'scene', [id, w], 'primary')).join('') + '</div><div id="stage"></div>'
 }
 const pause = ms => new Promise(ok => setTimeout(ok, ms))
 actions.scene = async (id, me) => {

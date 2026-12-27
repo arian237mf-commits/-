@@ -199,16 +199,17 @@ function play(id, { rate = state.set.rate, times = 1, from = 0, to = 0 } = {}) {
     if (to) a.ontimeupdate = () => a.currentTime >= to && again()
     a.onended = again
     a.onpause = () => player !== a && finish(false)
-    a.onerror = () => { toast(navigator.onLine === false && /^http/.test(id) ? 'این صوت به اینترنت نیاز دارد.' : 'صوت پخش نشد.'); finish(false) }
+    a.onerror = () => { toast(navigator.onLine === false && /^http/.test(id) ? 'این صوت به اینترنت نیاز دارد.' : 'صوت پخش نشد.', 'missingAudio'); finish(false) }
     a.play().catch(e => { if (e.name !== 'AbortError') toast('مرورگر اجازهٔ پخش نداد. دوباره بزن.'); finish(false) })
   })
 }
 
 /* ---------- tiny UI helpers ---------- */
 let toastTimer
-function toast(m) {
+function toast(m, illustration) {
   const n = $('#toast')
   n.textContent = m
+  if (illustration) n.insertAdjacentHTML('afterbegin', artImage([lisanArt.states[illustration]]))
   clearTimeout(toastTimer)
   toastTimer = setTimeout(() => (n.textContent = ''), 4500)
 }

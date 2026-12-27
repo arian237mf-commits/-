@@ -9,7 +9,12 @@ const ICON = {
   speak: 'M4 5h16v11h-8l-5 4v-4H4z', listen: 'M5 14v-2a7 7 0 0 1 14 0v2M4 14h4v6H4zM16 14h4v6h-4z', read: 'M4 19 9 6l5 13M6 15h6M16 9h5M18.500 9v10', sura: 'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14',
   gram: 'M4 6h6v5H4zM14 6h6v5h-6zM9 15h6v5H9zM7 11v2h10v-2M12 13v2', root: 'M12 21v-9M12 14c-5 0-7-3-7-8 5 0 7 3 7 8zM12 12c0-4 2-7 7-7 0 5-2 7-7 7z', text: 'M6 3h9l4 4v14H6zM9 11h7M9 15h7', verb: 'M5 12a7 7 0 0 1 12-5l2 2M19 4v5h-5M19 12a7 7 0 0 1-12 5l-2-2M5 20v-5h5',
   review: 'M12 7v5l4 2M12 3a9 9 0 1 0 .1 0z', exam: 'M5 4h14v17H5zM9 3h6v3H9zM8 13l3 3 5-6', repair: 'M14 6a4 4 0 0 0 5 5l-9 9-4-4 9-9z', journal: 'M5 20l1-5L16 5l4 4L10 19z', tutor: 'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z', sound: 'M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4', settings: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4' }
-const icon = k => k === 'read' ? '<span class="ic glyph" aria-hidden="true">ع</span>' : '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="' + (ICON[k] || ICON[series[k]?.icon] || ICON.practice) + '"/></svg>'
+const icon = k => {
+  const asset = lisanArt.icons[k] || lisanArt.icons[series[k]?.icon]
+  if (asset) return kitIcon(asset)
+  if (k === 'read') return '<span class="ic glyph" aria-hidden="true">ع</span>'
+  return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="' + (ICON[k] || ICON.practice) + '"/></svg>'
+}
 Object.assign(ICON, {
   home: 'M6 3v4M18 3v4M3 10h18M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2Z',
   path: 'M9 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM21 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM9 17h5a2.5 2.5 0 1 0 0-5h-4a2.5 2.5 0 1 1 0-5h5',
@@ -21,9 +26,38 @@ Object.assign(ICON, {
   play: 'M7 4 20 12 7 20Z', mic: 'M9 6a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8'
 })
 const NAV = [['home', 'امروز', 'اليوم'], ['path', 'مسیر', 'المسار'], ['practice', 'تمرین', 'التدريب'], ['quran', 'قرآن', 'القرآن'], ['library', 'مطالعه', 'المكتبة'], ['lexicon', 'معجم', 'المعجم'], ['progress', 'پیشرفت', 'التقدم']]
-const PARENT = { goals: 'path', workshop: 'path', locked: 'path', reply: 'practice', writing: 'practice', baghdad: 'practice', shadow: 'practice', role: 'practice', gram: 'practice', heard: 'practice', lab: 'practice', errors: 'practice', journal: 'practice', tutor: 'practice', me: 'progress', settings: 'progress', done: 'home' }
+const PARENT = { goals: 'path', workshop: 'path', locked: 'path', reply: 'practice', writing: 'practice', clock: 'practice', baghdad: 'practice', shadow: 'practice', role: 'practice', gram: 'practice', heard: 'practice', lab: 'practice', errors: 'practice', journal: 'practice', tutor: 'practice', me: 'progress', settings: 'progress', done: 'home' }
 const views = {}, after = {}
 let view = 'home', viewArg = null
+const THEMES = [
+  ['auto', 'خودکار'], ['baghdad', 'بغداد'],
+  ['heritage', 'میراث'], ['night', 'شب‌های بغداد']
+]
+const darkDevice = matchMedia('(prefers-color-scheme: dark)')
+const themeChoice = () => state.set.theme ?? (state.set.dark == null ? 'auto' : state.set.dark ? 'night' : 'baghdad')
+function applyTheme() {
+  const choice = themeChoice()
+  const lab = view === 'lab' && typeof viewArg === 'string' ? viewArg.split('/')[0] : ''
+  const lesson = view === 'run' ? run?.kind : null
+  const heritage = ['quran', 'library', 'lexicon', 'gram'].includes(view) ||
+    ['root', 'ety', 'verb', 'context', 'bridge'].includes(lab) ||
+    ['sura', 'gram', 'verb', 'syntax', 'root', 'text'].includes(lesson)
+  const night = darkDevice.matches || ['tutor', 'progress', 'shadow'].includes(view) || lab === 'sound'
+  const theme = choice === 'auto' ? night ? 'night' : heritage ? 'heritage' : 'baghdad' : choice
+  if (document.documentElement.dataset.theme !== theme) {
+    document.documentElement.dataset.theme = theme
+    // The home banner also has a distinct illustration for the heritage theme.
+    refreshThemeArt()
+  }
+}
+darkDevice.addEventListener('change', applyTheme)
+
+function themeSelect() {
+  return '<select aria-label="پوستهٔ برنامه" data-change="theme">' +
+    THEMES.map(([value, name]) =>
+      `<option value="${value}" ${themeChoice() === value ? 'selected' : ''}>${name}</option>`).join('') +
+    '</select>'
+}
 
 function go(name, arg = null, keep) {
   if (name === 'run' && view === 'run') tickStudy()
@@ -61,7 +95,7 @@ function typesetExamples(container) {
   }
 }
 function draw() {
-  document.documentElement.dataset.theme = state.set.dark == null ? '' : state.set.dark ? 'dark' : 'light'
+  applyTheme()
   document.body.classList.toggle('running', view === 'run')
   document.body.dataset.view = view
   document.body.dataset.lesson = view === 'run' ? run?.kind || '' : ''
@@ -100,7 +134,7 @@ function home() {
 }
 views.home = home
 actions.busy = () => { state.set.busy = !state.set.busy; save(); draw() }
-views.done = a => '<section class="hero finish"><span class="medal">' + (a.incomplete ? '…' : '✓') + '</span><h1>' + (a.incomplete ? 'هنوز تمرین بی‌پاسخ داری' : 'تمام شد') + '</h1><p>' + esc(a.title) + '</p>' + (a.flagged ? '<p>' + fa(a.flagged) + ' پرسش را اشکال‌دار زدی. از آمار پاسخ‌ها کنار رفتند و برای بازبینی باز مانده‌اند.</p>' : '') + (a.all ? '<div class="stats"><div><b>' + fa(a.xp) + '</b><small>امتیاز</small></div><div><b>' + fa(a.solo) + ' از ' + fa(a.all) + '</b><small>درست، بدون کمک</small></div></div>' : '') + (a.next ? btn((a.incomplete ? 'ادامهٔ ' : 'بعدی: ') + esc(UNIT[a.next.kind].info(a.next.id).title), 'open', [a.next.kind, a.next.id], 'primary big-btn') : '<p>برنامهٔ امروز تمام شد.</p>') + btn('خانه', 'go', ['home'], 'quiet') + '</section>' + (a.incomplete ? '' : linkedLessons(a.key))
+views.done = a => '<section class="hero finish">' + artImage([lisanArt.states[a.incomplete ? 'unfinished' : 'complete']], 'finish-art') + '<h1>' + (a.incomplete ? 'هنوز تمرین بی‌پاسخ داری' : 'تمام شد') + '</h1><p>' + esc(a.title) + '</p>' + (a.flagged ? '<p>' + fa(a.flagged) + ' پرسش را اشکال‌دار زدی. از آمار پاسخ‌ها کنار رفتند و برای بازبینی باز مانده‌اند.</p>' : '') + (a.all ? '<div class="stats"><div><b>' + fa(a.xp) + '</b><small>امتیاز</small></div><div><b>' + fa(a.solo) + ' از ' + fa(a.all) + '</b><small>درست، بدون کمک</small></div></div>' : '') + (a.next ? btn((a.incomplete ? 'ادامهٔ ' : 'بعدی: ') + esc(UNIT[a.next.kind].info(a.next.id).title), 'open', [a.next.kind, a.next.id], 'primary big-btn') : '<p>برنامهٔ امروز تمام شد.</p>') + btn('خانه', 'go', ['home'], 'quiet') + '</section>' + (a.incomplete ? '' : linkedLessons(a.key))
 
 /* ---------- path ---------- */
 const short = k => k[0] === 'verb' ? UNIT.verb.info(k[1]).title : UNIT[k[0]].info(k[1]).title.replace(/^[^•]*• /, '')
@@ -140,15 +174,15 @@ function searchLessons(value) {
         '<small>' + esc(verbMeaning(root)) + '</small></div>' + btn('صرف و تمرین', 'go', ['lab', 'verb/' + root]) + '</div>')
     }
   }
-  box.innerHTML = '<p role="status">' + fa(rows.length) + ' نتیجه پیدا شد</p>' + rows.join('')
+  box.innerHTML = '<p role="status">' + fa(rows.length) + ' نتیجه پیدا شد</p>' + (rows.length ? rows.join('') : illustratedState('noResults', 'در این جست‌وجو درسی پیدا نشد.'))
 }
 document.addEventListener('input', e => { if (e.target.id === 'findLesson') searchLessons(e.target.value) })
 after.practice = arg => { if (arg === 'search') $('#findLesson').focus() }
 views.practice = () => {
   const a = TRACKS.speak.color, b = TRACKS.form.color, g = TRACKS.quran.color, y = TRACKS.review.color, W = weakSpots().length
-  return '<h1>تمرین</h1><input id="findLesson" type="search" aria-label="جست‌وجوی درس" placeholder="جست‌وجوی درس، موضوع یا واژه…"><div id="matches" hidden></div><div id="catalog"><h2>گفتن و شنیدن</h2><div class="tiles">' + tile('speak', 'گفت‌وگوهای بغدادی', fa(C.dlg.length) + ' گفت‌وگو و ' + fa(C.exchanges.length) + ' مکالمهٔ امروز', 'go', ['baghdad'], a) + tile('listen', 'شنیدن گفتار آزاد', fa(C.listen.length) + ' ضبط عراقی', 'go', ['heard'], a) + tile('listen', 'مقایسهٔ دو گفتار', fa(C.duets.length) + ' تمرین با دو ضبط', 'go', ['lab', 'voices'], a) + tile('sound', 'تلفظ و صداهای نزدیک', 'ضبط و مقایسه', 'go', ['lab', 'sound'], a) + tile('journal', 'دفتر روزانه', 'بنویس یا بگو', 'go', ['journal'], a) +
+  return sectionBanner('practice', 'تمرین', '', '<input id="findLesson" type="search" aria-label="جست‌وجوی درس" placeholder="جست‌وجوی درس، موضوع یا واژه…">') + '<div id="matches" hidden></div><div id="catalog"><h2>گفتن و شنیدن</h2><div class="tiles">' + tile('speak', 'گفت‌وگوهای بغدادی', fa(C.dlg.length) + ' گفت‌وگو و ' + fa(C.exchanges.length) + ' مکالمهٔ امروز', 'go', ['baghdad'], a) + tile('listen', 'شنیدن گفتار آزاد', fa(C.listen.length) + ' ضبط عراقی', 'go', ['heard'], a) + tile('listen', 'مقایسهٔ دو گفتار', fa(C.duets.length) + ' تمرین با دو ضبط', 'go', ['lab', 'voices'], a) + tile('sound', 'تلفظ و صداهای نزدیک', 'ضبط و مقایسه', 'go', ['lab', 'sound'], a) + tile('journal', 'دفتر روزانه', 'بنویس یا بگو', 'go', ['journal'], a) +
   tile('mic', 'نوبت تو', 'بشنو و جواب بده', 'go', ['reply'], a) +
-  '</div><h2>ساختار و واژه</h2><div class="tiles">' + tile('practice', 'تمرین خط', 'مشق و تشخیص حرکت', 'go', ['writing'], g) + tile('gram', 'دستور زبان', fa(C.gram.length) + ' کارگاه و ' + fa(C.syntax.length) + ' ریزدرس', 'go', ['gram'], b) + tile('root', 'واژه در بافت', fa(C.senses.length) + ' مقایسه با شاهد و گفتار', 'go', ['lab', 'context'], g) + tile('practice', 'جمله‌ساز', 'یک جزء را عوض کن و اعراب را ببین', 'go', ['lab', 'sand'], b) + tile('verb', 'صرف فعل', '۹ باب و ۶ فعل معتل', 'go', ['lab', 'verb/كتب'], b) + tile('text', 'یک مفهوم، چهار گونه', 'بغدادی، فصیح، قرآن، ریشه', 'go', ['lab', 'bridge'], b) + tile('root', 'ریشه و خاستگاه', 'گراف واژه و شاهد تطبیقی', 'go', ['lab', 'root'], g) + tile('repair', 'دام‌های فارسی', 'واژه‌های آشنای گمراه‌کننده', 'go', ['lab', 'traps'], g) +
+  '</div><h2>ساختار و واژه</h2><div class="tiles">' + tile('practice', 'تمرین خط', 'مشق و تشخیص حرکت', 'go', ['writing'], g) + tile('review', 'خواندن ساعت', 'ساعت و دقیقه را از روی عقربه‌ها بخوان', 'go', ['clock'], b) + tile('gram', 'دستور زبان', fa(C.gram.length) + ' کارگاه و ' + fa(C.syntax.length) + ' ریزدرس', 'go', ['gram'], b) + tile('root', 'واژه در بافت', fa(C.senses.length) + ' مقایسه با شاهد و گفتار', 'go', ['lab', 'context'], g) + tile('practice', 'جمله‌ساز', 'یک جزء را عوض کن و اعراب را ببین', 'go', ['lab', 'sand'], b) + tile('verb', 'صرف فعل', '۹ باب و ۶ فعل معتل', 'go', ['lab', 'verb/كتب'], b) + tile('text', 'یک مفهوم، چهار گونه', 'بغدادی، فصیح، قرآن، ریشه', 'go', ['lab', 'bridge'], b) + tile('root', 'ریشه و خاستگاه', 'گراف واژه و شاهد تطبیقی', 'go', ['lab', 'root'], g) + tile('repair', 'دام‌های فارسی', 'واژه‌های آشنای گمراه‌کننده', 'go', ['lab', 'traps'], g) +
   '</div><h2>سنجش و مرور</h2><div class="tiles">' + tile('review', 'مرور فعال', fa(dueCards().length) + ' مورد آماده', 'open', ['review', 'due'], y) + tile('repair', 'نقشهٔ خطاها', W ? fa(W) + ' ضعف باز' : 'خطای بازی نیست', 'go', ['errors'], y) + tile('exam', 'آزمون هفتگی', 'مرور و نمونه‌های تازه', 'open', ['exam', 'now'], y) + tile('exam', 'تعیین سطح', 'چهارده پرسش', 'open', ['place', 'now'], y) + tile('tutor', 'معلم هوشمند', 'اختیاری، با کلید خودت', 'go', ['tutor'], y) + '</div></div>'
 }
 const CHAPTERS = { پایه: 'جملهٔ بدون فعل، ضمیر، اضافه', فعل: 'گذشته، حال، نفی، باب‌ها، معتل', اسم: 'جمع، مشتق، مصدر، غیرمنصرف', جمله: 'إنّ و كان، شرط، موصول، حال', بغدادی: 'دستور گفتار بغداد', بلاغت: 'تقدیم، تشبیه، خبر و انشا' }
@@ -172,7 +206,7 @@ ${card('واژه‌نامهٔ بغدادی و فصیح', '<table><tr><th>بغد�
 ${card('نجفی و کربلایی', '<p>هنوز برای این دو گونه صدای دارای مجوز و گویندهٔ مشخص ندارم، برای همین درسی هم نساخته‌ام.</p>')}`
 views.shadow = id => {
   const d = C.dlg.find(x => x.id === id)
-  return `<h1>سایه‌خوانی: ${esc(d.title)}</h1><p>صدا را پخش کن و نیم‌ثانیه عقب‌تر هم‌زمان با گوینده بگو. اول آهسته، بعد عادی. برشِ بلند نوار ممکن است دستور تمرین و تکرار هم داشته باشد.</p><div class="row">${say('d' + id.replace('.', '_'), 'بخشی از نوار')}${btn('سه بار پشت هم', 'loop', ['d' + id.replace('.', '_')])}${btn('توقف', 'stop', [], 'quiet')}</div>${d.lines.map((l, i) => `<div class="line"><b>${esc(l[0])}</b>${ar(l[1])}<small>${esc(l[2])}</small>${lineClip(d, i) ? say(lineClip(d, i)) + btn('×۳', 'loop', [lineClip(d, i)], 'quiet') + recorder(lineClip(d, i), l[1]) : '<small>برای این خط برش مطمئنی از نوار پیدا نشد.</small>'}</div>`).join('')}`
+  return `<h1>سایه‌خوانی: ${esc(d.title)}</h1>${artImage(lisanArt.dialogues[d.id], 'dialogue-art')}<p>صدا را پخش کن و نیم‌ثانیه عقب‌تر هم‌زمان با گوینده بگو. اول آهسته، بعد عادی. برشِ بلند نوار ممکن است دستور تمرین و تکرار هم داشته باشد.</p><div class="row">${say('d' + id.replace('.', '_'), 'بخشی از نوار')}${btn('سه بار پشت هم', 'loop', ['d' + id.replace('.', '_')])}${btn('توقف', 'stop', [], 'quiet')}</div>${d.lines.map((l, i) => `<div class="line"><b>${esc(l[0])}</b>${ar(l[1])}<small>${esc(l[2])}</small>${lineClip(d, i) ? say(lineClip(d, i)) + btn('×۳', 'loop', [lineClip(d, i)], 'quiet') + recorder(lineClip(d, i), l[1]) : '<small>برای این خط برش مطمئنی از نوار پیدا نشد.</small>'}</div>`).join('')}`
 }
 actions.loop = id => play(id, { times: 3 })
 
@@ -192,7 +226,7 @@ views.quran = arg => {
   const [s, focus] = String(arg || state.set.sura || 1).split(':').map(Number), A = QURAN.suras[s - 1], u = C.suras.find(x => +x.id === s)
   if (state.set.sura !== s) { state.set.sura = s; save() }
   const cov = coverageSura(s)
-  return `<h1>آزمایشگاه قرآن</h1><details><summary>تمرین تجمعی تجوید</summary>${recitalStages.map((_, i) => tajwidLink(i + 1)).join('')}</details><div class="row"><select data-change="sura" aria-label="سوره">${SURA.map((n, i) => `<option value="${i + 1}" ${i + 1 === s ? 'selected' : ''}>${fa(i + 1)}. ${n}</option>`).join('')}</select>
+  return `${sectionBanner('quran', 'آزمایشگاه قرآن', '<p>' + esc(SURA[s - 1]) + '</p>')}<details><summary>تمرین تجمعی تجوید</summary>${recitalStages.map((_, i) => tajwidLink(i + 1)).join('')}</details><div class="row"><select data-change="sura" aria-label="سوره">${SURA.map((n, i) => `<option value="${i + 1}" ${i + 1 === s ? 'selected' : ''}>${fa(i + 1)}. ${n}</option>`).join('')}</select>
   <select data-change="qmode" aria-label="حالت">${[['full', 'مطالعهٔ مستقل'], ['touch', 'کمک با لمس'], ['deep', 'پژوهشی']].map(([k, t]) => `<option value="${k}" ${qmode === k ? 'selected' : ''}>${t}</option>`).join('')}</select>${u ? btn('درس این سوره', 'open', ['sura', u.id], 'primary') : ''}</div>
   <form data-do="findQuran" class="row"><input name="q" class="grow" placeholder="جست‌وجو: واژه، ریشه (سلم) یا نشانی (۲:۲۵۵)" required><button>بیاب</button></form>
   <p><small>قرائت حفص • متن عثمانی تنزیل بدون تغییر • روی واژه بزن تا ریشه و صرف آن را ببینی. حدود ${fa(cov * 100)}٪ واژه‌های این سوره را در درس‌ها دیده‌ای؛ این برآورد واژگان است، نه فهم.</small></p>
@@ -319,7 +353,7 @@ views.library = arg => {
   if (arg?.startsWith?.('sahifa/')) { const d = C.sahifa[+arg.slice(7)]; return reader('صحیفهٔ سجادیه • دعای ' + fa(+arg.slice(7) + 1), d[1], arg, 'ویکی‌نبشتهٔ عربی، CC BY-SA. ترجمه ندارد. با چاپ معتبر مقابله نشده است.') }
   if (arg?.startsWith?.('book/')) { const b = library.find(x => x.id === arg.slice(5)); return b ? reader(b.title, b.text, arg, 'کتاب شخصی؛ فقط روی این دستگاه') + btn('حذف کتاب', 'delBook', [b.id], 'danger') : '<p>در حال باز کردن…</p>' }
   const notes = state.items.filter(x => x.kind === 'note' || x.kind === 'attempt'), cards = state.items.filter(x => x.kind === 'card')
-  return `<h1>کتابخانه</h1><div class="row">${btn('مطالعهٔ حکمت ۸۱', 'go', ['library','text/hikma2'], 'primary')}${btn('دفتر یادداشت و کتاب‌های من', 'shelf', [], 'quiet')}</div>
+  return `${sectionBanner('library', 'کتابخانه', '', '<div class="row">' + btn('مطالعهٔ حکمت ۸۱', 'go', ['library','text/hikma2'], 'primary') + btn('دفتر یادداشت و کتاب‌های من', 'shelf', [], 'quiet') + '</div>')}
   ${card('متن‌های تحلیل‌شده', stageTitles.map((name, i) => {
     const texts = C.texts.filter(t => t.level === 'L' + i)
     return texts.length ? `<details class="line"${!i ? ' open' : ''}><summary>${name} · ${fa(texts.length)}</summary>` + texts.map(t => btn(`${esc(t.title)} <small>${esc(t.ref)} • ${t.level}</small>`, 'go', ['library', 'text/' + t.id], 'list')).join('') + '</details>' : ''
@@ -327,7 +361,7 @@ views.library = arg => {
   <div id="shelf"></div>
   ${card('صحیفهٔ سجادیه، متن کامل', '<details><summary>' + fa(C.sahifa.length) + ' دعا</summary>' + C.sahifa.map((d, i) => btn(fa(i + 1) + '. ' + ar(d[0]), 'go', ['library', 'sahifa/' + i], 'list')).join('') + '</details>')}
   ${card('کتاب‌های من', '<p>TXT، EPUB یا PDF دارای متن. PDF اسکن‌شده متن ندارد و باز نمی‌شود.</p><input type="file" data-change="importBook" accept=".txt,.pdf,.epub" aria-label="ورود کتاب"><form data-do="pasteBook"><input name="title" placeholder="نام متن" required><textarea name="text" class="ar" dir="rtl" placeholder="یا متن عربی را اینجا بچسبان" required></textarea><button>افزودن</button></form>' + library.map(b => btn(esc(b.title), 'go', ['library', 'book/' + b.id], 'list')).join(''))}
-  ${card('دفتر یادداشت', notes.map(n => `<div class="line"><b>${esc(n.title)}</b><p>${esc(n.text)}</p>${btn('حذف', 'delItem', [n.id], 'quiet')}</div>`).join('') || '<p>هنوز یادداشتی نیست.</p>')}
+  ${card('دفتر یادداشت', notes.map(n => `<div class="line"><b>${esc(n.title)}</b><p>${esc(n.text)}</p>${btn('حذف', 'delItem', [n.id], 'quiet')}</div>`).join('') || illustratedState('noNotes', 'هنوز یادداشتی ثبت نشده است.'))}
   ${card('کارت‌های من (' + fa(cards.length) + ')', `<details><summary>نمایش</summary>${cards.map(n => `<div class="line">${ar(n.title)} ${esc(n.text)} ${btn('حذف', 'delItem', [n.id], 'quiet')}</div>`).join('')}</details>`)}`
 }
 actions.shelf = () => $('#shelf').scrollIntoView()

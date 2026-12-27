@@ -46,7 +46,11 @@ document.addEventListener('toggle', e => {
   const entry = e.target
   if (!entry.open || !entry.matches('.lex-entry')) return
   const box = $('.definition', entry)
-  if (!box.textContent) box.textContent = lexText(lexIndex()[entry.dataset.entry]) || 'این مدخل در نسخهٔ دیجیتال بدون متن است.'
+  if (!box.textContent) {
+    const text = lexText(lexIndex()[entry.dataset.entry])
+    if (text) box.textContent = text
+    else box.innerHTML = illustratedState('emptyEntry', 'این مدخل در نسخهٔ دیجیتال بدون متن است.')
+  }
 }, true)
 
 function lexMatches(query, book = '', mode = 'head') {
@@ -83,6 +87,7 @@ function lexPage(box, list, page = 0) {
     const start = n * size
     box.innerHTML = `<p><small>${fa(list.length)} نتیجه${list.length ? ' · ' + fa(start + 1) + ' تا ' + fa(Math.min(list.length, start + size)) : ' · ریشه را بنویس یا «در متن» را انتخاب کن.'}</small></p>` +
       list.slice(start, start + size).map(({ row, excerpt }) => lexEntry(row, excerpt)).join('') +
+      (!list.length ? illustratedState('noResults', 'مدخلی پیدا نشد.') : '') +
       '<div class="row">' + (n ? '<button class="prev">قبلی</button>' : '') +
       (start + size < list.length ? '<button class="next">بعدی</button>' : '') + '</div>'
     const change = step => { render(n + step); box.scrollIntoView({ block: 'start' }) }
@@ -114,16 +119,31 @@ async function lexFullSearch(box, query, book) {
   }
   if (status.isConnected) lexPage(box, list)
 }
-function lexSearch(form) {
+async function lexSearch(form) {
   const box = $('#lexResults')
   const query = form.elements.query.value.trim(), book = form.elements.source.value, mode = form.elements.mode.value
-  if (mode === 'text') return lexFullSearch(box, query, book)
+  $$('[data-book]', form).forEach(button => button.setAttribute('aria-pressed', String(button.dataset.book === book)))
+  if (mode === 'text') {
+    const end = LisanMotion.busy($('button[type=submit]', form))
+    try { await lexFullSearch(box, query, book) }
+    catch (error) {
+      console.error(error)
+      if (box.isConnected) box.innerHTML = illustratedState('dataError', 'جست‌وجوی تمام‌متن انجام نشد.')
+    } finally { end() }
+    return
+  }
   if (query && !lexKey(query)) { box.textContent = 'حرف یا واژه بنویس.'; return }
   const { exact, other } = lexMatches(query, book, mode)
   box.innerHTML = lexSuggestions(query) + '<div class="matches"></div>'
   lexPage($('.matches', box), [...exact, ...other].map(row => ({ row })))
 }
 actions.lexSubmit = (_, form) => lexSearch(form)
+actions.lexBook = id => {
+  const form = $('#lexForm')
+  if (!form) return
+  form.elements.source.value = form.elements.source.value === id ? '' : id
+  return lexSearch(form)
+}
 actions.lexFind = word => {
   if (view !== 'lexicon' || !$('#lexForm')) return go('lexicon', word)
   const form = $('#lexForm')
@@ -145,10 +165,13 @@ views.lexicon = arg => {
   const query = String(arg || 'كتب').slice(0, 100)
   return '<h1>معجم</h1>' + lexTabs(false) +
     `<p>شش معجم عربی به عربی · ${fa(lexCount)} رکورد · جست‌وجوی آفلاین</p>
-    <form id="lexForm" data-do="lexSubmit" role="search">
-    <div class="row"><input type="search" name="query" maxlength="100" class="grow ar" dir="rtl" value="${esc(query)}" aria-label="جست‌وجوی عربی" placeholder="واژه، ریشه یا عبارت"><button class="primary">جست‌وجو</button></div>
+    <form id="lexForm" class="card lex-search" data-do="lexSubmit" role="search">
+    <div class="row"><input type="search" name="query" maxlength="100" class="grow ar" dir="rtl" value="${esc(query)}" aria-label="جست‌وجوی عربی" placeholder="واژه، ریشه یا عبارت"><button type="submit" class="primary">${icon('search')} جست‌وجو</button></div>
     <div class="row"><select name="mode" aria-label="نوع جست‌وجو"><option value="head">مدخل و پیشوند</option><option value="root">ریشهٔ دقیق</option><option value="text">در متن</option></select>
-    <select name="source" aria-label="منبع"><option value="">همهٔ منابع</option>${MUAJAM.books.map(([id, title]) => `<option value="${id}">${esc(title)}</option>`).join('')}</select></div></form>
+    <select name="source" aria-label="منبع"><option value="">همهٔ منابع</option>${MUAJAM.books.map(([id, title]) => `<option value="${id}">${esc(title)}</option>`).join('')}</select></div>
+    <div class="lex-covers" aria-label="انتخاب منبع معجم">${Object.entries(lisanArt.covers).map(([id, cover]) =>
+      `<button type="button" class="lex-cover" aria-pressed="false" data-book="${id}" data-do="lexBook" data-a="${esc(JSON.stringify([id]))}">
+        ${artImage([cover])}<span lang="ar">${esc(lexBooks.get(id)[1])}</span></button>`).join('')}</div></form>
     <div class="row"><small>نمونه</small>${['كتب', 'رحم', 'عدل', 'صبر', 'علم'].map(w => btn(w, 'lexFind', [w], 'chip')).join('')}</div>` +
     '<div id="lexResults" aria-live="polite"></div>' + lexSources()
 }
@@ -256,13 +279,13 @@ function filterMine() {
       (list.length ? list.slice(start, start + 20).map(row => {
         const event = row.events.at(-1)
         const key = [...row.cards].find(k => state.cards[k]?.due <= Date.now() && hasReviewAudio(k))
-        return `<article class="line"><small>${row.source} · ${wordStates[row.status]}${event ? ' · آخرین پاسخ: ' + SKILLS[event.k] + '، ' + new Date(event.t).toLocaleDateString('fa-IR') : ''}</small>
+        return `<article class="line"><small class="word-status">${kitIcon(lisanArt.words[row.status])} ${row.source} · ${wordStates[row.status]}${event ? ' · آخرین پاسخ: ' + SKILLS[event.k] + '، ' + new Date(event.t).toLocaleDateString('fa-IR') : ''}</small>
           <div class="row">${ar(row.word)} ${row.root ? '<small>ریشه: ' + esc(row.root) + '</small>' : ''}
           ${key ? btn('مرور کن', 'open', ['wordReview', key], 'primary') : ''}
           ${btn('معجم عربی', 'go', ['lexicon', row.root || row.word], 'quiet')}</div>
           <details><summary>معنی و بافت</summary><p>${esc(row.gloss)}</p>${row.context ? ar(row.context, 'small-ar') : ''}</details></article>`
-      }).join('') : rows.length ? 'واژه‌ای با این فیلتر پیدا نشد.' :
-        '<p class="note">با پاسخ به تمرین واژه یا ساخت کارت در معجم، کتابخانه یا قرآن، اولین واژه اینجا می‌آید.</p>') +
+      }).join('') : rows.length ? illustratedState('noResults', 'واژه‌ای با این فیلتر پیدا نشد.') :
+        illustratedState('noWords', 'با پاسخ به تمرین واژه یا ساخت کارت در معجم، کتابخانه یا قرآن، اولین واژه اینجا می‌آید.')) +
       '<div class="row">' + (n ? '<button class="prev">قبلی</button>' : '') +
       (start + 20 < list.length ? '<button class="next">بعدی</button>' : '') + '</div>'
     const move = step => { show(n + step); controls.scrollIntoView() }

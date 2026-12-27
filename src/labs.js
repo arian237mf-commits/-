@@ -154,7 +154,7 @@ actions.record = async (id, label, b) => {
   } catch {
     s?.getTracks().forEach(t => t.stop())
     if (rec === me) rec = null
-    if (!me.cancel) toast('میکروفون در دسترس نیست. می‌توانی بدون ضبط هم بلند تکرار کنی.')
+    if (!me.cancel) toast('میکروفون در دسترس نیست. می‌توانی بدون ضبط هم بلند تکرار کنی.', 'micDenied')
     return
   }
   const parts = []
@@ -357,6 +357,7 @@ function validateBackup(raw) {
     for (const flag of ['translit', 'busy', 'arabic', 'memorize', 'dark', 'effects', 'gates']) {
       if (s.set[flag] != null) check(typeof s.set[flag] === 'boolean')
     }
+    if (s.set.theme !== undefined) check(THEMES.some(([value]) => s.set.theme === value))
     if (s.set.rate !== undefined) check([0.7, 0.85, 1].includes(s.set.rate))
     if (s.set.font !== undefined) check(countValue(s.set.font) && s.set.font >= 14 && s.set.font <= 24)
   }
@@ -504,13 +505,21 @@ async function commitBackup({ s, blobs }) {
 views.settings = () => `<h1>تنظیمات</h1>${durable ? '' : '<p class="note bad">مرورگر ذخیره نمی‌کند. قبل از بستن، پشتیبان بگیر.</p>'}
 ${card('آزمون مسیر', `<label class="chk"><input type="checkbox" data-change="flag" data-k="gates" ${state.set.gates ? 'checked' : ''}> شرط قبولی ۸۰٪ برای ورود به مبحث و فصل بعد</label><small>با خاموش کردن قفل، همهٔ درس‌ها، مرورها و آزمون‌ها آزاد می‌شوند. درس‌های تکمیل‌شده و نیمه‌کاره همیشه در دسترس‌اند.</small>`)}
 ${card('زمان روزانه', Object.entries(TRACKS).map(([k, t]) => `<label>${t.name} <input type="number" min="0" max="120" data-change="min" data-k="${k}" value="${state.set.min[k]}"> دقیقه</label>`).join(''))}
-${card('نمایش', `<label>اندازهٔ نوشته <input type="range" min="14" max="24" data-change="font" value="${state.set.font}"></label><label>پوسته <select data-change="dark">${[['', 'مثل دستگاه'], ['0', 'روشن'], ['1', 'تیره']].map(([v, t]) => `<option value="${v}" ${(state.set.dark == null ? '' : +state.set.dark + '') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>${[['effects', 'صدای پاسخ درست، تلاش دوباره، رد کردن و پایان درس'], ['translit', 'خواندن با حروف فارسی زیر متن'], ['arabic', 'محیط عربی: منو به عربی'], ['memorize', 'ابزار حفظ قرآن']].map(([k, t]) => `<label class="chk"><input type="checkbox" data-change="flag" data-k="${k}" ${state.set[k] ? 'checked' : ''}> ${t}</label>`).join('')}<label>سرعت صدا <select data-change="rate">${[0.7, 0.85, 1].map(r => `<option ${r === state.set.rate ? 'selected' : ''} value="${r}">${fa(r, 2)}</option>`).join('')}</select></label>`)}
+${card('نمایش', `<label>اندازهٔ نوشته <input type="range" min="14" max="24" data-change="font" value="${state.set.font}"></label><label>پوسته ${themeSelect()}</label>${[['effects', 'صدای پاسخ درست، تلاش دوباره، رد کردن و پایان درس'], ['translit', 'خواندن با حروف فارسی زیر متن'], ['arabic', 'محیط عربی: منو به عربی'], ['memorize', 'ابزار حفظ قرآن']].map(([k, t]) => `<label class="chk"><input type="checkbox" data-change="flag" data-k="${k}" ${state.set[k] ? 'checked' : ''}> ${t}</label>`).join('')}<label>سرعت صدا <select data-change="rate">${[0.7, 0.85, 1].map(r => `<option ${r === state.set.rate ? 'selected' : ''} value="${r}">${fa(r, 2)}</option>`).join('')}</select></label>`)}
 ${card('پشتیبان', `<p>سابقه در همین مرورگر است. ماهی یک بار فایل پشتیبان بگیر و با همان فایل به دستگاه دیگر برو.</p><div class="row">${btn('دریافت پشتیبان', 'backup', [false], 'primary')}${btn('همراه ضبط‌ها و کتاب‌ها', 'backup', [true], 'quiet')}</div><label>بازیابی <input type="file" accept=".json" data-change="restore"></label><div id="inc">${incoming ? incomingView() : ''}</div>`)}
 ${card('شروع از نو', btn('پاک کردن همهٔ سابقه', 'wipe', [], 'danger'))}
 ${card('منابع و مجوزها', sources())}`
 Object.assign(changes, {
   min: (v, e) => { e.value = state.set.min[e.dataset.k] = clamp(Math.round(+v || 0), 0, 120); save() }, font: v => { state.set.font = +v; save(); document.documentElement.style.fontSize = v + 'px' },
-  dark: v => { state.set.dark = v === '' ? null : v === '1'; save(); draw() }, flag: (v, e) => { state.set[e.dataset.k] = v; save(); draw() }, rate: v => { state.set.rate = +v; save() },
+  theme: value => {
+    if (!THEMES.some(([id]) => id === value)) return
+    state.set.theme = value
+    state.set.dark = value === 'auto' ? null : value === 'night'
+    save()
+    applyTheme()
+    $$('select[data-change="theme"]').forEach(select => { select.value = value })
+  },
+  flag: (v, e) => { state.set[e.dataset.k] = v; save(); draw() }, rate: v => { state.set.rate = +v; save() },
   restore: async (_, el) => {
     if (restoring || !el.files.length) return
     const token = ++previewId, file = el.files[0]
@@ -525,7 +534,7 @@ Object.assign(changes, {
     } catch {
       if (token !== previewId) return
       incoming = null
-      if ($('#inc')) $('#inc').textContent = 'فایل یا یکی از ضبط‌ها خوانده نشد. چیزی تغییر نکرد.'
+      if ($('#inc')) $('#inc').innerHTML = illustratedState('restoreError', 'فایل یا یکی از ضبط‌ها خوانده نشد. چیزی تغییر نکرد.')
     }
   }
 })
@@ -641,6 +650,16 @@ addEventListener('storage', e => {
 addEventListener('beforeunload', stopRecording)
 {
   const [v, a] = location.hash.slice(1).split(/\/(.*)/s)
-  go(views[v] && v !== 'done' ? v : 'home', a ? decodeURIComponent(a) : null)
+  try {
+    let arg = null
+    try { if (a) arg = decodeURIComponent(a) }
+    catch { /* A broken address opens its section without an item selected. */ }
+    go(views[v] && v !== 'done' ? v : 'home', arg)
+  } catch (error) {
+    console.error(error)
+    window.LisanMotion.fail()
+  } finally {
+    window.LisanMotion.ready()
+  }
 }
 if ('serviceWorker' in navigator && /^http/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {})
