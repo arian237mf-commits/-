@@ -1,0 +1,4623 @@
+<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لسان | راهنما و گالری</title>
+<style>*{box-sizing:border-box}body{margin:auto;max-width:1320px;padding:4%;background:#fbf6ed;color:#093e38;font:16px/2 Tahoma,Arial,sans-serif}header{background:#073e39;color:#fff4df;border-radius:20px;padding:24px}header img{float:left;width:18%;max-height:95px}h1{font-size:clamp(22px,4vw,36px);margin:0}a{color:inherit}nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}nav a{padding:3px 12px;border:1px solid #bcaa83;border-radius:8px}details{background:#fffaf2;border-bottom:1px solid #dbceb4;padding:12px 18px}summary{cursor:pointer;font-weight:bold}code,bdi{direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere}section{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}input,select{min-width:0;width:100%;flex:1 1 235px;font:inherit;color:inherit;padding:8px;background:white;border:1px solid #ab9464;border-radius:9px}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(236px,100%),1fr));gap:14px}main a{overflow:hidden;text-decoration:none;background:white;border:1px solid #dcd5c7;border-radius:10px;font-size:14px;padding-bottom:10px}main a:hover{border-color:#986d2d}main img{display:block;width:100%;height:210px;object-fit:contain;background:#fdf8ed;padding:12px}main img.dark{background:#102128}main span,small{display:block;margin:6px 12px;overflow-wrap:anywhere}small{direction:ltr;line-height:1.55;color:#47605d}bdi{color:#80571e}p{margin:8px 0}</style>
+<header><img src="new/brand/symbol-dark.svg" alt=""><h1>لسان | کتابخانهٔ تصویری</h1>۴۵۹ فایل · ۱۱ صفحهٔ بازبینی · راهنمای استفاده</header>
+<nav><a href="route.csv">۷۰ مبحث</a><a href="dialogues.csv">۳۰ گفت‌وگو</a><a href="inventory.csv">فهرست فایل‌ها</a><a href="manifest.json">دادهٔ برنامه</a><a href="REVIEW.txt">متن بازبینی</a><a href="positions.json">مختصات</a></nav>
+<details open><summary>از کجا شروع کنم؟</summary>
+تمام پوشه را استخراج کن و این صفحه را آفلاین باز کن. برای دیدن فایل اصلی روی هر کارت بزن. برای پیدا کردن یک شناسه در کل مجموعه، گزینهٔ «همه» را انتخاب کن. جدول‌های مبحث و گفت‌وگو جای‌گذاری پیشنهادی را با مسیر هر دو تم نشان می‌دهند. موارد «فضاسازی عمومی» برای سربرگ مناسب‌اند و نباید پاسخ تصویری تمرین باشند.</details>
+<details><summary>نسخه‌ها و منشأ فایل‌ها</summary>
+<p>پوشهٔ <code>ui</code> شامل ۸۵ فایل مرحلهٔ اول است. <code>atlas</code> شامل ۱۸۹ فایل مرحلهٔ دوم از جمله نسخه‌های عمودی موبایل و نقشه‌های شب است. ۴۲ اصل Recraft در <code>recraft</code> نگهداری شده‌اند. <code>adapted</code> شامل ۴۳ نسخهٔ آماده‌شده از بنرها، نقشه‌ها و ابزارهاست. باغ شب DESK15 مشتق است و RC34 اصل روز آن است. پوشهٔ <code>new</code> صد فایل این مرحله را دارد. تعداد شامل اندازه‌ها و تم‌هاست.</p>
+<p>برای انتخاب نهایی، فایل SVG را در اندازهٔ واقعی و بزرگ‌نمایی بررسی کن. تبدیل برداری در صحنه‌های پرجزئیات ممکن است خطوط ظریف را ساده کند. برای بازبینی از بستهٔ جداگانهٔ ۱۱ صفحه و متن REVIEW استفاده کن. نام فایل و شناسه، حلقهٔ اتصال بین هر دو بسته‌اند.</p></details>
+<details><summary>نشان «ن»، سربرگ و نصب</summary>
+<p>برای رابط راست‌چین، BR17 روز و BR15 شب را انتخاب کن. در فضای محدود از BR22 و BR20 استفاده کن. نشان را مربعی نگه دار و به اندازهٔ یک نقطه دور آن فضای خالی بگذار. نسخهٔ mono روی زمینهٔ روشن برای چاپ تک‌رنگ و heritage برای جلد و کاربرد فرهنگی است. در سربرگ لاتین BR10 و BR08 را به کار ببر.</p>
+<p>در <code>src/desk.js</code> هر دو محل نشان در بالای صفحه و ناوبری را به‌روز کن و قاب قدیمی ۴۰ در ۶۰ را برای نماد مربع اصلاح کن. BR07 را برای favicon و BR01 را برای icon.svg به کار ببر. در مانیفست نصب، BR12 و BR13 برای ۱۹۲ و ۵۱۲ پیکسل و BR14 با <code>purpose="maskable"</code> است. BR02 برای Apple Touch و BR19 برای اشتراک‌گذاری است. manifest.json این بسته فهرست تصاویر است و نباید جای مانیفست نصب قرار بگیرد.</p></details>
+<details><summary>خانه، گفت‌وگو، نقشه و نمایش موبایل</summary>
+<p>برای خانه W-01 با نسبت ۲٫۴۵ و برای «نوبت تو» W-02 با نسبت ۲٫۵۵ را در تم L روز و D شب بگذار. متن فارسی را در لایهٔ جدا روی فضای خلوت راست بنویس. برای بنرهای عریض از DESK با نسبت ۱۶۰۰ به ۶۰۰ استفاده کن. برای کارت عمودی از MOB استفاده کن. در عرض ۶۴۰ پیکسل و کمتر، قاب افقی خانه همچنان W-01 است. از وارونه‌کردن رنگ تم شب با CSS بپرهیز.</p>
+<p>نقشه‌های صفحهٔ ۱۱ را مطابق سطح، تم و جهت قاب انتخاب کن. ستاره‌ها و مسیر ۵۱۱ واحد را از دادهٔ درس در لایهٔ تعاملی روی تصویر نگه دار. برای نقشه از <code>object-fit:contain</code> استفاده کن و مختصات را نسبت به مستطیل واقعی تصویر مقیاس بده. صفحهٔ ۹ مرجع طرح اصلی است.</p></details>
+<details><summary>تمرین، واژه‌ها و معجم‌ها</summary>
+<p>H-01 تصویر ثابت است. برای تمرین پویا TIME02 روز و TIME01 شب را درون صفحه به صورت SVG قرار بده. برای ساعت h و دقیقه m، مقدار transform روی hour و minute به‌ترتیب از رابطه‌های زیر به دست می‌آید. زاویه بر حسب درجه است.</p>
+<code dir="ltr" style="display:block">hour = 30 * (h % 12) + 0.5 * m<br>minute = 6 * m<br>rotate(angle 256 256)</code>
+<p>LV01 تا LV06 برای L0 تا L5 و DAY01 تا DAY07 از شنبه تا جمعه‌اند. VOC01 تمرین، VOC02 تثبیت، VOC03 ذخیره و VOC04 تمرین فردی است. برای خطای داده، مدخل خالی، نبود مقایسه، پیش‌نیاز، رد مجوز صدا، خطای بازیابی، جست‌وجو و درس ناتمام به ترتیب STATUS01 تا STATUS08 را انتخاب کن.</p>
+<p>جلدهای LEX01 تا LEX06 به ترتیب لسان العرب، مقاییس، مصباح، مفردات، مختار و قاموس‌اند. طرح‌ها اختصاصی لسان هستند و عکس نسخهٔ چاپی نیستند. برای قلم نی EDU06 را قبل از استفاده از نظر شکل نوک بررسی کن. ابزارهای مطالعه و نوشتن قبلی حفظ شده‌اند. آموزش گام‌به‌گام رسم حروف در بسته نیست.</p></details>
+<details><summary>اتصال به نسخهٔ آفلاین و کنترل دسترس‌پذیری</summary>
+<p>فقط فایل‌های منتخب را منتقل کن. در build.py برای SVG و PNG نوع صحیح <code>image/svg+xml</code> و <code>image/png</code> را تعریف کن. مسیرهایی که جاوااسکریپت هنگام اجرا می‌سازد باید هنگام ساخت در جدول منابع جاسازی شوند. در نسخهٔ وب فهرست کش sw.js و نسخهٔ آن را به‌روز کن. خروجی Lisan.html را بدون شبکه، روی موبایل و دسکتاپ و هر دو تم آزمایش کن. این بسته جدا از کد برنامه است.</p>
+<p>SVG خارجی در img از رنگ CSS صفحه ارث نمی‌برد. آیکون تک‌رنگ را روی سطح روشن نگه دار یا برای خط‌های سبز از نسخهٔ درون‌صفحه‌ای با currentColor استفاده کن. طلایی تزئین‌ها را حفظ کن. شناسه‌ها و ارجاع‌های داخلی هر نمونهٔ SVG را یکتا کن. فقط جهت آیکون‌های ناوبری را با زبان هماهنگ کن. برای تزئین <code>alt=""</code> و برای دکمه نام خوانا بگذار. متن جایگزین تمرین نباید پاسخ را لو بدهد.</p></details>
+<section><select id="filter" aria-label="صفحه"></select><input id="query" placeholder="جست‌وجوی شناسه، نام یا مسیر" aria-label="جست‌وجو"></section><p id="count" aria-live="polite"></p><main></main>
+<script>
+const data=[
+  {
+    "id": "BR01",
+    "file": "new/brand/app-icon.svg",
+    "title": "لِسان • LISAN",
+    "mode": "single",
+    "sheet": 1,
+    "size": "0 0 100 100",
+    "bytes": 622,
+    "sha256": "bcbe81569b397f839404e0e641b2b37cae165082914f3172133e43920d8de35f"
+  },
+  {
+    "id": "BR02",
+    "file": "new/brand/apple-touch-icon.png",
+    "title": "apple-touch-icon",
+    "mode": "single",
+    "sheet": 1,
+    "size": "180x180",
+    "bytes": 3425,
+    "sha256": "60f7a5acb289d93be681556d6276db05c89c719a5f95f976a65dfd033d296efd"
+  },
+  {
+    "id": "BR03",
+    "file": "new/brand/arabic-dark.svg",
+    "title": "لِسان • LISAN",
+    "mode": "dark",
+    "sheet": 1,
+    "size": "0 0 200 144",
+    "bytes": 2534,
+    "sha256": "f38b3cd52dcafc228abba8234a83138f59f0079da5d3422b4033845041542c3a"
+  },
+  {
+    "id": "BR04",
+    "file": "new/brand/arabic-heritage.svg",
+    "title": "لِسان • LISAN",
+    "mode": "single",
+    "sheet": 1,
+    "size": "0 0 200 144",
+    "bytes": 2534,
+    "sha256": "ad251a05f2ab47996c69a476e3d41109dfb1bd89c6a0fdc9fd1e31742b28ec16"
+  },
+  {
+    "id": "BR05",
+    "file": "new/brand/arabic-light.svg",
+    "title": "لِسان • LISAN",
+    "mode": "light",
+    "sheet": 1,
+    "size": "0 0 200 144",
+    "bytes": 2534,
+    "sha256": "e2468ce118cdf7d59005548e03c3c344da00b28f207e47fb1c0401a16525fa2e"
+  },
+  {
+    "id": "BR06",
+    "file": "new/brand/arabic-mono.svg",
+    "title": "لِسان • LISAN",
+    "mode": "single",
+    "sheet": 1,
+    "size": "0 0 200 144",
+    "bytes": 2534,
+    "sha256": "f7f9df61c065700490d688f0670849b88b694b7dbc9f022d1f2deb96236dbac9"
+  },
+  {
+    "id": "BR07",
+    "file": "new/brand/favicon.svg",
+    "title": "لِسان • LISAN",
+    "mode": "single",
+    "sheet": 1,
+    "size": "0 0 100 100",
+    "bytes": 580,
+    "sha256": "051ecbaab618123cba1b39a68adb3fdfdfede0ff31b9210732fa772c974066c0"
+  },
+  {
+    "id": "BR08",
+    "file": "new/brand/horizontal-dark.svg",
+    "title": "لِسان • LISAN",
+    "mode": "dark",
+    "sheet": 1,
+    "size": "0 0 374 110",
+    "bytes": 806,
+    "sha256": "455dcff6d60360625b3a96e955d23f6182466111d939b20b80051d9122f20ccf"
+  },
+  {
+    "id": "BR09",
+    "file": "new/brand/horizontal-heritage.svg",
+    "title": "لِسان • LISAN",
+    "mode": "single",
+    "sheet": 1,
+    "size": "0 0 374 110",
+    "bytes": 806,
+    "sha256": "ff2910e475f588750a731c84c13513436ccc5ad437d03a01d4bffa3c84d7720c"
+  },
+  {
+    "id": "BR10",
+    "file": "new/brand/horizontal-light.svg",
+    "title": "لِسان • LISAN",
+    "mode": "light",
+    "sheet": 1,
+    "size": "0 0 374 110",
+    "bytes": 806,
+    "sha256": "442b418860f0b5f0d7fa0555dec152e1a993a25f59ac7ccd1ac9ed67966ba155"
+  },
+  {
+    "id": "BR11",
+    "file": "new/brand/horizontal-mono.svg",
+    "title": "لِسان • LISAN",
+    "mode": "single",
+    "sheet": 1,
+    "size": "0 0 374 110",
+    "bytes": 806,
+    "sha256": "f12708b9a0ddc8079b0315615bf7d050dfcad3590e3be826009e51e330016756"
+  },
+  {
+    "id": "BR12",
+    "file": "new/brand/icon-192.png",
+    "title": "icon-192",
+    "mode": "single",
+    "sheet": 1,
+    "size": "192x192",
+    "bytes": 3765,
+    "sha256": "10cebfd07c9f6e3cf3d8476fa953d1c8c2d40aceec530f1c4e2e0c3f79b620da"
+  },
+  {
+    "id": "BR13",
+    "file": "new/brand/icon-512.png",
+    "title": "icon-512",
+    "mode": "single",
+    "sheet": 1,
+    "size": "512x512",
+    "bytes": 14567,
+    "sha256": "9cb6f0e5f0f2eb5c39f92a8e125bf80cb123a48ecc4cd19a9e58e4e4f7aeb049"
+  },
+  {
+    "id": "BR14",
+    "file": "new/brand/maskable-512.png",
+    "title": "maskable-512",
+    "mode": "single",
+    "sheet": 1,
+    "size": "512x512",
+    "bytes": 13638,
+    "sha256": "8a980967c0834b56e2c6f795fe2f356e3cb0a73456fb202e0e7f81b7bb166573"
+  },
+  {
+    "id": "BR15",
+    "file": "new/brand/rtl-dark.svg",
+    "title": "لِسان • LISAN",
+    "mode": "dark",
+    "sheet": 1,
+    "size": "0 0 255 112",
+    "bytes": 2923,
+    "sha256": "ba344459392c47dff74a8170481d5a3cc21d428b5cc354cdf32f1615174e80c2"
+  },
+  {
+    "id": "BR16",
+    "file": "new/brand/rtl-heritage.svg",
+    "title": "لِسان • LISAN",
+    "mode": "single",
+    "sheet": 1,
+    "size": "0 0 255 112",
+    "bytes": 2923,
+    "sha256": "ee2ca8eb9a747d6e98475355a5c7d36007f544e4cfefcc52fca4ad17e9f88ae3"
+  },
+  {
+    "id": "BR17",
+    "file": "new/brand/rtl-light.svg",
+    "title": "لِسان • LISAN",
+    "mode": "light",
+    "sheet": 1,
+    "size": "0 0 255 112",
+    "bytes": 2923,
+    "sha256": "dfedffc3c885464700ec54336be31238df1a8507e50ed9f284656ffdfc39b970"
+  },
+  {
+    "id": "BR18",
+    "file": "new/brand/rtl-mono.svg",
+    "title": "لِسان • LISAN",
+    "mode": "single",
+    "sheet": 1,
+    "size": "0 0 255 112",
+    "bytes": 2923,
+    "sha256": "c72d6bba1034318dd54c8d5f7d4507ce7c865d9d47b99cdbe6bab33a257b9091"
+  },
+  {
+    "id": "BR19",
+    "file": "new/brand/share.png",
+    "title": "share",
+    "mode": "single",
+    "sheet": 1,
+    "size": "1200x630",
+    "bytes": 29813,
+    "sha256": "72059b9a4043e307fb6b43eabfbf6279da26426eae9fa5edcc1f49ff0277a035"
+  },
+  {
+    "id": "BR20",
+    "file": "new/brand/symbol-dark.svg",
+    "title": "لِسان • LISAN",
+    "mode": "dark",
+    "sheet": 1,
+    "size": "0 0 100 100",
+    "bytes": 482,
+    "sha256": "282bd176bf2688b9680b45e0b50e146a68d9d7a641777055cc2dd76c9b5464f0"
+  },
+  {
+    "id": "BR21",
+    "file": "new/brand/symbol-heritage.svg",
+    "title": "لِسان • LISAN",
+    "mode": "single",
+    "sheet": 1,
+    "size": "0 0 100 100",
+    "bytes": 482,
+    "sha256": "721e05bb5ea3ce1674a399bd990683b3b590d69a04a00006669343e20abaaad9"
+  },
+  {
+    "id": "BR22",
+    "file": "new/brand/symbol-light.svg",
+    "title": "لِسان • LISAN",
+    "mode": "light",
+    "sheet": 1,
+    "size": "0 0 100 100",
+    "bytes": 482,
+    "sha256": "57a2344647e2785383d5d27f5b44d057968909d32b42bf4622ba3c15fd671270"
+  },
+  {
+    "id": "BR23",
+    "file": "new/brand/symbol-mono.svg",
+    "title": "لِسان • LISAN",
+    "mode": "single",
+    "sheet": 1,
+    "size": "0 0 100 100",
+    "bytes": 482,
+    "sha256": "ed352a084beb71992d89b5075727186d8fb1ff2cdaf1ea4462c7e5e37841db1f"
+  },
+  {
+    "id": "BR24",
+    "file": "new/brand/vertical-dark.svg",
+    "title": "لِسان • LISAN",
+    "mode": "dark",
+    "sheet": 1,
+    "size": "0 0 260 232",
+    "bytes": 812,
+    "sha256": "cec40a3d85d91ec7e7c2add8cf3dafe84eac8dae9759a4e8cbb3a63c1fbbe990"
+  },
+  {
+    "id": "BR25",
+    "file": "new/brand/vertical-heritage.svg",
+    "title": "لِسان • LISAN",
+    "mode": "single",
+    "sheet": 1,
+    "size": "0 0 260 232",
+    "bytes": 812,
+    "sha256": "f0af54a91b772f37e02fa665aa49b1b4049369a6fb65162ea126cbf550aea31a"
+  },
+  {
+    "id": "BR26",
+    "file": "new/brand/vertical-light.svg",
+    "title": "لِسان • LISAN",
+    "mode": "light",
+    "sheet": 1,
+    "size": "0 0 260 232",
+    "bytes": 812,
+    "sha256": "78b966f72051e0c099e32db2745b8c3aa195350a3d23bade77a17e58c77dfc1f"
+  },
+  {
+    "id": "BR27",
+    "file": "new/brand/vertical-mono.svg",
+    "title": "لِسان • LISAN",
+    "mode": "single",
+    "sheet": 1,
+    "size": "0 0 260 232",
+    "bytes": 812,
+    "sha256": "33adac0e3fb39399ddae2edf29f3214a88be71cd65da0b917874df73da11f8f3"
+  },
+  {
+    "id": "BR28",
+    "file": "new/brand/wordmark-dark.svg",
+    "title": "لِسان • LISAN",
+    "mode": "dark",
+    "sheet": 1,
+    "size": "0 0 260 78",
+    "bytes": 417,
+    "sha256": "9d6ba5d2ef46718d1ce8322c56f09ceca6d01fcf1959bdfa0fa8273bedef4699"
+  },
+  {
+    "id": "BR29",
+    "file": "new/brand/wordmark-heritage.svg",
+    "title": "لِسان • LISAN",
+    "mode": "single",
+    "sheet": 1,
+    "size": "0 0 260 78",
+    "bytes": 417,
+    "sha256": "bd9144fd1b3ac612b2cf9b2ac4bafd5389e7dc439a0edcc04e6f72e776c81358"
+  },
+  {
+    "id": "BR30",
+    "file": "new/brand/wordmark-light.svg",
+    "title": "لِسان • LISAN",
+    "mode": "light",
+    "sheet": 1,
+    "size": "0 0 260 78",
+    "bytes": 417,
+    "sha256": "f458f26dec247897cd87a96448a52a4350a6a7856690e69f904f2cf4875f42ed"
+  },
+  {
+    "id": "BR31",
+    "file": "new/brand/wordmark-mono.svg",
+    "title": "لِسان • LISAN",
+    "mode": "single",
+    "sheet": 1,
+    "size": "0 0 260 78",
+    "bytes": 417,
+    "sha256": "32790aa39d9b41a2cff71e0461db6cab6f95471db07bbc75ba0765aa9e8ab970"
+  },
+  {
+    "id": "ICO-01",
+    "file": "ui/icons/ico-home.svg",
+    "title": "خانه",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 267,
+    "sha256": "a2d0696af021299435a4589530c1fbf199710669f864a939b891cfb24da5bdc1"
+  },
+  {
+    "id": "ICO-02",
+    "file": "ui/icons/ico-daily-plan.svg",
+    "title": "برنامهٔ روزانه",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 333,
+    "sha256": "3c0f8d3718e858cea79c323b0473afe62c4782567e03028b01d019b702358d13"
+  },
+  {
+    "id": "ICO-03",
+    "file": "ui/icons/ico-learning-path.svg",
+    "title": "مسیر یادگیری",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 380,
+    "sha256": "0768a441c3dcc4e19f6a2c09d607af496fcf625bafe4f423bd51b00965947792"
+  },
+  {
+    "id": "ICO-04",
+    "file": "ui/icons/ico-lessons.svg",
+    "title": "درس‌ها",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 270,
+    "sha256": "c57b0f20eecc9277d4cdeef604a0eac4dc5aa743a2e359d7ebfe004294d39441"
+  },
+  {
+    "id": "ICO-05",
+    "file": "ui/icons/ico-quran.svg",
+    "title": "قرآن",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 282,
+    "sha256": "98958d2b2050cb1beb3051aafc405fb683da0fd1403b22f2ba2e9b219b047708"
+  },
+  {
+    "id": "ICO-06",
+    "file": "ui/icons/ico-library.svg",
+    "title": "کتابخانه",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 426,
+    "sha256": "069f5f956f02d6777cd0f2314a32477f56479eb224e094f2515aea70e27623ba"
+  },
+  {
+    "id": "ICO-07",
+    "file": "ui/icons/ico-dictionary.svg",
+    "title": "واژه‌نامه",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 298,
+    "sha256": "2b3c9fd9d4d64f5324021b2bf348680d80237a02f81e0b8e3e29ce087b11c05b"
+  },
+  {
+    "id": "ICO-08",
+    "file": "ui/icons/ico-etymology.svg",
+    "title": "ریشه‌شناسی",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 301,
+    "sha256": "bebf72de72c75c34fd85a2d0842c704638bd1053f85693ff1f9a569d1f8fa698"
+  },
+  {
+    "id": "ICO-09",
+    "file": "ui/icons/ico-grammar.svg",
+    "title": "نحو",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 448,
+    "sha256": "afe985d076a699f5f10ebcf15af7a00f05b74f8a2eb0f0265345f4d1dd53c2fc"
+  },
+  {
+    "id": "ICO-10",
+    "file": "ui/icons/ico-morphology.svg",
+    "title": "صرف",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 264,
+    "sha256": "56875220656849e0724d6da6afa44886273bf758f34c5a52054b67c45f2a7767"
+  },
+  {
+    "id": "ICO-11",
+    "file": "ui/icons/ico-listening.svg",
+    "title": "شنیدن",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 326,
+    "sha256": "67d4c4a1ac35c9bb36829f295092da92d9567a42b0ea99704bf36b7142e69be1"
+  },
+  {
+    "id": "ICO-12",
+    "file": "ui/icons/ico-speaking.svg",
+    "title": "صحبت کردن",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 296,
+    "sha256": "537b2c42c6cbe7d6199143b618af9fb19d3e844863e8a14c4c65a081a20f4000"
+  },
+  {
+    "id": "ICO-13",
+    "file": "ui/icons/ico-writing.svg",
+    "title": "نوشتن",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 272,
+    "sha256": "e95e1a2a0717da82e0cc61f2731f46666f4c7859d4fd0a324b5d2372debe0e83"
+  },
+  {
+    "id": "ICO-14",
+    "file": "ui/icons/ico-pronunciation.svg",
+    "title": "تلفظ",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 285,
+    "sha256": "3736b7293e742142774b352119bc4992f8bba539e13a12d76e7aa77c70a75f34"
+  },
+  {
+    "id": "ICO-15",
+    "file": "ui/icons/ico-conversation.svg",
+    "title": "مکالمه",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 274,
+    "sha256": "a34be14453327df0905338a87dfcee7a2c1f82722db344687047c71d959963c9"
+  },
+  {
+    "id": "ICO-16",
+    "file": "ui/icons/ico-ai-tutor.svg",
+    "title": "مربی هوشمند",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 305,
+    "sha256": "c78dfa3a7892847c34520380e9df9cf8faaff04147621f469d3d75e7c6cbd113"
+  },
+  {
+    "id": "ICO-17",
+    "file": "ui/icons/ico-review.svg",
+    "title": "مرور",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 274,
+    "sha256": "f3730be5f8c910f32d4b0cefa0c15d79ce40f1d008b320f7162e26fbe383b23d"
+  },
+  {
+    "id": "ICO-18",
+    "file": "ui/icons/ico-flashcards.svg",
+    "title": "فلش‌کارت",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 340,
+    "sha256": "504d3538958c955224fd8720ab48c519f7e2808a1a57085fd6e1ddd49ceffa3e"
+  },
+  {
+    "id": "ICO-19",
+    "file": "ui/icons/ico-assessment.svg",
+    "title": "ارزیابی",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 314,
+    "sha256": "f8cdb9e1bc61a74ef8a98b699d15f469294fcc591773eb4411fd238e687a51e8"
+  },
+  {
+    "id": "ICO-20",
+    "file": "ui/icons/ico-progress.svg",
+    "title": "پیشرفت",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 303,
+    "sha256": "eb9543c03fa6145925388d425d784005b87bc90d17d00c802c7d134653c8ad30"
+  },
+  {
+    "id": "ICO-21",
+    "file": "ui/icons/ico-analytics.svg",
+    "title": "تحلیل",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 279,
+    "sha256": "c6ccfc17b5658a494dc451126bfb5e7a2626191c8057f9f9d8843005fc2445a2"
+  },
+  {
+    "id": "ICO-22",
+    "file": "ui/icons/ico-notes.svg",
+    "title": "یادداشت",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 313,
+    "sha256": "16127ead557525672dd5df70da80ea0613dd1fecf0b359ddc54f4d75de1b80df"
+  },
+  {
+    "id": "ICO-23",
+    "file": "ui/icons/ico-search.svg",
+    "title": "جست‌وجو",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 283,
+    "sha256": "fedc1135646498647fa714623f104c5779aa584cec1a04730bdb13c72675215a"
+  },
+  {
+    "id": "ICO-24",
+    "file": "ui/icons/ico-bookmark.svg",
+    "title": "نشانک",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 253,
+    "sha256": "ac66e21cc8974d9de96e2e9e2b20ba3e3065a0ebc3f0139f2c52fd65bb04984a"
+  },
+  {
+    "id": "ICO-25",
+    "file": "ui/icons/ico-favorites.svg",
+    "title": "علاقه‌مندی‌ها",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 316,
+    "sha256": "c604f7a50706f53a47d408edadaa518d82738c2fa1e7127347bebfd5a8217e17"
+  },
+  {
+    "id": "ICO-26",
+    "file": "ui/icons/ico-history.svg",
+    "title": "تاریخچه",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 275,
+    "sha256": "17b6f59252ac34b32724c01e3c6f728d06f840991bcb0105cf26fd4a50544c41"
+  },
+  {
+    "id": "ICO-27",
+    "file": "ui/icons/ico-settings.svg",
+    "title": "تنظیمات",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 538,
+    "sha256": "4717b091c01c0258b433e3c4217ef519e185c522038a23ca876d6efa1ed9f4a1"
+  },
+  {
+    "id": "ICO-28",
+    "file": "ui/icons/ico-download.svg",
+    "title": "دانلود",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 271,
+    "sha256": "e572142d79fb98082ecec33b67a2251a45c1705c0f95efea20e57d5d4200b8b1"
+  },
+  {
+    "id": "ICO-29",
+    "file": "ui/icons/ico-backup.svg",
+    "title": "پشتیبان‌گیری",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 349,
+    "sha256": "927303da3de0c2e923ed08e04ea6b416626d85a782475c15d2dd174b2ce9c00f"
+  },
+  {
+    "id": "ICO-30",
+    "file": "ui/icons/ico-restore.svg",
+    "title": "بازیابی",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 342,
+    "sha256": "3f53b12134f6066afebaeb5a5f3d913b7ec9ece588556a4c60c7ff4bb684fe12"
+  },
+  {
+    "id": "ICO-31",
+    "file": "ui/icons/ico-play.svg",
+    "title": "پخش",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 244,
+    "sha256": "d95740a79c0530b2ab387099d9b12f966c991a4901822d138a029a1926247bda"
+  },
+  {
+    "id": "ICO-32",
+    "file": "ui/icons/ico-pause.svg",
+    "title": "مکث",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 344,
+    "sha256": "0a1c59795b4806dd00f7265ed2be6be80f11168ac18e71c8f4404b5286a93f98"
+  },
+  {
+    "id": "ICO-33",
+    "file": "ui/icons/ico-record.svg",
+    "title": "ضبط",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 294,
+    "sha256": "de9ad77c932882b923c45d33e2e2684702524c58ca92bb3fddf2fd47077fd315"
+  },
+  {
+    "id": "ICO-34",
+    "file": "ui/icons/ico-repeat.svg",
+    "title": "تکرار",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 297,
+    "sha256": "49cf0e586ad1e634a8f4feeb689e6759c11aab4f2b196f5145267c76b929833d"
+  },
+  {
+    "id": "ICO-35",
+    "file": "ui/icons/ico-playback-speed.svg",
+    "title": "سرعت پخش",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 337,
+    "sha256": "417e2193c23c6be91a08cb19c6a9a0e7c964d0f61128c81ad4c8519eaa6f6e58"
+  },
+  {
+    "id": "ICO-36",
+    "file": "ui/icons/ico-previous.svg",
+    "title": "قبلی",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 254,
+    "sha256": "e876b01a69f80933bc12b9316d76172e4e8538af889bb66ca503a5cae9cde824"
+  },
+  {
+    "id": "ICO-37",
+    "file": "ui/icons/ico-next.svg",
+    "title": "بعدی",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 254,
+    "sha256": "f3b4e4a1b4145457a574afb4fa26ccfc8dae90d88c7d688a532c3f1eda174c5e"
+  },
+  {
+    "id": "ICO-38",
+    "file": "ui/icons/ico-light-mode.svg",
+    "title": "حالت روز",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 703,
+    "sha256": "9808d6f8daed7a778b69309fc11ee01b568a9b02442535cff14e73d6c4e30ce7"
+  },
+  {
+    "id": "ICO-39",
+    "file": "ui/icons/ico-dark-mode.svg",
+    "title": "حالت شب",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 272,
+    "sha256": "a1f738132c2400861ddbb6fac7f8b8c7778ec49143a954f78504f632fa27c8bf"
+  },
+  {
+    "id": "ICO-40",
+    "file": "ui/icons/ico-fullscreen.svg",
+    "title": "تمام‌صفحه",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 455,
+    "sha256": "775e947a9ced93e421497a15ed40b88c646c4d3aa9d149afef6d878e5d92cb8d"
+  },
+  {
+    "id": "ICO-41",
+    "file": "ui/icons/ico-zoom-in.svg",
+    "title": "بزرگ‌نمایی",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 315,
+    "sha256": "1a7a630014e28e952dcf973e1ad87aed557058454ddabcb666c25ca5d32101c8"
+  },
+  {
+    "id": "ICO-42",
+    "file": "ui/icons/ico-zoom-out.svg",
+    "title": "کوچک‌نمایی",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 308,
+    "sha256": "84b068da9190c4dfa82fe01e2a094f1da086425e38c01b0e8592ec86fb1995c9"
+  },
+  {
+    "id": "ICO-43",
+    "file": "ui/icons/ico-filter.svg",
+    "title": "فیلتر",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 394,
+    "sha256": "b97d88940dfb460e939bbb3ae33a115b64cbd4f8fbbc3fd895f0ec73516f5e19"
+  },
+  {
+    "id": "ICO-44",
+    "file": "ui/icons/ico-close.svg",
+    "title": "بستن",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 251,
+    "sha256": "f929c9c792553bd006670da4763d420966a5271a8f1b72270feb3b3b023fe98a"
+  },
+  {
+    "id": "ICO-45",
+    "file": "ui/icons/ico-check.svg",
+    "title": "تأیید",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 247,
+    "sha256": "8c3d3a529cb83a34b0145d1a104e77023736ff784a0cd1eaf56bae7bfebbd7f7"
+  },
+  {
+    "id": "ICO-46",
+    "file": "ui/icons/ico-warning.svg",
+    "title": "هشدار",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 302,
+    "sha256": "963faf67246685327827b656057e927e30bc2062cd864678606e7cf05a675f4b"
+  },
+  {
+    "id": "ICO-47",
+    "file": "ui/icons/ico-information.svg",
+    "title": "اطلاعات",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 324,
+    "sha256": "055f40ddd6f444a805e20737b301f5ba88395b530d697cb0b1ec0c16eade390d"
+  },
+  {
+    "id": "ICO-48",
+    "file": "ui/icons/ico-lock.svg",
+    "title": "قفل",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 322,
+    "sha256": "bdf0e6f6af4a6d85f903ac6a26953b8afd3b39b841eea15e4cdb3d135f7470b0"
+  },
+  {
+    "id": "ICO-49",
+    "file": "ui/icons/ico-unlock.svg",
+    "title": "باز کردن قفل",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 337,
+    "sha256": "3c34511991d7b7c6c891511c2659417a1c2bcfc53583ec7b5376f43995cefd6e"
+  },
+  {
+    "id": "ORN-01",
+    "file": "ui/ornaments/orn-corner.svg",
+    "title": "گوشهٔ هندسی ایرانی‌عربی",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 128 128",
+    "bytes": 700,
+    "sha256": "daec2ef2ea4abf773047c5ad33fb3b5fff0255bd33625d9357b7d1e5609137fc"
+  },
+  {
+    "id": "ORN-02",
+    "file": "ui/ornaments/orn-border.svg",
+    "title": "حاشیهٔ هندسی اسلامی",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 256 128",
+    "bytes": 919,
+    "sha256": "38c652bcc9ee3dc25e8f2435174044b12a3bd1806409838e3c3c6be8fa150a05"
+  },
+  {
+    "id": "ORN-03",
+    "file": "ui/ornaments/orn-botanical.svg",
+    "title": "جداکنندهٔ گیاهی افقی",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 256 128",
+    "bytes": 2354,
+    "sha256": "d4baf29dc8079755ffde97562fb4ead2c37c2c975401a9a9b1c082be3bfac39b"
+  },
+  {
+    "id": "ORN-04",
+    "file": "ui/ornaments/orn-vertical.svg",
+    "title": "جداکنندهٔ عمودی",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 128 256",
+    "bytes": 642,
+    "sha256": "8f5ff2eaeb4cba7d93f54d0423087624937b6bc9c0b8e1f172105a07b12c73c5"
+  },
+  {
+    "id": "ORN-05",
+    "file": "ui/ornaments/orn-chapter.svg",
+    "title": "جداکنندهٔ فصل",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 256 128",
+    "bytes": 657,
+    "sha256": "40c1762431a4ef47fd04a62fd6c20318dface601d04f449c1e8c6144761e0954"
+  },
+  {
+    "id": "ORN-06",
+    "file": "ui/ornaments/orn-folio-frame.svg",
+    "title": "قاب سادهٔ نسخهٔ خطی",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 192 256",
+    "bytes": 1289,
+    "sha256": "52716557f1ee51e28636691a9f5583e7110598479202696408a7e71940e6de57"
+  },
+  {
+    "id": "ORN-07",
+    "file": "ui/ornaments/orn-rosette.svg",
+    "title": "شمسهٔ هشت‌پر",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 128 128",
+    "bytes": 648,
+    "sha256": "785ef918aee75f1a13502806165ea56e1859e89879a0966553025c7f500ed6b6"
+  },
+  {
+    "id": "ORN-08",
+    "file": "ui/ornaments/orn-palm.svg",
+    "title": "شاخهٔ نخل",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 128 128",
+    "bytes": 2805,
+    "sha256": "1bcdc9219e6ef980eb3c89bfe5a7d1b356abfd5049ecb283799209fd17f9e6be"
+  },
+  {
+    "id": "ORN-09",
+    "file": "ui/ornaments/orn-olive.svg",
+    "title": "شاخهٔ زیتون",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 128 128",
+    "bytes": 1521,
+    "sha256": "4501a004fccafe0e878377d621608760a2358580856844ac6c60838c62ba1e39"
+  },
+  {
+    "id": "ORN-10",
+    "file": "ui/ornaments/orn-round-frame.svg",
+    "title": "قاب دایره‌ای",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 128 128",
+    "bytes": 1199,
+    "sha256": "42feff00128564126789b4ac483787c4f999c9f4e3cc44831a7fc4b486377016"
+  },
+  {
+    "id": "ORN-11",
+    "file": "ui/ornaments/orn-paper-pattern.svg",
+    "title": "بافت پس‌زمینه",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 128 128",
+    "bytes": 486,
+    "sha256": "a69465d4b26134ac935c69a2b34bcd530fb152e51373d4cf843bac5e6d126351"
+  },
+  {
+    "id": "ORN-12",
+    "file": "ui/ornaments/orn-girih-tile.svg",
+    "title": "کاشی هندسی تکرارشونده",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 128 128",
+    "bytes": 353,
+    "sha256": "b807dca45b47a748c7713ac86f5f8efc7175b711444c67d50ba45cd5520377cb"
+  },
+  {
+    "id": "ORN-13",
+    "file": "ui/ornaments/orn-arch.svg",
+    "title": "طاق ساده",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 192 256",
+    "bytes": 387,
+    "sha256": "146bcdeb5326563053d3669fb91fa595aa794100e7214bcf7b544c86fd0e3bfa"
+  },
+  {
+    "id": "ORN-14",
+    "file": "ui/ornaments/orn-page-corner.svg",
+    "title": "گوشهٔ صفحهٔ نسخهٔ خطی",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 128 128",
+    "bytes": 690,
+    "sha256": "cdf1e59d85a3a5bee9d2a13e60b8dca66540b82834606cf46d06be27990c74f0"
+  },
+  {
+    "id": "ORN-15",
+    "file": "ui/ornaments/orn-flourish.svg",
+    "title": "نقش کوچک تزیینی",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 256 128",
+    "bytes": 747,
+    "sha256": "dd9c1d34ae5ee910f980e492c765097340d7265ea8bd2ed4c140ca64ab287484"
+  },
+  {
+    "id": "ORN-16",
+    "file": "ui/ornaments/orn-lattice.svg",
+    "title": "شبکهٔ شناشیل · پیشنهادی",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 128 128",
+    "bytes": 688,
+    "sha256": "12626461e6c81e49b04b2be70cecc921277fa939a1c999f283302b5f739753bb"
+  },
+  {
+    "id": "ORN-17",
+    "file": "ui/ornaments/orn-river.svg",
+    "title": "موج دجله · پیشنهادی",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 256 128",
+    "bytes": 519,
+    "sha256": "2fd2ae546663f0361677c3ff4e96b470788adfc21b7ddb7ef3a7357411dd262b"
+  },
+  {
+    "id": "ORN-18",
+    "file": "ui/ornaments/orn-finial.svg",
+    "title": "سرترنج · پیشنهادی",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 128 256",
+    "bytes": 492,
+    "sha256": "0a9176012e2b6de382cd2ff8ee51f45c032832a1bd89746c5088a85485a1abbd"
+  },
+  {
+    "id": "ORN-19",
+    "file": "ui/ornaments/orn-sunburst.svg",
+    "title": "خورشید شعاعی · پیشنهادی",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 128 128",
+    "bytes": 1595,
+    "sha256": "a7dbf808f1eaef1d199bf7debfc9d34d187518b10efc753770c4c99551788430"
+  },
+  {
+    "id": "ORN-20",
+    "file": "ui/ornaments/orn-binding.svg",
+    "title": "دوخت عطف · پیشنهادی",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 128 256",
+    "bytes": 1026,
+    "sha256": "3664188324605ea99ce4f15916d55d77cc6fb1192c1b935110024343c17b7132"
+  },
+  {
+    "id": "ST-01",
+    "file": "ui/states/st-daily-done.svg",
+    "title": "پایان درس‌های امروز",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 512 512",
+    "bytes": 3740,
+    "sha256": "995fda53485942c87412048f95a3764306a9ed39a90189004cfd36ab53891783"
+  },
+  {
+    "id": "ST-02",
+    "file": "ui/states/st-no-reviews.svg",
+    "title": "نبود مرور زمان‌بندی‌شده",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 512 512",
+    "bytes": 1345,
+    "sha256": "a4bb9a357eace4f8454370304b5c7226b52f19eb628bcb333d4e83bd7c31a039"
+  },
+  {
+    "id": "ST-03",
+    "file": "ui/states/st-empty-dictionary.svg",
+    "title": "واژه‌نامهٔ شخصی خالی",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 512 512",
+    "bytes": 3372,
+    "sha256": "a5a67d3b523df3b26ca5f152394541c9fe651839a837e619382094abdc05f928"
+  },
+  {
+    "id": "ST-04",
+    "file": "ui/states/st-empty-notes.svg",
+    "title": "دفتر خالی",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 512 512",
+    "bytes": 1545,
+    "sha256": "79c4514410522965ca59b111a5044e350f5719f19101000f709c5cc3ddc6b121"
+  },
+  {
+    "id": "ST-05",
+    "file": "ui/states/st-no-results.svg",
+    "title": "جست‌وجوی بدون نتیجه",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 512 512",
+    "bytes": 1010,
+    "sha256": "3023ae8e44310e0188ccaaba3c6d7692f2d27602d8bd85bc7b74f0655f14b8f8"
+  },
+  {
+    "id": "ST-06",
+    "file": "ui/states/st-offline.svg",
+    "title": "حالت آفلاین",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 512 512",
+    "bytes": 1007,
+    "sha256": "4f46140dc9cb938bf38c0d829c2b7a12767be8a167277b9bc0ee89142741d24f"
+  },
+  {
+    "id": "ST-07",
+    "file": "ui/states/st-audio-missing.svg",
+    "title": "صوت در دسترس نیست",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 512 512",
+    "bytes": 917,
+    "sha256": "7432de00f92f37cb79088c2d75aef85efc9a4a1a5dc8c51824b9b32df1ec6b39"
+  },
+  {
+    "id": "ST-08",
+    "file": "ui/states/st-mic-missing.svg",
+    "title": "میکروفن در دسترس نیست",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 512 512",
+    "bytes": 1014,
+    "sha256": "ec4c69b3219d910394d7f7a93cab66705d0b2d68cdd6ddddcea326cd35596eec"
+  },
+  {
+    "id": "ST-09",
+    "file": "ui/states/st-lesson-complete.svg",
+    "title": "تکمیل درس",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 512 512",
+    "bytes": 3381,
+    "sha256": "85f967a4cada5b9a5b030836aff29b5aa06c1bb10b782ae067a840cf25591c58"
+  },
+  {
+    "id": "ST-10",
+    "file": "ui/states/st-weekly-complete.svg",
+    "title": "تکمیل آزمون هفتگی",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 512 512",
+    "bytes": 2959,
+    "sha256": "001d0b571bf116c41010a44df2b67f484961625da6cdec956d20d0a940f3601a"
+  },
+  {
+    "id": "ST-11",
+    "file": "ui/states/st-level-ready.svg",
+    "title": "باز شدن سطح جدید",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 512 512",
+    "bytes": 1400,
+    "sha256": "6c60dacaa1dab30c6ebbdfc9f2c31d10d19a8cf48d45b06b7e394bf4f7f380e3"
+  },
+  {
+    "id": "ST-12",
+    "file": "ui/states/st-welcome-back.svg",
+    "title": "بازگشت پس از وقفه",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 512 512",
+    "bytes": 3674,
+    "sha256": "1b3b971dced0a2d8ea0ef7eaad52c0f020a25ac10fd2aead12a5f885b2218693"
+  },
+  {
+    "id": "ST-13",
+    "file": "ui/states/st-downloading.svg",
+    "title": "در حال دانلود محتوا",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 512 512",
+    "bytes": 1253,
+    "sha256": "b4c695a09c8c8549755042198d065675298a7e4f613141c1846aa600830686a7"
+  },
+  {
+    "id": "ST-14",
+    "file": "ui/states/st-installed.svg",
+    "title": "نصب موفق محتوا",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 512 512",
+    "bytes": 1151,
+    "sha256": "de0de4c33be49498cada47ea764556893935d63f15c553da23caad52fecdba30"
+  },
+  {
+    "id": "ST-15",
+    "file": "ui/states/st-source-missing.svg",
+    "title": "منبع در دسترس نیست",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 512 512",
+    "bytes": 1082,
+    "sha256": "b1ac4bbeea9307326b5e90c8665cc29d6c99ba0c5bd1e219c0c83ecba0996b0a"
+  },
+  {
+    "id": "ST-16",
+    "file": "ui/states/st-backup-done.svg",
+    "title": "تکمیل پشتیبان‌گیری",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 512 512",
+    "bytes": 1064,
+    "sha256": "655fb803697aa1b5f798dad7e89ee4844e35709f274945716b8dcedfbacd002e"
+  },
+  {
+    "id": "UI01",
+    "file": "new/icons/ico-forward-rtl.svg",
+    "title": "forward-rtl",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 255,
+    "sha256": "a50cf3856440d3575540d4cadfa0f353f2069509b18832f0da4aa95d29993ad4"
+  },
+  {
+    "id": "UI02",
+    "file": "new/icons/ico-microphone.svg",
+    "title": "microphone",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 303,
+    "sha256": "3ee3b4e7c67adbe129c64c5854ceaf65725012903f3757cf772019129820bab0"
+  },
+  {
+    "id": "UI03",
+    "file": "new/icons/ico-mute.svg",
+    "title": "mute",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 269,
+    "sha256": "9a4c387f589fccdf0eddd6f2268782ccdcbc77cfb42b85bd0bf03c391a691573"
+  },
+  {
+    "id": "UI04",
+    "file": "new/icons/ico-profile.svg",
+    "title": "profile",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 285,
+    "sha256": "4be3cb3f6325cb39157b77110dd9bb96e830291e452d5d3616bf38b2e991d26f"
+  },
+  {
+    "id": "UI05",
+    "file": "new/icons/ico-repair.svg",
+    "title": "repair",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 301,
+    "sha256": "3b3542914f0498cc474556cf1429cc5751cf7737be353d807a32302508c700ba"
+  },
+  {
+    "id": "UI06",
+    "file": "new/icons/ico-retry.svg",
+    "title": "retry",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 259,
+    "sha256": "1014382c1c88b65bc770543b8f065132e8ed163b027c213da87d981c48c12680"
+  },
+  {
+    "id": "UI07",
+    "file": "new/icons/ico-volume.svg",
+    "title": "volume",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 277,
+    "sha256": "42e6c664d6870dd6ad460734cd7b5fd06d489659ec92f3026d3658dec4906bc2"
+  },
+  {
+    "id": "UI08",
+    "file": "new/icons/ico-waveform.svg",
+    "title": "waveform",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 272,
+    "sha256": "0c889423344abeb3fbf3650f31e28aa58b94388d4e7a7de96efd50c6c12b1e97"
+  },
+  {
+    "id": "DAY01",
+    "file": "new/week/day-0.svg",
+    "title": "LISAN • 0",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 319,
+    "sha256": "e3d267393288bfecd030bd69ae247e2d3a818150544de7d0f4ac55a5d2cdc406"
+  },
+  {
+    "id": "DAY02",
+    "file": "new/week/day-1.svg",
+    "title": "LISAN • 1",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 329,
+    "sha256": "2a74e8d970dd1d9e172daa6bbc9e43ea366d29565785a04f6a415df514981204"
+  },
+  {
+    "id": "DAY03",
+    "file": "new/week/day-2.svg",
+    "title": "LISAN • 2",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 283,
+    "sha256": "55447111ec46cce7a95a2fdacd5b6e63cffb1c2169fa6161ca8696fe060d8f9d"
+  },
+  {
+    "id": "DAY04",
+    "file": "new/week/day-3.svg",
+    "title": "LISAN • 3",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 309,
+    "sha256": "883f34e751d8a2de1f3dd03c6a77b2aeef223e8c89fb03c8376826e92b0530d1"
+  },
+  {
+    "id": "DAY05",
+    "file": "new/week/day-4.svg",
+    "title": "LISAN • 4",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 352,
+    "sha256": "9c282622c0fc6de33f5ab9beb7e421bc30207786204f8a35154e76c3a96b5573"
+  },
+  {
+    "id": "DAY06",
+    "file": "new/week/day-5.svg",
+    "title": "LISAN • 5",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 297,
+    "sha256": "c252966783f20755ba2eee5ed55af00632e6231a5476122241992b8440380f53"
+  },
+  {
+    "id": "DAY07",
+    "file": "new/week/day-6.svg",
+    "title": "LISAN • 6",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 292,
+    "sha256": "f06820b2cccce1b74647e7ceacc39ddaa7d45e3b89fc459713d1dfa206a48d62"
+  },
+  {
+    "id": "VOC01",
+    "file": "new/words/word-practice.svg",
+    "title": "practice",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 258,
+    "sha256": "4cf4eb36b98365d591394822f9081e05b2ef19fa97de0c1bdf94880aa93c9275"
+  },
+  {
+    "id": "VOC02",
+    "file": "new/words/word-retained.svg",
+    "title": "retained",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 260,
+    "sha256": "3e7df9518272442d7f15dea48e7a0a8cd16f0d06e66389c95fbd6fee3aca9f3d"
+  },
+  {
+    "id": "VOC03",
+    "file": "new/words/word-saved.svg",
+    "title": "saved",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 248,
+    "sha256": "e23ba9a9df47b306ac69e271906df19e99c58908bfd106567459e946668eec33"
+  },
+  {
+    "id": "VOC04",
+    "file": "new/words/word-solo.svg",
+    "title": "solo",
+    "mode": "single",
+    "sheet": 2,
+    "size": "0 0 24 24",
+    "bytes": 241,
+    "sha256": "f913320abc0d2ea0b30fbac97f57cd4567215bee0b87ff7a6ca17c04d3955006"
+  },
+  {
+    "id": "LV01",
+    "file": "new/levels/l0.svg",
+    "title": "L0",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 256 256",
+    "bytes": 1556,
+    "sha256": "f8008112f71cab83c618883fb7011a9cfeac884358289bb2bf736f0579de0946"
+  },
+  {
+    "id": "LV02",
+    "file": "new/levels/l1.svg",
+    "title": "L1",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 256 256",
+    "bytes": 1724,
+    "sha256": "52ce009a48754821578ecbfc9383011f899d3586113067b4415bb8a91d1d8277"
+  },
+  {
+    "id": "LV03",
+    "file": "new/levels/l2.svg",
+    "title": "L2",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 256 256",
+    "bytes": 1892,
+    "sha256": "fbf64840fc2698c326050f0a2994353bfb29494373b9a8d962fee84534cab905"
+  },
+  {
+    "id": "LV04",
+    "file": "new/levels/l3.svg",
+    "title": "L3",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 256 256",
+    "bytes": 2150,
+    "sha256": "28d74efd542c8227e4b79f52f4ca0c3b6ed412aa10a600aefa6c67628aeccbdb"
+  },
+  {
+    "id": "LV05",
+    "file": "new/levels/l4.svg",
+    "title": "L4",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 256 256",
+    "bytes": 2227,
+    "sha256": "3ab2426e5d0e44f0d32c5c18b2575e5b6497a3104a334e4e3b90faf4649dd608"
+  },
+  {
+    "id": "LV06",
+    "file": "new/levels/l5.svg",
+    "title": "L5",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 256 256",
+    "bytes": 2395,
+    "sha256": "616c03e30e3e185b86389be6517eed06cb06d2a0d6dedfc2a1fdfc73e005dbb8"
+  },
+  {
+    "id": "STATUS01",
+    "file": "new/states/st-data-error.svg",
+    "title": "data-error",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 512 512",
+    "bytes": 2034,
+    "sha256": "8c79e5ffe853cf5468ef07c35761ae198fd73bd8fc4e09a5c6b17f0c1c955a92"
+  },
+  {
+    "id": "STATUS02",
+    "file": "new/states/st-entry-empty.svg",
+    "title": "entry-empty",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 512 512",
+    "bytes": 1508,
+    "sha256": "d64d1cc3b1ac035c7c2dfa465eb2c52263cd3e37a7406591786f8f4a5cbccda6"
+  },
+  {
+    "id": "STATUS03",
+    "file": "new/states/st-no-comparison.svg",
+    "title": "no-comparison",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 512 512",
+    "bytes": 2760,
+    "sha256": "2a36da021a8884ade85dd57d34325416dc2d91663f5e371182fa44706fbb2abc"
+  },
+  {
+    "id": "STATUS04",
+    "file": "new/states/st-prerequisite.svg",
+    "title": "prerequisite",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 512 512",
+    "bytes": 1684,
+    "sha256": "606208984a97a525d8d62235affebb506a81bb5eb9502354585910cfa0a134ed"
+  },
+  {
+    "id": "STATUS05",
+    "file": "new/states/st-record-denied.svg",
+    "title": "record-denied",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 512 512",
+    "bytes": 1393,
+    "sha256": "b95128c232e8408d93a28a448b65b96d3100041a360e4a7e6b9090884952b332"
+  },
+  {
+    "id": "STATUS06",
+    "file": "new/states/st-restore-error.svg",
+    "title": "restore-error",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 512 512",
+    "bytes": 2305,
+    "sha256": "dbee6eab89df4160702cb4404dad7e28b1dfac95493daf4c3bb2a5af82ac3a4a"
+  },
+  {
+    "id": "STATUS07",
+    "file": "new/states/st-searching.svg",
+    "title": "searching",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 512 512",
+    "bytes": 2121,
+    "sha256": "0d0fbe10804d9b2a6028d849d3f4e30a240ed5246403843016c3a4671d16d1e8"
+  },
+  {
+    "id": "STATUS08",
+    "file": "new/states/st-unfinished.svg",
+    "title": "unfinished",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 512 512",
+    "bytes": 1823,
+    "sha256": "2940a100b19c909808b2ccf9b45896bd77253659067d659bf18e5a96a504c5bf"
+  },
+  {
+    "id": "LEX01",
+    "file": "new/lexicons/lisan.svg",
+    "title": "لسان العرب",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 320 400",
+    "bytes": 7292,
+    "sha256": "cdd5ec4a92d49389b885ff032ddc07ba7fc0e315fb16966cf72a7a0903b710d5"
+  },
+  {
+    "id": "LEX02",
+    "file": "new/lexicons/maqayis.svg",
+    "title": "مقاييس اللغة",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 320 400",
+    "bytes": 8531,
+    "sha256": "fa2910de7fec4c116b4eeb0b7be7d60580488ffdc30695f6342331228db3746c"
+  },
+  {
+    "id": "LEX03",
+    "file": "new/lexicons/misbah.svg",
+    "title": "المصباح المنير",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 320 400",
+    "bytes": 8759,
+    "sha256": "ab4e48d734d53a836b7da286d0ff8fcb93c2d9df2175c2b7fb7a0f47d7762c4f"
+  },
+  {
+    "id": "LEX04",
+    "file": "new/lexicons/mufradat.svg",
+    "title": "المفردات",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 320 400",
+    "bytes": 6208,
+    "sha256": "d0bb3f85fb0a3436ac95e0f5cdb8d62bcd2e7eee6474b8dd2ee6ff605f16e231"
+  },
+  {
+    "id": "LEX05",
+    "file": "new/lexicons/mukhtar.svg",
+    "title": "مختار الصحاح",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 320 400",
+    "bytes": 7608,
+    "sha256": "534e1ada70e5ab6609081c3b53d4c906a700b1b8b0d0c0bb9b1b5ab7b10a0c51"
+  },
+  {
+    "id": "LEX06",
+    "file": "new/lexicons/qamus.svg",
+    "title": "القاموس المحيط",
+    "mode": "single",
+    "sheet": 3,
+    "size": "0 0 320 400",
+    "bytes": 9442,
+    "sha256": "f3a62667e1c5517c9f6c2e709d214ad7a4df9f310694dc191f7129ade31967ac"
+  },
+  {
+    "id": "TIME01",
+    "file": "new/clock/dial-dark.svg",
+    "title": "ساعت تمرین",
+    "mode": "dark",
+    "sheet": 3,
+    "size": "0 0 512 512",
+    "bytes": 12344,
+    "sha256": "b1cef426b6be962670a4cab12f32e3784a9ecdba985aa21faa40eb5c06bf8038"
+  },
+  {
+    "id": "TIME02",
+    "file": "new/clock/dial-light.svg",
+    "title": "ساعت تمرین",
+    "mode": "light",
+    "sheet": 3,
+    "size": "0 0 512 512",
+    "bytes": 12344,
+    "sha256": "feb89a0a327d8f3689e3564da83d5768c3c5b7cd3b5dfd6fde1e941f85abd180"
+  },
+  {
+    "id": "A-04-L",
+    "file": "atlas/A/open-notebook-light.svg",
+    "title": "دفتر باز",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 28705,
+    "sha256": "57d98bfaad8d076bf3a4f44f973e26a6119e2aebb8bc526753d56fe9afe42acc"
+  },
+  {
+    "id": "A-04-D",
+    "file": "atlas/A/open-notebook-dark.svg",
+    "title": "دفتر باز",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 28761,
+    "sha256": "6329829abb658795dc452e4452eb10da3456f9033ed1d8404b63c27714790ace"
+  },
+  {
+    "id": "A-05-L",
+    "file": "atlas/A/practice-sheet-light.svg",
+    "title": "برگهٔ تمرین",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 64394,
+    "sha256": "f5d25279bdb9a3a3cfc051f04101a1f58a11d0ec7002555c0127ebc5628d522e"
+  },
+  {
+    "id": "A-05-D",
+    "file": "atlas/A/practice-sheet-dark.svg",
+    "title": "برگهٔ تمرین",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 64450,
+    "sha256": "0ae7097076a29b60254e78a612f51e698cbc4432d4ff4b40bcb427232c5492bd"
+  },
+  {
+    "id": "A-06-L",
+    "file": "atlas/A/calligraphy-tools-light.svg",
+    "title": "ابزار خوشنویسی",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 73768,
+    "sha256": "403a9b3c35abd0030252e72e7bffffe0ac473cf565fa70faaa71122ca468401c"
+  },
+  {
+    "id": "A-06-D",
+    "file": "atlas/A/calligraphy-tools-dark.svg",
+    "title": "ابزار خوشنویسی",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 73824,
+    "sha256": "1ec5b055269d6affd96af2236434ed0aaa0a0d78eb62de6b25d7d6ced550592a"
+  },
+  {
+    "id": "B-01-L",
+    "file": "atlas/B/closed-quran-light.svg",
+    "title": "قرآن بسته و تزیین‌شده روی رحل",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 76960,
+    "sha256": "6c6e71eafaa7c0668b8358ae96aa13d5969fffa27d6823caeec9cc748c2ec8b5"
+  },
+  {
+    "id": "B-01-D",
+    "file": "atlas/B/closed-quran-dark.svg",
+    "title": "قرآن بسته و تزیین‌شده روی رحل",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 77016,
+    "sha256": "f52b00f19035904bc4839dc4c23861242951ee13357b2708d68024840b4e9e31"
+  },
+  {
+    "id": "B-02-L",
+    "file": "atlas/B/open-book-on-stand-light.svg",
+    "title": "کتاب باز با صفحات خالی روی رحل",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 114334,
+    "sha256": "aa51e6945ac7283b1f80e55aa1d09115d154b88740b4dbfa2479b049b61fa5fd"
+  },
+  {
+    "id": "B-02-D",
+    "file": "atlas/B/open-book-on-stand-dark.svg",
+    "title": "کتاب باز با صفحات خالی روی رحل",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 114390,
+    "sha256": "0db9c94f90493b28b23d5480490584d1b5657056b3ec8dca3c7f54685a55ec29"
+  },
+  {
+    "id": "B-03-L",
+    "file": "atlas/B/prayer-beads-light.svg",
+    "title": "تسبیح",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 49499,
+    "sha256": "48f6a13373ac8fd9bb3fb14b913910968fca834b686ca94b4765532c46c7bdc5"
+  },
+  {
+    "id": "B-03-D",
+    "file": "atlas/B/prayer-beads-dark.svg",
+    "title": "تسبیح",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 49555,
+    "sha256": "9d63a97d7b8c8c80e1c8fd10911b5e1b7fb7b0531ae05483f62890217ce3b9ed"
+  },
+  {
+    "id": "B-04-L",
+    "file": "atlas/B/mosque-arch-light.svg",
+    "title": "طاق مسجد",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 78506,
+    "sha256": "7febbb6566bce8e781912d8dbed48d2de5b3e7c481f2e27e45d6ee07db1d576a"
+  },
+  {
+    "id": "B-04-D",
+    "file": "atlas/B/mosque-arch-dark.svg",
+    "title": "طاق مسجد",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 78562,
+    "sha256": "4c68822dcb29fa3e2a3b9ac057b598e8d187f344938cca34bc4826a4a0b61ff9"
+  },
+  {
+    "id": "B-05-L",
+    "file": "atlas/B/geometric-rosette-light.svg",
+    "title": "شمسهٔ هندسی",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 59594,
+    "sha256": "666603f0f9c2073d561e57043e698373c26fd16ebc0fd8e8774971587170400f"
+  },
+  {
+    "id": "B-05-D",
+    "file": "atlas/B/geometric-rosette-dark.svg",
+    "title": "شمسهٔ هندسی",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 59650,
+    "sha256": "bfb6fe07fec38152dbf4621e3badffcd758c80c8a0d2e545c70d12c502d61a10"
+  },
+  {
+    "id": "B-06-L",
+    "file": "atlas/B/historical-manuscript-light.svg",
+    "title": "نسخهٔ خطی تاریخی",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 121365,
+    "sha256": "9f48b6233d2746eedb7bff360b6137724ea0e4186ddb130fccdd666b4739ee18"
+  },
+  {
+    "id": "B-06-D",
+    "file": "atlas/B/historical-manuscript-dark.svg",
+    "title": "نسخهٔ خطی تاریخی",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 121421,
+    "sha256": "f2836df6ef19f08f87983fc96387f61f2e92809f6498811c0d07f3dd9897a6fc"
+  },
+  {
+    "id": "B-07-L",
+    "file": "atlas/B/classical-books-light.svg",
+    "title": "کتاب‌های کلاسیک روی هم",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 58236,
+    "sha256": "f7e461ff9a260a4507eacecd5b5ef8b58ad6ff9f727915b14c135dc6344aee68"
+  },
+  {
+    "id": "B-07-D",
+    "file": "atlas/B/classical-books-dark.svg",
+    "title": "کتاب‌های کلاسیک روی هم",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 58292,
+    "sha256": "60f1cbf84a917ab3913f06f0fbadd2a91fddec301065b7845210db93f0507a15"
+  },
+  {
+    "id": "B-08-L",
+    "file": "atlas/B/library-shelf-light.svg",
+    "title": "قفسهٔ کتابخانهٔ سنتی",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 158300,
+    "sha256": "e84b16bc73f90649b6b5ae0df1858f78c766cc3bfb91355b8a25b6283979ffdc"
+  },
+  {
+    "id": "B-08-D",
+    "file": "atlas/B/library-shelf-dark.svg",
+    "title": "قفسهٔ کتابخانهٔ سنتی",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 158356,
+    "sha256": "bd0c7d68810c98f32bfbcbb0012807486dc5a0b92f3bfdf5e10370ab0ba8d8f4"
+  },
+  {
+    "id": "B-09-L",
+    "file": "atlas/B/copper-lantern-light.svg",
+    "title": "فانوس مسی آویز",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 49004,
+    "sha256": "c701db625696e929d8c06004e9e1cfb3ca0899309956013ecb2f90685c12a294"
+  },
+  {
+    "id": "B-09-D",
+    "file": "atlas/B/copper-lantern-dark.svg",
+    "title": "فانوس مسی آویز",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 49060,
+    "sha256": "3e6f00743e7633e7d8c708a9a5bb16906e63bdebc4f30b89f450af1b3dd40575"
+  },
+  {
+    "id": "B-10-L",
+    "file": "atlas/B/ornamental-bookmark-light.svg",
+    "title": "نشانک تزیینی",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 75773,
+    "sha256": "804bf13c7d0b70a17b5ad94916f44054818cef0a784b4dd03027034b09796302"
+  },
+  {
+    "id": "B-10-D",
+    "file": "atlas/B/ornamental-bookmark-dark.svg",
+    "title": "نشانک تزیینی",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 75829,
+    "sha256": "5c5c7628be821a87475b37f8a304d81773416d0f374ee402ce7385546d4f09d7"
+  },
+  {
+    "id": "C-01-L",
+    "file": "atlas/C/studio-microphone-light.svg",
+    "title": "میکروفن استودیویی قدیمی",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 68992,
+    "sha256": "201296e361fcbc0f02b0a23d6654788f1045d3b62c4476f272cd85b9aaad8319"
+  },
+  {
+    "id": "C-01-D",
+    "file": "atlas/C/studio-microphone-dark.svg",
+    "title": "میکروفن استودیویی قدیمی",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 69048,
+    "sha256": "e7ed719a56d5b5049a8944676c37d1a80d4c73f24a094b4e8832a95e62f1b7f6"
+  },
+  {
+    "id": "C-02-L",
+    "file": "atlas/C/headphones-light.svg",
+    "title": "هدفون حرفه‌ای",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 70599,
+    "sha256": "b3b7ec97d2f379cbcdfab8bb323a98f42d7738d3ad57990df1a1274031aa04b5"
+  },
+  {
+    "id": "C-02-D",
+    "file": "atlas/C/headphones-dark.svg",
+    "title": "هدفون حرفه‌ای",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 70655,
+    "sha256": "f7a343bcc0f1c5886a09abf85ab5127f0f0b6e2532430b36a9358e34beacc8ba"
+  },
+  {
+    "id": "C-03-L",
+    "file": "atlas/C/cassette-recorder-light.svg",
+    "title": "ضبط‌صوت کاستی",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 75835,
+    "sha256": "6b561d1defcc632edb3f78161f18f5b1dcdea39f0d4c117cc2b958cc1cb0e596"
+  },
+  {
+    "id": "C-03-D",
+    "file": "atlas/C/cassette-recorder-dark.svg",
+    "title": "ضبط‌صوت کاستی",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 75891,
+    "sha256": "e396c7db690d7e798b16a2cce4a4b9b0d7d467221baca9fb1597a9fbb8b87aa4"
+  },
+  {
+    "id": "C-04-L",
+    "file": "atlas/C/loudspeaker-light.svg",
+    "title": "بلندگو",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 53801,
+    "sha256": "861d1c3358f14bf9f8a3b373f45e6491b4c59ece349445edcba14fd1c87e21c0"
+  },
+  {
+    "id": "C-04-D",
+    "file": "atlas/C/loudspeaker-dark.svg",
+    "title": "بلندگو",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 53857,
+    "sha256": "b50cc5e1a491cce04a824dee8db1ed86ad98ee54d75ccf81eb01b76bbf4c398a"
+  },
+  {
+    "id": "C-05-L",
+    "file": "atlas/C/portable-radio-light.svg",
+    "title": "رادیوی قابل‌حمل",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 76112,
+    "sha256": "69d4a142fdc174da81def77a3ca5cdf30a7f4efc5265b5e4d033c015c49600c5"
+  },
+  {
+    "id": "C-05-D",
+    "file": "atlas/C/portable-radio-dark.svg",
+    "title": "رادیوی قابل‌حمل",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 76168,
+    "sha256": "1d8d983ef96887a1adf3698ec0205717ddff7b39bb98a305b95319485f84b9b8"
+  },
+  {
+    "id": "C-06-L",
+    "file": "atlas/C/conversation-tea-light.svg",
+    "title": "دو استکان چای برای گفت‌وگو",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 76249,
+    "sha256": "1f09dfb9f4f5e61bb3c94a2d67920fd926a1665cb0998ccb9405a6ab97692dd3"
+  },
+  {
+    "id": "C-06-D",
+    "file": "atlas/C/conversation-tea-dark.svg",
+    "title": "دو استکان چای برای گفت‌وگو",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 76305,
+    "sha256": "b6510e934e977a948de9dc16d0b43bfeb0bd7a063f8341c5c6305d7f2e524166"
+  },
+  {
+    "id": "C-07-L",
+    "file": "atlas/C/two-speakers-light.svg",
+    "title": "گفت‌وگوی دو نفر",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 77664,
+    "sha256": "86bdf0d50a6a2cc094a96d917304991d3523d5ef1b5481e40795d1940a7cc280"
+  },
+  {
+    "id": "C-07-D",
+    "file": "atlas/C/two-speakers-dark.svg",
+    "title": "گفت‌وگوی دو نفر",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 77720,
+    "sha256": "f777e2ca117dbdff34fe128784510e6c9be0b8b8eebda0a8719f5eebbcd36600"
+  },
+  {
+    "id": "C-08-L",
+    "file": "atlas/C/ear-wave-light.svg",
+    "title": "گوش و امواج صوتی",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 78996,
+    "sha256": "1789eaabcfc2213a97bf3ccd89f1bbc5eff0460882ddf810f2fab2b33c006e95"
+  },
+  {
+    "id": "C-08-D",
+    "file": "atlas/C/ear-wave-dark.svg",
+    "title": "گوش و امواج صوتی",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 79052,
+    "sha256": "847176ecb19ea8ebaee20bb3d4bd9cb86c904d2e17b5d44a042fb4e222bb6c43"
+  },
+  {
+    "id": "C-09-L",
+    "file": "atlas/C/microphone-wave-light.svg",
+    "title": "میکروفن با موج صوتی",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 66628,
+    "sha256": "0afad7233518670bae71432b66d76ba4d14c5369577b305ced40e6f6e3394d48"
+  },
+  {
+    "id": "C-09-D",
+    "file": "atlas/C/microphone-wave-dark.svg",
+    "title": "میکروفن با موج صوتی",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 66684,
+    "sha256": "d9dad3c951fc5245bee630deb84907dd9e3439f53a48c437d0e8add80d7b82ba"
+  },
+  {
+    "id": "C-10-L",
+    "file": "atlas/C/acoustic-recorder-light.svg",
+    "title": "دستگاه ضبط آکوستیک",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 79038,
+    "sha256": "f99ef46d92fd2614de2afdc89a10829a824198d6fe7c2fe396c9c2749d897161"
+  },
+  {
+    "id": "C-10-D",
+    "file": "atlas/C/acoustic-recorder-dark.svg",
+    "title": "دستگاه ضبط آکوستیک",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 79094,
+    "sha256": "7848c6ac580a7476a4c2e31e9a8cf07125ba6da61d3670ea54e7e4eb73439c80"
+  },
+  {
+    "id": "D-01-L",
+    "file": "atlas/D/olive-roots-light.svg",
+    "title": "درخت زیتون با ریشه‌های نمایان",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 213799,
+    "sha256": "13b2f8d1dfa1e532fcca186d771d0580ef1980695ba4a85b7b4fd9f93ccd10db"
+  },
+  {
+    "id": "D-01-D",
+    "file": "atlas/D/olive-roots-dark.svg",
+    "title": "درخت زیتون با ریشه‌های نمایان",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 213855,
+    "sha256": "f9bd75cc913634629afd14ee3f1e771694f46675f088b0823f8bbd8327c4f9e4"
+  },
+  {
+    "id": "D-02-L",
+    "file": "atlas/D/branching-tree-light.svg",
+    "title": "درخت شاخه‌دار",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 110170,
+    "sha256": "d74ad5351b5d07488f3bfb18bec169d3b5b208f7ccf62609d61c9809ee19c154"
+  },
+  {
+    "id": "D-02-D",
+    "file": "atlas/D/branching-tree-dark.svg",
+    "title": "درخت شاخه‌دار",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 110226,
+    "sha256": "794e322b7075a924af095181e59ea384760d88a6a28dfc9aeb8cb88d4f8235b8"
+  },
+  {
+    "id": "D-03-L",
+    "file": "atlas/D/dictionary-lens-light.svg",
+    "title": "واژه‌نامه و ذره‌بین",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 42920,
+    "sha256": "341f70c87ea85caa8306a6629a36e834dfa6e50509da582af4433b116a12e5e8"
+  },
+  {
+    "id": "D-03-D",
+    "file": "atlas/D/dictionary-lens-dark.svg",
+    "title": "واژه‌نامه و ذره‌بین",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 42976,
+    "sha256": "c061443091bae5454e880f348417184aaa72a91ad48c901082ae50996f3b728b"
+  },
+  {
+    "id": "D-04-L",
+    "file": "atlas/D/timeline-scroll-light.svg",
+    "title": "طومار خط زمانی",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 64714,
+    "sha256": "a78cacb72b8f13c362ddb793ee9c2cef2e55cbc4776ea46938f91fd862eccaf5"
+  },
+  {
+    "id": "D-04-D",
+    "file": "atlas/D/timeline-scroll-dark.svg",
+    "title": "طومار خط زمانی",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 64770,
+    "sha256": "e422f465d74bb0cf9cc2c24dbc7667a02f79c50784c305c91c45712cc429e26e"
+  },
+  {
+    "id": "D-05-L",
+    "file": "atlas/D/map-compass-light.svg",
+    "title": "نقشهٔ کهن و قطب‌نما",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 62356,
+    "sha256": "60627a07faa3654619216777296a4608f8ab6f99e72fbd4adb8f1767a79584db"
+  },
+  {
+    "id": "D-05-D",
+    "file": "atlas/D/map-compass-dark.svg",
+    "title": "نقشهٔ کهن و قطب‌نما",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 62412,
+    "sha256": "4781b996086918019792b5bc9f9a443a1db62c14f0cf5433949c9ec325b9b8f9"
+  },
+  {
+    "id": "D-06-L",
+    "file": "atlas/D/comparative-pages-light.svg",
+    "title": "برگ‌های نسخه‌های خطی برای مقایسه",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 77339,
+    "sha256": "4590ecff5856b959c45341296c8db91f795487611bc6cdeb69e95074a6f01cb2"
+  },
+  {
+    "id": "D-06-D",
+    "file": "atlas/D/comparative-pages-dark.svg",
+    "title": "برگ‌های نسخه‌های خطی برای مقایسه",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 77395,
+    "sha256": "a545726b7b84456e545683c409f1527e35cf545b27fdc650a5786d29c0a47a56"
+  },
+  {
+    "id": "D-07-L",
+    "file": "atlas/D/scholar-desk-light.svg",
+    "title": "میز پژوهش مستقل",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 76923,
+    "sha256": "810fd4106a3ec66f8f994b2157f3c432ffb30d57bab278b83843525343b1f687"
+  },
+  {
+    "id": "D-07-D",
+    "file": "atlas/D/scholar-desk-dark.svg",
+    "title": "میز پژوهش مستقل",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 76979,
+    "sha256": "a2d720fbda0e53d3ef4f67c687a110ff995b77ae6aace84e2d0ed6af0d4cde16"
+  },
+  {
+    "id": "D-08-L",
+    "file": "atlas/D/linguistic-links-light.svg",
+    "title": "نشانه‌های زبانی متصل بدون نوشته",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 25994,
+    "sha256": "baafed062188d1a282a22f962cfcac2fda016dbd87228909994ffacc28548a12"
+  },
+  {
+    "id": "D-08-D",
+    "file": "atlas/D/linguistic-links-dark.svg",
+    "title": "نشانه‌های زبانی متصل بدون نوشته",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 26050,
+    "sha256": "81fd7c51f7d25fa893e28af60220a5adf0f1703eecc74d6e364fb9c5f8c4cf8a"
+  },
+  {
+    "id": "D-09-L",
+    "file": "atlas/D/clay-tablet-light.svg",
+    "title": "لوح باستانی بدون کتیبه",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 56462,
+    "sha256": "1de8934de194b2f712ee0fa220b3990de454bc15a6766dc5172225045f7958a5"
+  },
+  {
+    "id": "D-09-D",
+    "file": "atlas/D/clay-tablet-dark.svg",
+    "title": "لوح باستانی بدون کتیبه",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 56518,
+    "sha256": "9c82a1ff96b03b3bb82b8c7e1edd46bd2de1ecb9e816f9e0fc7fce5882d02dc4"
+  },
+  {
+    "id": "D-10-L",
+    "file": "atlas/D/botanical-books-light.svg",
+    "title": "کتاب‌های کهن و عناصر گیاهی",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 57836,
+    "sha256": "426ac685eecdb4408d3e8c42cada74afbeb6ea87228ba7688298edef442e1509"
+  },
+  {
+    "id": "D-10-D",
+    "file": "atlas/D/botanical-books-dark.svg",
+    "title": "کتاب‌های کهن و عناصر گیاهی",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 57892,
+    "sha256": "25e04d9e14d4edfeca5ba705a729227a1a838811939bfcb749e712dc37605db1"
+  },
+  {
+    "id": "E-01-L",
+    "file": "atlas/E/interlock-light.svg",
+    "title": "شکل‌های هندسی درهم‌قفل‌شده",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 57655,
+    "sha256": "7c43cafedbaca1280327e2187d039a86fa3de7dcdb78ca09790734cdd42208bb"
+  },
+  {
+    "id": "E-01-D",
+    "file": "atlas/E/interlock-dark.svg",
+    "title": "شکل‌های هندسی درهم‌قفل‌شده",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 57711,
+    "sha256": "738d9daa44549c390bb8cc4b9eb27d64bd4cca88331462f186f11f2bef3ffc54"
+  },
+  {
+    "id": "E-02-L",
+    "file": "atlas/E/balance-light.svg",
+    "title": "ترازو",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 73384,
+    "sha256": "ad24ad6e79273621e3fa70f62648f08925af087fa94d02db24037132668af392"
+  },
+  {
+    "id": "E-02-D",
+    "file": "atlas/E/balance-dark.svg",
+    "title": "ترازو",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 73440,
+    "sha256": "a8303f085518fa1192f32081e14fc76ff59ca09ac324fc699bd7f5b5d83462f2"
+  },
+  {
+    "id": "E-03-L",
+    "file": "atlas/E/syntax-tree-light.svg",
+    "title": "درخت نحو بدون برچسب",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 1783,
+    "sha256": "fd774bd8f25ce117f8f79420a6ebfcf071b1e57f755fdb3dd80629c443301a99"
+  },
+  {
+    "id": "E-03-D",
+    "file": "atlas/E/syntax-tree-dark.svg",
+    "title": "درخت نحو بدون برچسب",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 1781,
+    "sha256": "b5c212b04a8810ed23d3edc048a9da3b386808f2bd902bc84c2fa1aaa3b5fd14"
+  },
+  {
+    "id": "E-04-L",
+    "file": "atlas/E/modules-light.svg",
+    "title": "قطعات ساختنی",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 58599,
+    "sha256": "514f9f1400d2b290fc34b06e1157d05df3b9c80ff926314d4968b2a44b93a4b3"
+  },
+  {
+    "id": "E-04-D",
+    "file": "atlas/E/modules-dark.svg",
+    "title": "قطعات ساختنی",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 58655,
+    "sha256": "f973b1a294f7446c9dd422c774ab7122d4de90cde41ed33b3a9321110f8d1473"
+  },
+  {
+    "id": "E-05-L",
+    "file": "atlas/E/drawing-compass-light.svg",
+    "title": "پرگار",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 49207,
+    "sha256": "7fdadbc34c6fbfffd0961ecd05751eaf9a15bf13935cb6a3d04bd9c51e1f262d"
+  },
+  {
+    "id": "E-05-D",
+    "file": "atlas/E/drawing-compass-dark.svg",
+    "title": "پرگار",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 49263,
+    "sha256": "2eb7303ca9125bcf3068f96a772245ea6e00c65a0e447b5fa0fd894c979b0092"
+  },
+  {
+    "id": "E-06-L",
+    "file": "atlas/E/gears-light.svg",
+    "title": "چرخ‌دنده‌ها",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 27020,
+    "sha256": "508aeb0e5e2660632b827a4d457129ce670955e62b7e3de7806af5d18d0390a1"
+  },
+  {
+    "id": "E-06-D",
+    "file": "atlas/E/gears-dark.svg",
+    "title": "چرخ‌دنده‌ها",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 27076,
+    "sha256": "89c2a0b96c2920561a611cf17549fbe0ad34ada805d3796ef9daabb9696199ee"
+  },
+  {
+    "id": "E-07-L",
+    "file": "atlas/E/manuscript-fragments-light.svg",
+    "title": "تکه‌های پیوستهٔ نسخهٔ خطی",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 44185,
+    "sha256": "06a5e37c07ce91639d696abe73035586889fe4b2a33890363bc730b9161750ad"
+  },
+  {
+    "id": "E-07-D",
+    "file": "atlas/E/manuscript-fragments-dark.svg",
+    "title": "تکه‌های پیوستهٔ نسخهٔ خطی",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 44241,
+    "sha256": "0fb6f87ac27b4e0ef6088e51c8faa1a4ca94a8e8f8001cfb84fdf648cdfe4a74"
+  },
+  {
+    "id": "E-08-L",
+    "file": "atlas/E/shape-change-light.svg",
+    "title": "دگرگونی شکل‌های انتزاعی",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 25698,
+    "sha256": "0b616ef6b02b1e3cab61ee0721878ffa97b6ed797e8cacf3206ca059c3c959e4"
+  },
+  {
+    "id": "E-08-D",
+    "file": "atlas/E/shape-change-dark.svg",
+    "title": "دگرگونی شکل‌های انتزاعی",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 25754,
+    "sha256": "ec620855c42e55e1e1819b60141b31978d4267b8720da59ef6aaf94420367cc0"
+  },
+  {
+    "id": "E-09-L",
+    "file": "atlas/E/ruler-pen-light.svg",
+    "title": "خط‌کش سنتی و قلم",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 52727,
+    "sha256": "8712e5929789d2500d79496c651dad12488fe4109606e3eade3f276759b76cc3"
+  },
+  {
+    "id": "E-09-D",
+    "file": "atlas/E/ruler-pen-dark.svg",
+    "title": "خط‌کش سنتی و قلم",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 52783,
+    "sha256": "bb9d55f34939743ee55576e0015a8c52be600cf0592cca4c0d1a2dfc336593c6"
+  },
+  {
+    "id": "E-10-L",
+    "file": "atlas/E/linguistic-layers-light.svg",
+    "title": "ساختار لایه‌ای زبان",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 39875,
+    "sha256": "4de0784bac6a3e6c7a0b3965a5777d4d4755be6b4cae6775280bdc6e78b3c56f"
+  },
+  {
+    "id": "E-10-D",
+    "file": "atlas/E/linguistic-layers-dark.svg",
+    "title": "ساختار لایه‌ای زبان",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 39931,
+    "sha256": "ef93d00d52efb5f1462b23bf3b3191cf1692cc6f39df70fe948e05ca0e841c20"
+  },
+  {
+    "id": "F-01-L",
+    "file": "atlas/F/iraqi-taxi-light.svg",
+    "title": "تاکسی عراقی",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 45024,
+    "sha256": "e6db6575db830fca83826b298a8e984574d08bc4c49c8a87e6731eb171dd367d"
+  },
+  {
+    "id": "F-01-D",
+    "file": "atlas/F/iraqi-taxi-dark.svg",
+    "title": "تاکسی عراقی",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 45080,
+    "sha256": "a90d031214449a02f92c1558fb740bae07658017b24cd0acf1e9b78b7b037c56"
+  },
+  {
+    "id": "F-02-L",
+    "file": "atlas/F/tea-kettle-light.svg",
+    "title": "کتری چای",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 77717,
+    "sha256": "644202f2153804062aa479f26c1b9ef9b9daee06885f0c7606cfce6b6caba320"
+  },
+  {
+    "id": "F-02-D",
+    "file": "atlas/F/tea-kettle-dark.svg",
+    "title": "کتری چای",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 77773,
+    "sha256": "69f65687b2af7378dda0955d40b56c14ddd85aa4126e146cfa35890ba8e43dd7"
+  },
+  {
+    "id": "F-03-L",
+    "file": "atlas/F/dates-palm-light.svg",
+    "title": "نخل و خرما",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 70416,
+    "sha256": "ae7ad3a8d7b3bb44f2ea767a7ffa057c754c4a2d33a02dbe277e85d4333e8ecd"
+  },
+  {
+    "id": "F-03-D",
+    "file": "atlas/F/dates-palm-dark.svg",
+    "title": "نخل و خرما",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 70472,
+    "sha256": "c3973683ff7788a3dd8d0c0f846e6bda5d0c8d18efb7b49704ad1971f5584d27"
+  },
+  {
+    "id": "F-04-L",
+    "file": "atlas/F/bakery-light.svg",
+    "title": "نان و نانوایی",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 154671,
+    "sha256": "a7e217d42a7c3cefbdf8a6cdfa2dc147705cae63b0fc2211eacbe956a7751f32"
+  },
+  {
+    "id": "F-04-D",
+    "file": "atlas/F/bakery-dark.svg",
+    "title": "نان و نانوایی",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 154727,
+    "sha256": "81a4ad35ea54a95fe4d95ff713c6dc9fa5bdb7a3333ad2873af8d28b6f451203"
+  },
+  {
+    "id": "F-05-L",
+    "file": "atlas/F/iraqi-breakfast-light.svg",
+    "title": "صبحانهٔ عراقی",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 78359,
+    "sha256": "2e45155aa99c5c6417ed451d7e502dc51e4df1e19beda2f3307355ed7f13e773"
+  },
+  {
+    "id": "F-05-D",
+    "file": "atlas/F/iraqi-breakfast-dark.svg",
+    "title": "صبحانهٔ عراقی",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 78415,
+    "sha256": "2534b3cdb1b9f97ec6c1c0a4817006f8a14b8bbefdd0a2f2f9b7a47d906c4e77"
+  },
+  {
+    "id": "F-06-L",
+    "file": "atlas/F/family-meal-light.svg",
+    "title": "غذای خانوادگی",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 118789,
+    "sha256": "93ac063ba58a24f6a7eac9a2d8378c2882055a40e0af322df53c9b87e1ddd9a0"
+  },
+  {
+    "id": "F-06-D",
+    "file": "atlas/F/family-meal-dark.svg",
+    "title": "غذای خانوادگی",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 118845,
+    "sha256": "6ff95cf5d98882df70d960bc831815d59e51a700f72022c03f295f0a65f4f321"
+  },
+  {
+    "id": "F-07-L",
+    "file": "atlas/F/spice-stall-light.svg",
+    "title": "بازار ادویه",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 198809,
+    "sha256": "3129f26049335fe599db5cba63d9df63342dc3b8ab9d225ecfbd92cec662f14e"
+  },
+  {
+    "id": "F-07-D",
+    "file": "atlas/F/spice-stall-dark.svg",
+    "title": "بازار ادویه",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 198865,
+    "sha256": "ef450127294fe25619a9b1198f1255ee8c6d0e2866325285f0e1c0d4a5650ca4"
+  },
+  {
+    "id": "F-08-L",
+    "file": "atlas/F/fruit-merchant-light.svg",
+    "title": "میوه‌فروش",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 175016,
+    "sha256": "6b54fa641545112a3eaa0748e7c32712def3fa1b5ac5f76f2577c75f5d32b8dc"
+  },
+  {
+    "id": "F-08-D",
+    "file": "atlas/F/fruit-merchant-dark.svg",
+    "title": "میوه‌فروش",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 175072,
+    "sha256": "55b4f820f64693c591082417acf4f410d9bd2313b40239860762daf4527599b2"
+  },
+  {
+    "id": "F-09-L",
+    "file": "atlas/F/lecture-hall-light.svg",
+    "title": "کلاس دانشگاه",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 170101,
+    "sha256": "581d5e8026e4de92e7275be9b21531050b35348499f8680b7709bb8e8ad5c728"
+  },
+  {
+    "id": "F-09-D",
+    "file": "atlas/F/lecture-hall-dark.svg",
+    "title": "کلاس دانشگاه",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 170157,
+    "sha256": "c1f2e98cb612294c929439146895258ed23acb770f1db7844acb7ffe052e1f2c"
+  },
+  {
+    "id": "F-10-L",
+    "file": "atlas/F/iraqi-house-light.svg",
+    "title": "خانهٔ سنتی عراقی",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 205796,
+    "sha256": "cf66b0a463fa38d6e908d37ee49e1dd28ec1af7fcffd9e3490b6d984351eedf3"
+  },
+  {
+    "id": "F-10-D",
+    "file": "atlas/F/iraqi-house-dark.svg",
+    "title": "خانهٔ سنتی عراقی",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 205852,
+    "sha256": "8c0c7e140df43a2baf125776b6065ef07f0115e4ee2b8de07464d8e83dde2c5c"
+  },
+  {
+    "id": "F-11-L",
+    "file": "atlas/F/riverboat-light.svg",
+    "title": "قایق رودخانه",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 71153,
+    "sha256": "85482e993c7513e840c73a33187f5600ee177b79ead492b271be5acd5a8e18a3"
+  },
+  {
+    "id": "F-11-D",
+    "file": "atlas/F/riverboat-dark.svg",
+    "title": "قایق رودخانه",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 71209,
+    "sha256": "5676060cf1850b5cbc858fbc189d54f25087e94f6a44813bdc485d8aa1a47a1d"
+  },
+  {
+    "id": "F-12-L",
+    "file": "atlas/F/rail-station-light.svg",
+    "title": "ایستگاه قطار",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 211555,
+    "sha256": "a929ca2fd7c4c9ea98d16da9e6489d86153e3518734612e26def29a3b11e7387"
+  },
+  {
+    "id": "F-12-D",
+    "file": "atlas/F/rail-station-dark.svg",
+    "title": "ایستگاه قطار",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 211611,
+    "sha256": "b892960773813c88e280a5b093d077b0b068d1f84f8a9adf991f7b8a081a7391"
+  },
+  {
+    "id": "F-13-L",
+    "file": "atlas/F/bus-stop-light.svg",
+    "title": "ایستگاه اتوبوس",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 80397,
+    "sha256": "5f907c741cf842b29d9fbae9b47c65cb5292c0b45a080f44b8d01f55ce2ddd24"
+  },
+  {
+    "id": "F-13-D",
+    "file": "atlas/F/bus-stop-dark.svg",
+    "title": "ایستگاه اتوبوس",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 80453,
+    "sha256": "d931111d78e14cb844fefeabac606fd9893513622682399f33e40ed6064671c9"
+  },
+  {
+    "id": "F-14-L",
+    "file": "atlas/F/restaurant-light.svg",
+    "title": "رستوران",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 230378,
+    "sha256": "53c45da22232cd1a6723cf97e9d8b465b3542b4ef38d6a12a9531c206c573ab9"
+  },
+  {
+    "id": "F-14-D",
+    "file": "atlas/F/restaurant-dark.svg",
+    "title": "رستوران",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 230434,
+    "sha256": "80c95b81e0b4e8bb6e24a5a61dcd7fda35f36edf190cff0db6fe789806db01f4"
+  },
+  {
+    "id": "F-15-L",
+    "file": "atlas/F/bookshop-light.svg",
+    "title": "کتاب‌فروشی",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 180439,
+    "sha256": "3416f2a68d1780fcd0df8963536b6f6a4919aebcd8b841e031b1e8db538c2904"
+  },
+  {
+    "id": "F-15-D",
+    "file": "atlas/F/bookshop-dark.svg",
+    "title": "کتاب‌فروشی",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 180495,
+    "sha256": "230162cfc5f2122132db7bdd1c8f956104e1b4367bbe4092cb515a9debf9f3c3"
+  },
+  {
+    "id": "F-16-L",
+    "file": "atlas/F/street-cafe-light.svg",
+    "title": "کافهٔ خیابانی",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 133324,
+    "sha256": "18fcf698db85773b0f48f4344d4d41ffda520168d4168bf424ed0b43a5b79768"
+  },
+  {
+    "id": "F-16-D",
+    "file": "atlas/F/street-cafe-dark.svg",
+    "title": "کافهٔ خیابانی",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 133380,
+    "sha256": "2085c6c753d1eca53b17d9f6dfd6c7aeecebf3eda79e69b6453c3a57dfe88765"
+  },
+  {
+    "id": "F-17-L",
+    "file": "atlas/F/copperware-light.svg",
+    "title": "ظروف مسی",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 78362,
+    "sha256": "3f914cfb036f388beed345c772708cdc71ddb04721574fdd340c67acd1ca5092"
+  },
+  {
+    "id": "F-17-D",
+    "file": "atlas/F/copperware-dark.svg",
+    "title": "ظروف مسی",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 78418,
+    "sha256": "e503fd42548f73f809e02db8c1f6451a8e9d544497f4f837af02af35fc0b48f3"
+  },
+  {
+    "id": "F-18-L",
+    "file": "atlas/F/suitcase-light.svg",
+    "title": "چمدان",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 59834,
+    "sha256": "c5cd95366e946f76f39d90012085c6e62a7aa4ea2b96d121a49a7826a0eadd38"
+  },
+  {
+    "id": "F-18-D",
+    "file": "atlas/F/suitcase-dark.svg",
+    "title": "چمدان",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 59890,
+    "sha256": "3a96ba3ed606b064b8260bd6db1f65d21dfa43d76946812a9f727bb930f2645c"
+  },
+  {
+    "id": "F-19-L",
+    "file": "atlas/F/phone-conversation-light.svg",
+    "title": "موبایل و گفت‌وگو",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 53210,
+    "sha256": "c1e0382993f0f47acb94ae45507857564693b6780e2eb12377154f0feaa5954c"
+  },
+  {
+    "id": "F-19-D",
+    "file": "atlas/F/phone-conversation-dark.svg",
+    "title": "موبایل و گفت‌وگو",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 53266,
+    "sha256": "30c3c40581047c8b72b53cb3d013e6ab65b71ff29312c7935b1a2b2172ad8d10"
+  },
+  {
+    "id": "F-20-L",
+    "file": "atlas/F/directions-light.svg",
+    "title": "راهنمای مسیر و نشانه‌های شهری",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 65741,
+    "sha256": "4d2923d14027b56f60bf24f7cd98a9621e89fd86ccaedb3ea5e7247f6a5d355b"
+  },
+  {
+    "id": "F-20-D",
+    "file": "atlas/F/directions-dark.svg",
+    "title": "راهنمای مسیر و نشانه‌های شهری",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 65797,
+    "sha256": "0956dff6cff25d44793846348eaa21f6b08735b88c659f295fc808a4f2c560fc"
+  },
+  {
+    "id": "G-01-L",
+    "file": "atlas/G/hourglass-light.svg",
+    "title": "ساعت شنی",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 73562,
+    "sha256": "72a9d827f09aede27434750f1cc76ead4364a4e7e3917e49c28eb95707bed029"
+  },
+  {
+    "id": "G-01-D",
+    "file": "atlas/G/hourglass-dark.svg",
+    "title": "ساعت شنی",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 73618,
+    "sha256": "f5b607559e3c53c2df076f84a681068abb78bd5785a838fe64b083f59f28731b"
+  },
+  {
+    "id": "G-02-L",
+    "file": "atlas/G/calendar-light.svg",
+    "title": "تقویم بدون عدد",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 53237,
+    "sha256": "8dad2fb8fd5c207d274b96b77d231b2bcb773e6b3365c35c689f7e438bd15c00"
+  },
+  {
+    "id": "G-02-D",
+    "file": "atlas/G/calendar-dark.svg",
+    "title": "تقویم بدون عدد",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 53293,
+    "sha256": "ca53c99e4e40ceabbde57a39f1f6917966c3a93debb7c15c60632380a2cc12c8"
+  },
+  {
+    "id": "G-03-L",
+    "file": "atlas/G/study-journal-light.svg",
+    "title": "دفتر مطالعه",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 62175,
+    "sha256": "95ece6debe082f7221aec1231ccaa10970a2e7cb24cdc39b17aab89da51556b4"
+  },
+  {
+    "id": "G-03-D",
+    "file": "atlas/G/study-journal-dark.svg",
+    "title": "دفتر مطالعه",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 62231,
+    "sha256": "04fb3d91952cfec1f90a733d0d2abb2c70bb3164b60e3295c23340001f7f518a"
+  },
+  {
+    "id": "G-04-L",
+    "file": "atlas/G/review-cards-light.svg",
+    "title": "دستهٔ کارت مرور",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 979,
+    "sha256": "51a4a230ecf4a1bee446bf417783d3afc3d23cd8a9aa8c1d0988bcc135e9e7d0"
+  },
+  {
+    "id": "G-04-D",
+    "file": "atlas/G/review-cards-dark.svg",
+    "title": "دستهٔ کارت مرور",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 977,
+    "sha256": "e389ebc1e22b56312fb755872dc4bf4fb0ba4cddb9ee78218af335eb6130a537"
+  },
+  {
+    "id": "G-05-L",
+    "file": "atlas/G/compass-light.svg",
+    "title": "قطب‌نما",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 55913,
+    "sha256": "321c85b41f01feb58c30356371e5bd4dab446524a5f26a3873a7564bbff0b7c7"
+  },
+  {
+    "id": "G-05-D",
+    "file": "atlas/G/compass-dark.svg",
+    "title": "قطب‌نما",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 55969,
+    "sha256": "1afc781d30fa7b5d5acfde95f7656f2a1ad885055090f22d1d3f734cc2e472eb"
+  },
+  {
+    "id": "G-06-L",
+    "file": "atlas/G/open-doorway-light.svg",
+    "title": "درِ باز",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 61931,
+    "sha256": "bc2835e068c76c73032c546d13943c09a506167640d9e64d913c3aebe87acff3"
+  },
+  {
+    "id": "G-06-D",
+    "file": "atlas/G/open-doorway-dark.svg",
+    "title": "درِ باز",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 61987,
+    "sha256": "5b9e4d1edc93272a45bd245d6125ef27a703875ef01a5fdb984e4643ae8cee2f"
+  },
+  {
+    "id": "G-07-L",
+    "file": "atlas/G/mountain-path-light.svg",
+    "title": "مسیر کوهستان",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 65186,
+    "sha256": "95a96afd2c0ebf76c38341e30aebb23eb20ba8cc5e1e8d47bccac8928baf8410"
+  },
+  {
+    "id": "G-07-D",
+    "file": "atlas/G/mountain-path-dark.svg",
+    "title": "مسیر کوهستان",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 65242,
+    "sha256": "2796c763ad703d6c036ae26b87b0e205a613cb7be01f1b43084dfb2bfdec8e6e"
+  },
+  {
+    "id": "G-08-L",
+    "file": "atlas/G/growing-plant-light.svg",
+    "title": "گیاه در حال رشد",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 46318,
+    "sha256": "8db6279fdfe2faaa56d672bfa350f943eb17008e642fe7bf67575647633b2457"
+  },
+  {
+    "id": "G-08-D",
+    "file": "atlas/G/growing-plant-dark.svg",
+    "title": "گیاه در حال رشد",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 46374,
+    "sha256": "b150820470fdb8f418d8e580633a79ee3398a5ee1bf8151d9dea6117a9339782"
+  },
+  {
+    "id": "G-09-L",
+    "file": "atlas/G/completed-manuscript-light.svg",
+    "title": "نسخهٔ خطی تکمیل‌شده",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 65743,
+    "sha256": "19b3ab1aec5039d38f06bb8c889fcbaefc23fc42c5e8968d5ffb96d05b59a733"
+  },
+  {
+    "id": "G-09-D",
+    "file": "atlas/G/completed-manuscript-dark.svg",
+    "title": "نسخهٔ خطی تکمیل‌شده",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 65799,
+    "sha256": "7dd0c4186943982a9b62ae49c11916b52e184282c160e2d06ef37f7e95da2512"
+  },
+  {
+    "id": "G-10-L",
+    "file": "atlas/G/lantern-book-light.svg",
+    "title": "فانوس و کتاب باز",
+    "mode": "light",
+    "sheet": 4,
+    "size": "0 0 512 512",
+    "bytes": 92164,
+    "sha256": "78e0c7582129db4b15001f2c93295cc901e9588d5e8aa00b6366dae2aaf306f7"
+  },
+  {
+    "id": "G-10-D",
+    "file": "atlas/G/lantern-book-dark.svg",
+    "title": "فانوس و کتاب باز",
+    "mode": "dark",
+    "sheet": 5,
+    "size": "0 0 512 512",
+    "bytes": 92220,
+    "sha256": "4f825b93700c3f6558365a20a634c57c0e488864079cf309ad344462f12db50f"
+  },
+  {
+    "id": "MOB-01-L",
+    "file": "atlas/mobile/baghdad-panorama-mobile-light.svg",
+    "title": "چشم‌انداز بغداد",
+    "mode": "light",
+    "sheet": 7,
+    "size": "0 0 900 1100",
+    "bytes": 484757,
+    "sha256": "0c455880218ac012b68dca59115c99b5edca4fae7f58ce70698b1021372c4160"
+  },
+  {
+    "id": "MOB-01-D",
+    "file": "atlas/mobile/baghdad-panorama-mobile-dark.svg",
+    "title": "چشم‌انداز بغداد",
+    "mode": "dark",
+    "sheet": 7,
+    "size": "0 0 900 1100",
+    "bytes": 484755,
+    "sha256": "0ad58bebd2971082efad22532334a088ebe35c8fb038751aa1703add6f4c4d7f"
+  },
+  {
+    "id": "MOB-02-L",
+    "file": "atlas/mobile/heritage-library-mobile-light.svg",
+    "title": "کتابخانهٔ تاریخی",
+    "mode": "light",
+    "sheet": 7,
+    "size": "0 0 900 1100",
+    "bytes": 487657,
+    "sha256": "4fce4061e13a4f0e5cdf74d362cd4c957a0d81e5e13ae2a54393c0f98c46defe"
+  },
+  {
+    "id": "MOB-02-D",
+    "file": "atlas/mobile/heritage-library-mobile-dark.svg",
+    "title": "کتابخانهٔ تاریخی",
+    "mode": "dark",
+    "sheet": 7,
+    "size": "0 0 900 1100",
+    "bytes": 487655,
+    "sha256": "cdb453b37fd501bf96c50ef2a837d1b42819361cdf224d835f2a032dcaaf81f0"
+  },
+  {
+    "id": "MOB-03-L",
+    "file": "atlas/mobile/iraqi-teahouse-mobile-light.svg",
+    "title": "چایخانه",
+    "mode": "light",
+    "sheet": 7,
+    "size": "0 0 900 1100",
+    "bytes": 448478,
+    "sha256": "dff06099243ab68c69d68b20d0c0419558b1d711f1e08c212713b7a6982bbda6"
+  },
+  {
+    "id": "MOB-03-D",
+    "file": "atlas/mobile/iraqi-teahouse-mobile-dark.svg",
+    "title": "چایخانه",
+    "mode": "dark",
+    "sheet": 7,
+    "size": "0 0 900 1100",
+    "bytes": 448476,
+    "sha256": "d2193d9b9b503a50b970ed3a2884220f508cfdf0738b2e912ab816b6eb6cbc59"
+  },
+  {
+    "id": "MOB-04-L",
+    "file": "atlas/mobile/iraqi-market-mobile-light.svg",
+    "title": "بازار",
+    "mode": "light",
+    "sheet": 7,
+    "size": "0 0 900 1100",
+    "bytes": 456756,
+    "sha256": "bd43b5916a8b6ea6509426520c5cec3c1bb1c9589d25b28a4fdb1c4d7fbff8a1"
+  },
+  {
+    "id": "MOB-04-D",
+    "file": "atlas/mobile/iraqi-market-mobile-dark.svg",
+    "title": "بازار",
+    "mode": "dark",
+    "sheet": 7,
+    "size": "0 0 900 1100",
+    "bytes": 456754,
+    "sha256": "583686e861a74cfc50d6e77bdafea08497eaab66332bd2dc4f6d83d7242311cf"
+  },
+  {
+    "id": "MOB-05-L",
+    "file": "atlas/mobile/research-desk-mobile-light.svg",
+    "title": "میز پژوهش",
+    "mode": "light",
+    "sheet": 7,
+    "size": "0 0 900 1100",
+    "bytes": 285438,
+    "sha256": "d21d23b56fae2adc908326a85636919f70603682e5a452d25ae8f49978559261"
+  },
+  {
+    "id": "MOB-05-D",
+    "file": "atlas/mobile/research-desk-mobile-dark.svg",
+    "title": "میز پژوهش",
+    "mode": "dark",
+    "sheet": 7,
+    "size": "0 0 900 1100",
+    "bytes": 285436,
+    "sha256": "53d1357d0867c34aada1a360d47d225cd0391eec7ffcda13ef63fa4a3d0844e1"
+  },
+  {
+    "id": "MOB-06-L",
+    "file": "atlas/mobile/tigris-mobile-light.svg",
+    "title": "دجله",
+    "mode": "light",
+    "sheet": 7,
+    "size": "0 0 900 1100",
+    "bytes": 585505,
+    "sha256": "3a5f48b59a0024f1c44b5592a1bfbd8dbabc29b2ef69f4cfe5566f2d5813f6f1"
+  },
+  {
+    "id": "MOB-06-D",
+    "file": "atlas/mobile/tigris-mobile-dark.svg",
+    "title": "دجله",
+    "mode": "dark",
+    "sheet": 7,
+    "size": "0 0 900 1100",
+    "bytes": 585503,
+    "sha256": "744cf11b402db9592f20415277897e21af5a757f26106d1d6ca594075f9fbd73"
+  },
+  {
+    "id": "MOB-07-L",
+    "file": "atlas/mobile/old-baghdad-mobile-light.svg",
+    "title": "بغداد قدیم",
+    "mode": "light",
+    "sheet": 7,
+    "size": "0 0 900 1100",
+    "bytes": 502357,
+    "sha256": "165d4d819549823215a47c6167324143b8686f3921610453c8e566e05350ffeb"
+  },
+  {
+    "id": "MOB-07-D",
+    "file": "atlas/mobile/old-baghdad-mobile-dark.svg",
+    "title": "بغداد قدیم",
+    "mode": "dark",
+    "sheet": 7,
+    "size": "0 0 900 1100",
+    "bytes": 502355,
+    "sha256": "0ac6a53597b93ffd864a6a5e69d0dee5759cc199cf567646f060b9d12841e066"
+  },
+  {
+    "id": "MOB-08-L",
+    "file": "atlas/mobile/iraqi-university-mobile-light.svg",
+    "title": "دانشگاه",
+    "mode": "light",
+    "sheet": 7,
+    "size": "0 0 900 1100",
+    "bytes": 447147,
+    "sha256": "8071607b63a53d144455fc2d0c3c7a37577e49c4bf5a8f625787d1a286b46ded"
+  },
+  {
+    "id": "MOB-08-D",
+    "file": "atlas/mobile/iraqi-university-mobile-dark.svg",
+    "title": "دانشگاه",
+    "mode": "dark",
+    "sheet": 7,
+    "size": "0 0 900 1100",
+    "bytes": 447145,
+    "sha256": "656dde129dffb97be9aca1298e02ccd9acabb3db723fe52348d0d5baf2d4abe0"
+  },
+  {
+    "id": "MOB-09-L",
+    "file": "atlas/mobile/najaf-mobile-light.svg",
+    "title": "نجف",
+    "mode": "light",
+    "sheet": 7,
+    "size": "0 0 900 1100",
+    "bytes": 381475,
+    "sha256": "1eff18e18855af89f6cd861177f230b4e11d9f30bbca2758346d7a8ae0867c34"
+  },
+  {
+    "id": "MOB-09-D",
+    "file": "atlas/mobile/najaf-mobile-dark.svg",
+    "title": "نجف",
+    "mode": "dark",
+    "sheet": 7,
+    "size": "0 0 900 1100",
+    "bytes": 381473,
+    "sha256": "3a22add94814d2d99f242180ee97d7c279ba2cee9f47efbbcc93ef58de2a0209"
+  },
+  {
+    "id": "MOB-10-L",
+    "file": "atlas/mobile/karbala-mobile-light.svg",
+    "title": "کربلا",
+    "mode": "light",
+    "sheet": 7,
+    "size": "0 0 900 1100",
+    "bytes": 357459,
+    "sha256": "011583a8ff82708df70d64abab8d45c341e8e8c59b7085da4b91d326153ecd3c"
+  },
+  {
+    "id": "MOB-10-D",
+    "file": "atlas/mobile/karbala-mobile-dark.svg",
+    "title": "کربلا",
+    "mode": "dark",
+    "sheet": 7,
+    "size": "0 0 900 1100",
+    "bytes": 357457,
+    "sha256": "11680796c7e2a1507c5dadcf7c01a1baf18f3967a6b05382078db8c0fe09cce4"
+  },
+  {
+    "id": "MOB-11-L",
+    "file": "atlas/mobile/house-of-knowledge-mobile-light.svg",
+    "title": "خانهٔ دانش",
+    "mode": "light",
+    "sheet": 7,
+    "size": "0 0 900 1100",
+    "bytes": 332857,
+    "sha256": "c9d5f1419d53e064a0db4b8fef3c962041d2d9fe19e444748bf39ee68debc798"
+  },
+  {
+    "id": "MOB-11-D",
+    "file": "atlas/mobile/house-of-knowledge-mobile-dark.svg",
+    "title": "خانهٔ دانش",
+    "mode": "dark",
+    "sheet": 7,
+    "size": "0 0 900 1100",
+    "bytes": 332855,
+    "sha256": "e0acd62208860c5b3034df68a1837e3742c73859db2477b4a1bfd42a74960ed1"
+  },
+  {
+    "id": "MOB-12-L",
+    "file": "atlas/mobile/learning-garden-mobile-light.svg",
+    "title": "باغ یادگیری",
+    "mode": "light",
+    "sheet": 7,
+    "size": "0 0 900 1100",
+    "bytes": 547287,
+    "sha256": "d8d303bd9eac43040fd021fdb891fddfd2f360f95645ecc3c02f363ed82562ce"
+  },
+  {
+    "id": "MOB-12-D",
+    "file": "atlas/mobile/learning-garden-mobile-dark.svg",
+    "title": "باغ یادگیری",
+    "mode": "dark",
+    "sheet": 7,
+    "size": "0 0 900 1100",
+    "bytes": 547285,
+    "sha256": "0b7030cf36b7148d683e91c7cbf0bd31b5e255f31a21fb834dda6e6e94e22dcb"
+  },
+  {
+    "id": "H-01-L",
+    "file": "new/H/analog-clock-light.svg",
+    "title": "ساعت دیواری",
+    "mode": "light",
+    "sheet": 6,
+    "size": "0 0 512 512",
+    "bytes": 57742,
+    "sha256": "59cc997ad4e11790063065ecc08333351a393ae70cae59859fe896e17c629296"
+  },
+  {
+    "id": "H-01-D",
+    "file": "new/H/analog-clock-dark.svg",
+    "title": "ساعت دیواری",
+    "mode": "dark",
+    "sheet": 6,
+    "size": "0 0 512 512",
+    "bytes": 57800,
+    "sha256": "f3876604fb9e447287c2b270af75f17db858ba84320bb8e68271fad341e71b76"
+  },
+  {
+    "id": "H-02-L",
+    "file": "new/H/clinic-light.svg",
+    "title": "پذیرش مطب",
+    "mode": "light",
+    "sheet": 6,
+    "size": "0 0 512 512",
+    "bytes": 218417,
+    "sha256": "f254c77912ca24a6f8dc22c44d158170696ff8d2e76a1deacf150d6190b52869"
+  },
+  {
+    "id": "H-02-D",
+    "file": "new/H/clinic-dark.svg",
+    "title": "پذیرش مطب",
+    "mode": "dark",
+    "sheet": 6,
+    "size": "0 0 512 512",
+    "bytes": 218475,
+    "sha256": "62b9213fb06fd0e1868a89614aaac1e72f2435badbac39813e5000e3d69d8aa6"
+  },
+  {
+    "id": "H-03-L",
+    "file": "new/H/payphone-light.svg",
+    "title": "تلفن عمومی",
+    "mode": "light",
+    "sheet": 6,
+    "size": "0 0 512 512",
+    "bytes": 220395,
+    "sha256": "6791ddcfe62886cae6d63f2894def9a6ce15d46e38652dcc8145b4125408b0cb"
+  },
+  {
+    "id": "H-03-D",
+    "file": "new/H/payphone-dark.svg",
+    "title": "تلفن عمومی",
+    "mode": "dark",
+    "sheet": 6,
+    "size": "0 0 512 512",
+    "bytes": 220453,
+    "sha256": "16adee4e3047522a41cebd603b63f4e9cbb209f0824001e32efe81a0d107482f"
+  },
+  {
+    "id": "H-04-L",
+    "file": "new/H/bicycle-shop-light.svg",
+    "title": "دوچرخه‌فروشی",
+    "mode": "light",
+    "sheet": 6,
+    "size": "0 0 512 512",
+    "bytes": 237428,
+    "sha256": "512d34d1597d18cf436c7de8563165d0f0bdd52e7a71abcb5d9f3a384b0f4d4e"
+  },
+  {
+    "id": "H-04-D",
+    "file": "new/H/bicycle-shop-dark.svg",
+    "title": "دوچرخه‌فروشی",
+    "mode": "dark",
+    "sheet": 6,
+    "size": "0 0 512 512",
+    "bytes": 237486,
+    "sha256": "d52b2cfa2300e7dd0d6b9a9b738983693a60fe00a8aef8f6233b79a9f81fe8a9"
+  },
+  {
+    "id": "H-05-L",
+    "file": "new/H/airplane-cabin-light.svg",
+    "title": "کابین هواپیما",
+    "mode": "light",
+    "sheet": 6,
+    "size": "0 0 512 512",
+    "bytes": 199244,
+    "sha256": "9a065582686e955e5856f596197e3da4d6e0c2f1645486e4afbad6ce1d5ad109"
+  },
+  {
+    "id": "H-05-D",
+    "file": "new/H/airplane-cabin-dark.svg",
+    "title": "کابین هواپیما",
+    "mode": "dark",
+    "sheet": 6,
+    "size": "0 0 512 512",
+    "bytes": 199302,
+    "sha256": "436ddaf1d10c0548525db559ac5826e9b828e3fe94c490061e1fc5d4c3e841f1"
+  },
+  {
+    "id": "H-06-L",
+    "file": "new/H/hotel-room-light.svg",
+    "title": "اتاق هتل",
+    "mode": "light",
+    "sheet": 6,
+    "size": "0 0 512 512",
+    "bytes": 232822,
+    "sha256": "7b11eacffdcb872a65a77f5e8c7d851d1aa3f2664fdd7830bdaed283d7dee0eb"
+  },
+  {
+    "id": "H-06-D",
+    "file": "new/H/hotel-room-dark.svg",
+    "title": "اتاق هتل",
+    "mode": "dark",
+    "sheet": 6,
+    "size": "0 0 512 512",
+    "bytes": 232880,
+    "sha256": "9427285da4613fb21c8400cff979e00784c9983e65b47df3cb9aa2f59f47bf40"
+  },
+  {
+    "id": "H-07-L",
+    "file": "new/H/bank-interview-light.svg",
+    "title": "مصاحبه در بانک",
+    "mode": "light",
+    "sheet": 6,
+    "size": "0 0 512 512",
+    "bytes": 199156,
+    "sha256": "26b36ae978f60b3c6a6a9d28322a1f8e41153659bd26997849d614a66a874034"
+  },
+  {
+    "id": "H-07-D",
+    "file": "new/H/bank-interview-dark.svg",
+    "title": "مصاحبه در بانک",
+    "mode": "dark",
+    "sheet": 6,
+    "size": "0 0 512 512",
+    "bytes": 199214,
+    "sha256": "a12b3a8c5c9ac3caa935df2e1c81e6522a7a2f9fbba9727bbf951e145857c08f"
+  },
+  {
+    "id": "H-08-L",
+    "file": "new/H/eid-gift-light.svg",
+    "title": "هدیهٔ عید",
+    "mode": "light",
+    "sheet": 6,
+    "size": "0 0 512 512",
+    "bytes": 154406,
+    "sha256": "e522349e9524c96332d0069321374b50a743ef9795389c18fed7714d4aa024f0"
+  },
+  {
+    "id": "H-08-D",
+    "file": "new/H/eid-gift-dark.svg",
+    "title": "هدیهٔ عید",
+    "mode": "dark",
+    "sheet": 6,
+    "size": "0 0 512 512",
+    "bytes": 154464,
+    "sha256": "733bc7c1907bd66f754e381e281ed1c2ea545965fed85b77e2026fd20e423f6f"
+  },
+  {
+    "id": "H-09-L",
+    "file": "new/H/office-light.svg",
+    "title": "محل کار",
+    "mode": "light",
+    "sheet": 6,
+    "size": "0 0 512 512",
+    "bytes": 229130,
+    "sha256": "edc0dedcd3e929d1bf0862b5815c023d905da74540d6e692107b64c15cb9ad43"
+  },
+  {
+    "id": "H-09-D",
+    "file": "new/H/office-dark.svg",
+    "title": "محل کار",
+    "mode": "dark",
+    "sheet": 6,
+    "size": "0 0 512 512",
+    "bytes": 229188,
+    "sha256": "323733caa373402b4d130a24fc52933eafcec22d849cbad18d1b4dbadf2c8a17"
+  },
+  {
+    "id": "H-10-L",
+    "file": "new/H/headache-light.svg",
+    "title": "سردرد",
+    "mode": "light",
+    "sheet": 6,
+    "size": "0 0 512 512",
+    "bytes": 182696,
+    "sha256": "cdcd781e7f9dd386517b9c87e141bd1aff1e0438f54de3d7be9d524071d4d19d"
+  },
+  {
+    "id": "H-10-D",
+    "file": "new/H/headache-dark.svg",
+    "title": "سردرد",
+    "mode": "dark",
+    "sheet": 6,
+    "size": "0 0 512 512",
+    "bytes": 182754,
+    "sha256": "26df6a78ca09cdbae8a2f5f615586784ac5514c9a500006c63e8a4ac5a916918"
+  },
+  {
+    "id": "H-11-L",
+    "file": "new/H/officer-light.svg",
+    "title": "دیدار با افسر",
+    "mode": "light",
+    "sheet": 6,
+    "size": "0 0 512 512",
+    "bytes": 191027,
+    "sha256": "ee63fa9606e5c3127e04b93ce4e71c56365523bf8ce8ab07e497f92ee2f35dc8"
+  },
+  {
+    "id": "H-11-D",
+    "file": "new/H/officer-dark.svg",
+    "title": "دیدار با افسر",
+    "mode": "dark",
+    "sheet": 6,
+    "size": "0 0 512 512",
+    "bytes": 191085,
+    "sha256": "7526bcc94b8016bab6fc6eb0205454e4b44dfa39d12658f7b0ce81fdcdcf6e3a"
+  },
+  {
+    "id": "H-12-L",
+    "file": "new/H/abu-nuwas-light.svg",
+    "title": "خیابان ابونواس",
+    "mode": "light",
+    "sheet": 6,
+    "size": "0 0 512 512",
+    "bytes": 235512,
+    "sha256": "34e6de4a42f42c69fcb3961c46d2a7182a9541513bebeb3036cdff165a59c3b1"
+  },
+  {
+    "id": "H-12-D",
+    "file": "new/H/abu-nuwas-dark.svg",
+    "title": "خیابان ابونواس",
+    "mode": "dark",
+    "sheet": 6,
+    "size": "0 0 512 512",
+    "bytes": 235570,
+    "sha256": "35f90c34236fca53e0aa1f498e9b973cb828a5f91ca2a385ab5cc34b6fe1365d"
+  },
+  {
+    "id": "W-01-L",
+    "file": "new/wide/today-baghdad-light.svg",
+    "title": "بغداد",
+    "mode": "light",
+    "sheet": 6,
+    "size": "0 0 1225 500",
+    "bytes": 526795,
+    "sha256": "34e21da08ab3e6d8aeecc16cae4ad7aa0820994b389701b644077cd8473b8a6f"
+  },
+  {
+    "id": "W-01-D",
+    "file": "new/wide/today-baghdad-dark.svg",
+    "title": "بغداد",
+    "mode": "dark",
+    "sheet": 6,
+    "size": "0 0 1225 500",
+    "bytes": 526795,
+    "sha256": "f2a3b6affbbbd0f159fa34a131dcc0deeb8fef50d8907df520b8573f96c862a2"
+  },
+  {
+    "id": "W-02-L",
+    "file": "new/wide/reply-tigris-light.svg",
+    "title": "دجله",
+    "mode": "light",
+    "sheet": 6,
+    "size": "0 0 1275 500",
+    "bytes": 312381,
+    "sha256": "670bd00d2ae7ecd258518673778ac30e5df8df6ece0678c97abf6432c49f1276"
+  },
+  {
+    "id": "W-02-D",
+    "file": "new/wide/reply-tigris-dark.svg",
+    "title": "دجله",
+    "mode": "dark",
+    "sheet": 6,
+    "size": "0 0 1275 500",
+    "bytes": 312381,
+    "sha256": "3971f2fc31e62e98aafc0c92dd05b4cf96c2d71337f38a1944fc263753bb5753"
+  },
+  {
+    "id": "RC01",
+    "file": "recraft/01-banners/dark/baghdad-panorama-dark.svg",
+    "title": "چشم‌انداز بغداد",
+    "mode": "dark",
+    "sheet": 8,
+    "size": "0 0 6144 3072",
+    "bytes": 1421020,
+    "sha256": "716c731e36ab7079449e02dae76b49247beb79a164b3fdff56ffb59adbc63ef6"
+  },
+  {
+    "id": "RC02",
+    "file": "recraft/01-banners/light/baghdad-panorama-light.svg",
+    "title": "چشم‌انداز بغداد",
+    "mode": "light",
+    "sheet": 8,
+    "size": "0 0 6144 3072",
+    "bytes": 5619737,
+    "sha256": "553fdd9c07689f9496992bce52525d4e3cb024ea998c364613839c594f1d25d3"
+  },
+  {
+    "id": "RC03",
+    "file": "recraft/03-writing/edu-bookstand.svg",
+    "title": "رحل",
+    "mode": "single",
+    "sheet": 8,
+    "size": "0 0 4358 4358",
+    "bytes": 553039,
+    "sha256": "9dba8f48c87be4bca8a4db4db7ba9ff9017b75b3a1e06d6145e58f96c353aaec"
+  },
+  {
+    "id": "RC04",
+    "file": "recraft/03-writing/edu-inkpot.svg",
+    "title": "دوات",
+    "mode": "single",
+    "sheet": 8,
+    "size": "0 0 4358 4358",
+    "bytes": 95374,
+    "sha256": "75fa2b0a6e917be534837c6537dfef715dfa06ba02204e8fcbc022239c95979d"
+  },
+  {
+    "id": "RC05",
+    "file": "recraft/03-writing/edu-magnifier.svg",
+    "title": "ذره‌بین",
+    "mode": "single",
+    "sheet": 8,
+    "size": "0 0 4358 4358",
+    "bytes": 68181,
+    "sha256": "b4d6715933be6bf38b5b88ff35e515c524990589dbf1e630a592a8643c5a57e9"
+  },
+  {
+    "id": "RC06",
+    "file": "recraft/03-writing/edu-notebook.svg",
+    "title": "مداد و دفتر",
+    "mode": "single",
+    "sheet": 8,
+    "size": "0 0 4358 4358",
+    "bytes": 116645,
+    "sha256": "8eb3bea55cba6dc76193ca3e4dc45dcbc6b147f16e8ce010b99641f62f5eb678"
+  },
+  {
+    "id": "RC07",
+    "file": "recraft/03-writing/edu-parchment.svg",
+    "title": "کاغذ پوستی",
+    "mode": "single",
+    "sheet": 8,
+    "size": "0 0 4358 4358",
+    "bytes": 195533,
+    "sha256": "5dcbbf24213296d86615f281e060913c27c541e0c03755ba67b874d6f14bbd15"
+  },
+  {
+    "id": "RC08",
+    "file": "recraft/03-writing/edu-reed-pen.svg",
+    "title": "قلم با نوک فلزی • بررسی قلم‌نی",
+    "mode": "single",
+    "sheet": 8,
+    "size": "0 0 4358 4358",
+    "bytes": 41973,
+    "sha256": "ff9b8014ddbe300523d860bd2ab58f00f6e846702065971fd3dada19d4363e92"
+  },
+  {
+    "id": "RC09",
+    "file": "recraft/03-writing/edu-scroll.svg",
+    "title": "طومار",
+    "mode": "single",
+    "sheet": 8,
+    "size": "0 0 4358 4358",
+    "bytes": 333016,
+    "sha256": "7c2964df7e9b37c0d3a9fccab55dfff11851bb8c92e0c54df2f5b4fac1118c2b"
+  },
+  {
+    "id": "RC10",
+    "file": "recraft/01-banners/dark/heritage-library-dark.svg",
+    "title": "کتابخانهٔ تاریخی",
+    "mode": "dark",
+    "sheet": 8,
+    "size": "0 0 6144 3072",
+    "bytes": 1157302,
+    "sha256": "44974b4498d53bc5b039b2a2398919a272dd568f26ee9aeabae86bd4f2346f1b"
+  },
+  {
+    "id": "RC11",
+    "file": "recraft/01-banners/light/heritage-library-light.svg",
+    "title": "کتابخانهٔ تاریخی",
+    "mode": "light",
+    "sheet": 8,
+    "size": "0 0 6144 3072",
+    "bytes": 2578827,
+    "sha256": "7ba18ebacb763732b8967b9856629789bd31cbf8e5ecc7b84fe89b39232bf2f7"
+  },
+  {
+    "id": "RC12",
+    "file": "recraft/01-banners/dark/house-of-knowledge-dark.svg",
+    "title": "خانهٔ دانش",
+    "mode": "dark",
+    "sheet": 8,
+    "size": "0 0 6144 3072",
+    "bytes": 195990,
+    "sha256": "226ec069490919a063837ac370be38c7d944d6117c3ef7d9314fb25d20610f35"
+  },
+  {
+    "id": "RC13",
+    "file": "recraft/01-banners/light/house-of-knowledge-light.svg",
+    "title": "خانهٔ دانش",
+    "mode": "light",
+    "sheet": 8,
+    "size": "0 0 6144 3072",
+    "bytes": 359044,
+    "sha256": "04c7a19e4d89031248f7a39cc2a15b4cb3d0f5909218f9257fad17870a022189"
+  },
+  {
+    "id": "RC14",
+    "file": "recraft/01-banners/dark/iraqi-market-dark.svg",
+    "title": "بازار",
+    "mode": "dark",
+    "sheet": 8,
+    "size": "0 0 6144 3072",
+    "bytes": 950792,
+    "sha256": "78154c0625723d747833e8714cf05ce3010e61f629633d79d0860086607c1c18"
+  },
+  {
+    "id": "RC15",
+    "file": "recraft/01-banners/light/iraqi-market-light.svg",
+    "title": "بازار",
+    "mode": "light",
+    "sheet": 8,
+    "size": "0 0 6144 3072",
+    "bytes": 1848046,
+    "sha256": "c2f4e86ba01a93b270fa01394524f20dfba2394d56b7c5463ce11dde2d2c240d"
+  },
+  {
+    "id": "RC16",
+    "file": "recraft/01-banners/dark/iraqi-teahouse-dark.svg",
+    "title": "چایخانه",
+    "mode": "dark",
+    "sheet": 8,
+    "size": "0 0 6144 3072",
+    "bytes": 670212,
+    "sha256": "b730d6b704b90be1203fec6fdb9d6a0b4c6e8fc5125310d8928837cfa5af2f8f"
+  },
+  {
+    "id": "RC17",
+    "file": "recraft/01-banners/light/iraqi-teahouse-light.svg",
+    "title": "چایخانه",
+    "mode": "light",
+    "sheet": 8,
+    "size": "0 0 6144 3072",
+    "bytes": 260283,
+    "sha256": "45586950f2c0750dc4b3178cf1c1e9dc451896169fa45379fb923f24102bc1ca"
+  },
+  {
+    "id": "RC18",
+    "file": "recraft/01-banners/dark/iraqi-university-dark.svg",
+    "title": "دانشگاه",
+    "mode": "dark",
+    "sheet": 8,
+    "size": "0 0 6144 3072",
+    "bytes": 547540,
+    "sha256": "6ba56e6f5325995732727442d5d32fd7e8093728119588b9e81d87e26ab4169b"
+  },
+  {
+    "id": "RC19",
+    "file": "recraft/01-banners/light/iraqi-university-light.svg",
+    "title": "دانشگاه",
+    "mode": "light",
+    "sheet": 8,
+    "size": "0 0 6144 3072",
+    "bytes": 3676462,
+    "sha256": "ec6755fa0744685608e2d70cf11c81a3b5d40ea0b2b4dd9a83294f7974d8f71b"
+  },
+  {
+    "id": "RC20",
+    "file": "recraft/01-banners/dark/karbala-dark.svg",
+    "title": "کربلا",
+    "mode": "dark",
+    "sheet": 8,
+    "size": "0 0 6144 3072",
+    "bytes": 767992,
+    "sha256": "f534ac2229356095363791dc6d06ed7dd216517990c074cfd07d56cd5a6b5b35"
+  },
+  {
+    "id": "RC21",
+    "file": "recraft/01-banners/light/karbala-light.svg",
+    "title": "کربلا",
+    "mode": "light",
+    "sheet": 8,
+    "size": "0 0 6144 3072",
+    "bytes": 3159646,
+    "sha256": "9f07868a7493f1fe5fb7f290b5daf02b04c49ec92c6b127283abd6050e04a33a"
+  },
+  {
+    "id": "RC22",
+    "file": "recraft/02-maps/desktop/l0-desktop.svg",
+    "title": "L0 • آغاز",
+    "mode": "single",
+    "sheet": 9,
+    "size": "0 0 5406 3514",
+    "bytes": 236075,
+    "sha256": "bb0833436232afe47127d0790ddf2dfb9de8441cff5ed99667be456d136e0e56"
+  },
+  {
+    "id": "RC23",
+    "file": "recraft/02-maps/mobile/l0-mobile.svg",
+    "title": "L0 • آغاز",
+    "mode": "single",
+    "sheet": 9,
+    "size": "0 0 3295 5766",
+    "bytes": 5684138,
+    "sha256": "63249e5abacc0308a6f69b13654450482575be6d43ecf74a819e38994909e332"
+  },
+  {
+    "id": "RC24",
+    "file": "recraft/02-maps/desktop/l1-desktop.svg",
+    "title": "L1 • خیابان‌های بغداد",
+    "mode": "single",
+    "sheet": 9,
+    "size": "0 0 5406 3514",
+    "bytes": 3287937,
+    "sha256": "3f3d578ffecab84ba94c5b6baf13a83fac90a447121739e9ffe7162c4e564300"
+  },
+  {
+    "id": "RC25",
+    "file": "recraft/02-maps/mobile/l1-mobile.svg",
+    "title": "L1 • خیابان‌های بغداد",
+    "mode": "single",
+    "sheet": 9,
+    "size": "0 0 3295 5766",
+    "bytes": 9940279,
+    "sha256": "5741503794ba2d496ac9616efe2805350403403ce566a87c7755ed6bc45b6717"
+  },
+  {
+    "id": "RC26",
+    "file": "recraft/02-maps/desktop/l2-desktop.svg",
+    "title": "L2 • دجله",
+    "mode": "single",
+    "sheet": 9,
+    "size": "0 0 5406 3514",
+    "bytes": 352781,
+    "sha256": "2604b8e2e62baf6c9270cd31d0d10234edcf92b308c3a2872a0b411db6c2e0fc"
+  },
+  {
+    "id": "RC27",
+    "file": "recraft/02-maps/mobile/l2-mobile.svg",
+    "title": "L2 • دجله",
+    "mode": "single",
+    "sheet": 9,
+    "size": "0 0 3295 5766",
+    "bytes": 7726785,
+    "sha256": "5f90de01dee358876af9682fddf98c5ed0df0a3043a88098f763ed60eaf2d4b0"
+  },
+  {
+    "id": "RC28",
+    "file": "recraft/02-maps/desktop/l3-desktop.svg",
+    "title": "L3 • شهر دانش",
+    "mode": "single",
+    "sheet": 9,
+    "size": "0 0 5406 3514",
+    "bytes": 1110228,
+    "sha256": "8d9b39deecfbc6b826420770c3eec579977b748153b345fc5d6d9c454ab9ab1d"
+  },
+  {
+    "id": "RC29",
+    "file": "recraft/02-maps/mobile/l3-mobile.svg",
+    "title": "L3 • شهر دانش",
+    "mode": "single",
+    "sheet": 9,
+    "size": "0 0 3295 5766",
+    "bytes": 8621063,
+    "sha256": "fb8c121d0cb4a71ad691f2cef062b711563489b15541e5e318f773ae601080c7"
+  },
+  {
+    "id": "RC30",
+    "file": "recraft/02-maps/desktop/l4-desktop.svg",
+    "title": "L4 • گنجینهٔ نسخه‌های خطی",
+    "mode": "single",
+    "sheet": 9,
+    "size": "0 0 5406 3514",
+    "bytes": 1570492,
+    "sha256": "166c123936ad169c79ade67a7b84bebf9662f0473b6d7f5968880ca2799a06f1"
+  },
+  {
+    "id": "RC31",
+    "file": "recraft/02-maps/mobile/l4-mobile.svg",
+    "title": "L4 • گنجینهٔ نسخه‌های خطی",
+    "mode": "single",
+    "sheet": 9,
+    "size": "0 0 3295 5766",
+    "bytes": 4764925,
+    "sha256": "767b8c9f68e7254a6a165f55fe03327380c96127dbe91bcb2efa4e5d10d0213b"
+  },
+  {
+    "id": "RC32",
+    "file": "recraft/02-maps/desktop/l5-desktop.svg",
+    "title": "L5 • اطلس زبان",
+    "mode": "single",
+    "sheet": 9,
+    "size": "0 0 5406 3514",
+    "bytes": 1265391,
+    "sha256": "63d4f82a7b86f5d7d157adcf3050fe799b6f18664a1baec37ba5f5ddf8f170cf"
+  },
+  {
+    "id": "RC33",
+    "file": "recraft/02-maps/mobile/l5-mobile.svg",
+    "title": "L5 • اطلس زبان",
+    "mode": "single",
+    "sheet": 9,
+    "size": "0 0 3295 5766",
+    "bytes": 1274455,
+    "sha256": "0de34fbcbe4169faae2f3db1903347deef07c8f41dceb2fb3166304b129c2ba0"
+  },
+  {
+    "id": "RC34",
+    "file": "recraft/01-banners/light/learning-garden-light.svg",
+    "title": "باغ یادگیری",
+    "mode": "light",
+    "sheet": 8,
+    "size": "0 0 6144 3072",
+    "bytes": 1664669,
+    "sha256": "94970a880c7f36ccc5b49252f447b9482a208df0b953b5d272c05c8110674c91"
+  },
+  {
+    "id": "RC35",
+    "file": "recraft/01-banners/dark/najaf-dark.svg",
+    "title": "نجف",
+    "mode": "dark",
+    "sheet": 8,
+    "size": "0 0 6144 3072",
+    "bytes": 242215,
+    "sha256": "f16c329548fceba8fa7612788fc4b6e9072a80c9a2b02f732d49eaed70eb931b"
+  },
+  {
+    "id": "RC36",
+    "file": "recraft/01-banners/light/najaf-light.svg",
+    "title": "نجف",
+    "mode": "light",
+    "sheet": 8,
+    "size": "0 0 6144 3072",
+    "bytes": 1607133,
+    "sha256": "ccf61cb7a2651cc498991de8f3d046d2cff731fc603dcefe597414938022d3b9"
+  },
+  {
+    "id": "RC37",
+    "file": "recraft/01-banners/dark/old-baghdad-dark.svg",
+    "title": "بغداد قدیم",
+    "mode": "dark",
+    "sheet": 8,
+    "size": "0 0 6144 3072",
+    "bytes": 2032863,
+    "sha256": "b0417a8eddf9cace67be0c3f0c1311282abe139f6b34a3ed86a772bbecf7ab3c"
+  },
+  {
+    "id": "RC38",
+    "file": "recraft/01-banners/light/old-baghdad-light.svg",
+    "title": "بغداد قدیم",
+    "mode": "light",
+    "sheet": 8,
+    "size": "0 0 6144 3072",
+    "bytes": 6148675,
+    "sha256": "f5c2396abb37c7cb1ddece9b25e62881b3bdf5ba995462dd34ba950de6ea6105"
+  },
+  {
+    "id": "RC39",
+    "file": "recraft/01-banners/dark/research-desk-dark.svg",
+    "title": "میز پژوهش",
+    "mode": "dark",
+    "sheet": 8,
+    "size": "0 0 6144 3072",
+    "bytes": 77646,
+    "sha256": "e4b34930b0195e0abbb2975722bdd0f8ea70d113298efc6faed9923f5223487b"
+  },
+  {
+    "id": "RC40",
+    "file": "recraft/01-banners/light/research-desk-light.svg",
+    "title": "میز پژوهش",
+    "mode": "light",
+    "sheet": 8,
+    "size": "0 0 6144 3072",
+    "bytes": 241274,
+    "sha256": "5e39fb2e45873675573c8c37c4a9e9b1fde8423ab6356f36b56ff144f42982f5"
+  },
+  {
+    "id": "RC41",
+    "file": "recraft/01-banners/dark/tigris-dark.svg",
+    "title": "دجله",
+    "mode": "dark",
+    "sheet": 8,
+    "size": "0 0 6144 3072",
+    "bytes": 2158169,
+    "sha256": "f3d76cd797a1e9b71223a3994634c748947d8f11715cf9fdd344c9f4ae732fc8"
+  },
+  {
+    "id": "RC42",
+    "file": "recraft/01-banners/light/tigris-light.svg",
+    "title": "دجله",
+    "mode": "light",
+    "sheet": 8,
+    "size": "0 0 6144 3072",
+    "bytes": 1718242,
+    "sha256": "66ed4bc25a1f3c323e48f4138843211d80907b2df14041a44dde391ed22a53a9"
+  },
+  {
+    "id": "DESK01",
+    "file": "adapted/landscapes/desktop/baghdad-panorama-dark.svg",
+    "title": "بغداد در کنار دجله · شب · دسکتاپ",
+    "mode": "dark",
+    "sheet": 10,
+    "size": "0 0 1600 600",
+    "bytes": 588880,
+    "sha256": "1dddc9b90e16f04b8710e66be33365e61fa060712d0b4aa35148431ec564f5e3"
+  },
+  {
+    "id": "DESK02",
+    "file": "adapted/landscapes/desktop/baghdad-panorama-light.svg",
+    "title": "بغداد در کنار دجله · روز · دسکتاپ",
+    "mode": "light",
+    "sheet": 10,
+    "size": "0 0 1600 600",
+    "bytes": 589181,
+    "sha256": "1f43a1264df9ef4afefafa6714caeb2f9acc7069b6f00281ccf26e28023ad273"
+  },
+  {
+    "id": "DESK03",
+    "file": "adapted/landscapes/desktop/heritage-library-dark.svg",
+    "title": "کتابخانهٔ تاریخی · شب · دسکتاپ",
+    "mode": "dark",
+    "sheet": 10,
+    "size": "0 0 1600 600",
+    "bytes": 374417,
+    "sha256": "184e1a5ab5c9639faba26f3d91e775ea4435b0b13f15b0ae81fe0750e259e270"
+  },
+  {
+    "id": "DESK04",
+    "file": "adapted/landscapes/desktop/heritage-library-light.svg",
+    "title": "کتابخانهٔ تاریخی · روز · دسکتاپ",
+    "mode": "light",
+    "sheet": 10,
+    "size": "0 0 1600 600",
+    "bytes": 374419,
+    "sha256": "08fd5d0b97fbdbaea5e7cef68b7b284ee507f0fe293c66899371b8f557bd4a92"
+  },
+  {
+    "id": "DESK05",
+    "file": "adapted/landscapes/desktop/house-of-knowledge-dark.svg",
+    "title": "خانهٔ دانش · شب · دسکتاپ",
+    "mode": "dark",
+    "sheet": 10,
+    "size": "0 0 1600 600",
+    "bytes": 73137,
+    "sha256": "e13ac23270ec83d0d6ef1ac91cdadef93403eb977ceea55f5452f671653e00c1"
+  },
+  {
+    "id": "DESK06",
+    "file": "adapted/landscapes/desktop/house-of-knowledge-light.svg",
+    "title": "خانهٔ دانش · روز · دسکتاپ",
+    "mode": "light",
+    "sheet": 10,
+    "size": "0 0 1600 600",
+    "bytes": 73139,
+    "sha256": "b8dfd48c88d2ce003938546c639af5a29cf63dfec2653261e3e221ebb48dc3cb"
+  },
+  {
+    "id": "DESK07",
+    "file": "adapted/landscapes/desktop/iraqi-market-dark.svg",
+    "title": "بازار سنتی · شب · دسکتاپ",
+    "mode": "dark",
+    "sheet": 10,
+    "size": "0 0 1600 600",
+    "bytes": 314644,
+    "sha256": "9824b7714c0263132b6087e445a863df5e08aa1dcbeba64655090d09a8561c7a"
+  },
+  {
+    "id": "DESK08",
+    "file": "adapted/landscapes/desktop/iraqi-market-light.svg",
+    "title": "بازار سنتی · روز · دسکتاپ",
+    "mode": "light",
+    "sheet": 10,
+    "size": "0 0 1600 600",
+    "bytes": 312622,
+    "sha256": "30eba5c6585a5af1f51f39b8be46e20fd4380a0c95d330b684f7b11c7aa055e9"
+  },
+  {
+    "id": "DESK09",
+    "file": "adapted/landscapes/desktop/iraqi-teahouse-dark.svg",
+    "title": "چایخانهٔ عراقی · شب · دسکتاپ",
+    "mode": "dark",
+    "sheet": 10,
+    "size": "0 0 1600 600",
+    "bytes": 49384,
+    "sha256": "a06dac183a3ee87449993776e4f9f2cd819a91de6f7711ae4675911b0ffb2e45"
+  },
+  {
+    "id": "DESK10",
+    "file": "adapted/landscapes/desktop/iraqi-teahouse-light.svg",
+    "title": "چایخانهٔ عراقی · روز · دسکتاپ",
+    "mode": "light",
+    "sheet": 10,
+    "size": "0 0 1600 600",
+    "bytes": 49386,
+    "sha256": "6dee2e979340f9667eb548faa52d1f8388da228b301ff33f144aeff5aa38d2f5"
+  },
+  {
+    "id": "DESK11",
+    "file": "adapted/landscapes/desktop/iraqi-university-dark.svg",
+    "title": "دانشگاه · شب · دسکتاپ",
+    "mode": "dark",
+    "sheet": 10,
+    "size": "0 0 1600 600",
+    "bytes": 449884,
+    "sha256": "0bb9da381c6ca5302695513550c1e6aa12a9a44fede82a0e1afb5adcc9f9ce26"
+  },
+  {
+    "id": "DESK12",
+    "file": "adapted/landscapes/desktop/iraqi-university-light.svg",
+    "title": "دانشگاه · روز · دسکتاپ",
+    "mode": "light",
+    "sheet": 10,
+    "size": "0 0 1600 600",
+    "bytes": 450139,
+    "sha256": "5ea560238ba6172540d8275b2ef3c255744f1a5001a454b7644c3c6e11667012"
+  },
+  {
+    "id": "DESK13",
+    "file": "adapted/landscapes/desktop/karbala-dark.svg",
+    "title": "چشم‌انداز کربلا · شب · دسکتاپ",
+    "mode": "dark",
+    "sheet": 10,
+    "size": "0 0 1600 600",
+    "bytes": 418117,
+    "sha256": "8379efeb5f69ca063c8609f7b202eb4fb61dd389df38ee13564b762a533c560e"
+  },
+  {
+    "id": "DESK14",
+    "file": "adapted/landscapes/desktop/karbala-light.svg",
+    "title": "چشم‌انداز کربلا · روز · دسکتاپ",
+    "mode": "light",
+    "sheet": 10,
+    "size": "0 0 1600 600",
+    "bytes": 418326,
+    "sha256": "3b155865a0ef1f00b3818f015b18cf528714f171f0b786b39b5afbcde77ccca6"
+  },
+  {
+    "id": "DESK15",
+    "file": "adapted/landscapes/desktop/learning-garden-dark.svg",
+    "title": "باغ یادگیری · شب · دسکتاپ",
+    "mode": "dark",
+    "sheet": 10,
+    "size": "0 0 1600 600",
+    "bytes": 308521,
+    "sha256": "ac1f4df9861262ba22e2bbe531b7e618125eeb7176ecc6ed2c71b2c97d1f25e8"
+  },
+  {
+    "id": "DESK16",
+    "file": "adapted/landscapes/desktop/learning-garden-light.svg",
+    "title": "باغ یادگیری · روز · دسکتاپ",
+    "mode": "light",
+    "sheet": 10,
+    "size": "0 0 1600 600",
+    "bytes": 308523,
+    "sha256": "3ae192ed2f999fc08f2506b2235c4774dcf0380cc9564b3e8bc20ce46aaa07cc"
+  },
+  {
+    "id": "DESK17",
+    "file": "adapted/landscapes/desktop/najaf-dark.svg",
+    "title": "چشم‌انداز نجف · شب · دسکتاپ",
+    "mode": "dark",
+    "sheet": 10,
+    "size": "0 0 1600 600",
+    "bytes": 187219,
+    "sha256": "0aa5abb322642c440ff23b43a1f0f847d233d86dbf2b565f7d6f50aabfaf2829"
+  },
+  {
+    "id": "DESK18",
+    "file": "adapted/landscapes/desktop/najaf-light.svg",
+    "title": "چشم‌انداز نجف · روز · دسکتاپ",
+    "mode": "light",
+    "sheet": 10,
+    "size": "0 0 1600 600",
+    "bytes": 187796,
+    "sha256": "219588a643c0729cf6a1fa1ae75ff719dc7947a7c5698704cd9111df34d97bd6"
+  },
+  {
+    "id": "DESK19",
+    "file": "adapted/landscapes/desktop/old-baghdad-dark.svg",
+    "title": "کوچه‌های بغداد · شب · دسکتاپ",
+    "mode": "dark",
+    "sheet": 10,
+    "size": "0 0 1600 600",
+    "bytes": 557563,
+    "sha256": "e8c30dd78652bdaf8c315f0ff6457a79eb9b89e6197504f9bfb9c86088f97662"
+  },
+  {
+    "id": "DESK20",
+    "file": "adapted/landscapes/desktop/old-baghdad-light.svg",
+    "title": "کوچه‌های بغداد · روز · دسکتاپ",
+    "mode": "light",
+    "sheet": 10,
+    "size": "0 0 1600 600",
+    "bytes": 557634,
+    "sha256": "df0e05b5d8c46f40d21bc91387dd922a2a9cc190db4bd65cd462866677a4a53c"
+  },
+  {
+    "id": "DESK21",
+    "file": "adapted/landscapes/desktop/research-desk-dark.svg",
+    "title": "میز پژوهش · شب · دسکتاپ",
+    "mode": "dark",
+    "sheet": 10,
+    "size": "0 0 1600 600",
+    "bytes": 33709,
+    "sha256": "decd7b5060a17bd7fbc1dae95a481a6fac8edf76c94aba44a0f76f7d6f36c8e6"
+  },
+  {
+    "id": "DESK22",
+    "file": "adapted/landscapes/desktop/research-desk-light.svg",
+    "title": "میز پژوهش · روز · دسکتاپ",
+    "mode": "light",
+    "sheet": 10,
+    "size": "0 0 1600 600",
+    "bytes": 33711,
+    "sha256": "163e6e79bef02e78605e66abc595218e6da113f644cc21f7793652cfbb8ed27c"
+  },
+  {
+    "id": "DESK23",
+    "file": "adapted/landscapes/desktop/tigris-dark.svg",
+    "title": "سفر در دجله · شب · دسکتاپ",
+    "mode": "dark",
+    "sheet": 10,
+    "size": "0 0 1600 600",
+    "bytes": 232529,
+    "sha256": "a4bba783ac12533dfe6139fe6d59b4e06004f1afae1e03558b1cf20aa3df15cc"
+  },
+  {
+    "id": "DESK24",
+    "file": "adapted/landscapes/desktop/tigris-light.svg",
+    "title": "سفر در دجله · روز · دسکتاپ",
+    "mode": "light",
+    "sheet": 10,
+    "size": "0 0 1600 600",
+    "bytes": 232531,
+    "sha256": "60483a66ce8f2489ed2ad5b1792b61488e6403337ad865157206a60b180b3d25"
+  },
+  {
+    "id": "EDU01",
+    "file": "adapted/illustrations/reading-writing/blank-parchment-light.svg",
+    "title": "کاغذ پوستی · روز · همهٔ اندازه‌ها",
+    "mode": "light",
+    "sheet": 10,
+    "size": "0 0 512 512",
+    "bytes": 24525,
+    "sha256": "91c08f33ce7b0fc86d745a4b1cb6788615b5f1eb985a1761d245430b22b79254"
+  },
+  {
+    "id": "EDU02",
+    "file": "adapted/illustrations/reading-writing/bookstand-light.svg",
+    "title": "رحل · روز · همهٔ اندازه‌ها",
+    "mode": "light",
+    "sheet": 10,
+    "size": "0 0 512 512",
+    "bytes": 61017,
+    "sha256": "96ac0b649bbb84af3c51b64b10cf011b9f271bf059bbf5a06033a471d718e046"
+  },
+  {
+    "id": "EDU03",
+    "file": "adapted/illustrations/reading-writing/magnifying-glass-light.svg",
+    "title": "ذره‌بین · روز · همهٔ اندازه‌ها",
+    "mode": "light",
+    "sheet": 10,
+    "size": "0 0 512 512",
+    "bytes": 17008,
+    "sha256": "14e89dd1a819d8635270fc24da4d883c3ea39e578e7e8cd9007c25ebaa2002e6"
+  },
+  {
+    "id": "EDU04",
+    "file": "adapted/illustrations/reading-writing/manuscript-scroll-light.svg",
+    "title": "طومار · روز · همهٔ اندازه‌ها",
+    "mode": "light",
+    "sheet": 10,
+    "size": "0 0 512 512",
+    "bytes": 50385,
+    "sha256": "a1c60cc7d57c22224b1815abc2bc08d5204697344708eefc4bb127aa29ffd40f"
+  },
+  {
+    "id": "EDU05",
+    "file": "adapted/illustrations/reading-writing/pencil-and-notebook-light.svg",
+    "title": "مداد و دفتر · روز · همهٔ اندازه‌ها",
+    "mode": "light",
+    "sheet": 10,
+    "size": "0 0 512 512",
+    "bytes": 19809,
+    "sha256": "77652a30050bcc401d0922e9c2f7cce67e264e4a0fd72b0483f2e9bd809facc7"
+  },
+  {
+    "id": "EDU06",
+    "file": "adapted/illustrations/reading-writing/reed-pen-light.svg",
+    "title": "قلم‌نی · روز · همهٔ اندازه‌ها",
+    "mode": "light",
+    "sheet": 10,
+    "size": "0 0 512 512",
+    "bytes": 1013,
+    "sha256": "7e339788505aa3243e0665c1866f5f1f3c9bfadc9670fa47e9bc4e374ab0570f"
+  },
+  {
+    "id": "EDU07",
+    "file": "adapted/illustrations/reading-writing/traditional-inkpot-light.svg",
+    "title": "دوات سنتی · روز · همهٔ اندازه‌ها",
+    "mode": "light",
+    "sheet": 10,
+    "size": "0 0 512 512",
+    "bytes": 18128,
+    "sha256": "ae1fc990864641d281eddf202e67811e421112ff6aa5e0005f4cff89e9673624"
+  },
+  {
+    "id": "MD01",
+    "file": "adapted/maps/desktop/l0-the-beginning-light.svg",
+    "title": "آغاز · روز · دسکتاپ",
+    "mode": "light",
+    "sheet": 11,
+    "size": "0 0 1920 1200",
+    "bytes": 41365,
+    "sha256": "d5158e3929669c473a8e7dba7d7bfba4698d7ade9206f10d0faf941f8bdca084"
+  },
+  {
+    "id": "MD02",
+    "file": "adapted/maps/desktop/l1-streets-of-baghdad-light.svg",
+    "title": "خیابان‌های بغداد · روز · دسکتاپ",
+    "mode": "light",
+    "sheet": 11,
+    "size": "0 0 1920 1200",
+    "bytes": 560113,
+    "sha256": "300d31cd22100f0bf67bd53937b50da98207ca1c3fd2cb9f9b4ee91ac870b2cf"
+  },
+  {
+    "id": "MD03",
+    "file": "adapted/maps/desktop/l2-tigris-journey-light.svg",
+    "title": "سفر در دجله · روز · دسکتاپ",
+    "mode": "light",
+    "sheet": 11,
+    "size": "0 0 1920 1200",
+    "bytes": 80112,
+    "sha256": "327d41a238297d1776a7454c2f46947251e5ec845e06f73b249bab9ac737b902"
+  },
+  {
+    "id": "MD04",
+    "file": "adapted/maps/desktop/l3-city-of-knowledge-light.svg",
+    "title": "شهر دانش · روز · دسکتاپ",
+    "mode": "light",
+    "sheet": 11,
+    "size": "0 0 1920 1200",
+    "bytes": 186150,
+    "sha256": "4cd29a932e40acb182fa9b68e68341ce847a329da1fbbdc5613094d28dcc397b"
+  },
+  {
+    "id": "MD05",
+    "file": "adapted/maps/desktop/l4-manuscript-archives-light.svg",
+    "title": "گنجینهٔ نسخه‌های خطی · روز · دسکتاپ",
+    "mode": "light",
+    "sheet": 11,
+    "size": "0 0 1920 1200",
+    "bytes": 218282,
+    "sha256": "10f6b93822a09b5f404a2221c42ea1e5ebc4b6070460896ac439954cf2661de9"
+  },
+  {
+    "id": "MD06",
+    "file": "adapted/maps/desktop/l5-atlas-of-language-light.svg",
+    "title": "اطلس زبان · روز · دسکتاپ",
+    "mode": "light",
+    "sheet": 11,
+    "size": "0 0 1920 1200",
+    "bytes": 214035,
+    "sha256": "3ca04072ed93a0752d61908bca7dd8df7fc84c4b7d8ee54037d3fc2280afbcd6"
+  },
+  {
+    "id": "MM01",
+    "file": "adapted/maps/mobile/l0-the-beginning-light.svg",
+    "title": "آغاز · روز · موبایل",
+    "mode": "light",
+    "sheet": 11,
+    "size": "0 0 900 1600",
+    "bytes": 363225,
+    "sha256": "dda0900eb5049009481ba4a0c080500c989c147249a38daf5709bae0b1a87235"
+  },
+  {
+    "id": "MM02",
+    "file": "adapted/maps/mobile/l1-streets-of-baghdad-light.svg",
+    "title": "خیابان‌های بغداد · روز · موبایل",
+    "mode": "light",
+    "sheet": 11,
+    "size": "0 0 900 1600",
+    "bytes": 596303,
+    "sha256": "586b4a226bd3c5aefd14b68489c80831bd8da6a7b6e91523ab711df7c922da63"
+  },
+  {
+    "id": "MM03",
+    "file": "adapted/maps/mobile/l2-tigris-journey-light.svg",
+    "title": "سفر در دجله · روز · موبایل",
+    "mode": "light",
+    "sheet": 11,
+    "size": "0 0 900 1600",
+    "bytes": 596391,
+    "sha256": "9478add8032f28ec980b1999146cab73b7a7a8a5dd400d90a15e0000866a7c1f"
+  },
+  {
+    "id": "MM04",
+    "file": "adapted/maps/mobile/l3-city-of-knowledge-light.svg",
+    "title": "شهر دانش · روز · موبایل",
+    "mode": "light",
+    "sheet": 11,
+    "size": "0 0 900 1600",
+    "bytes": 535577,
+    "sha256": "b409dd2aef903e34a2998919ec3138dac8358c0c04bb4ac379a359cdf037d01b"
+  },
+  {
+    "id": "MM05",
+    "file": "adapted/maps/mobile/l4-manuscript-archives-light.svg",
+    "title": "گنجینهٔ نسخه‌های خطی · روز · موبایل",
+    "mode": "light",
+    "sheet": 11,
+    "size": "0 0 900 1600",
+    "bytes": 566524,
+    "sha256": "f2a9d9c37a97d3366c9c24975394deff3a35243b69d2a9a8dcfc259681e0246d"
+  },
+  {
+    "id": "MM06",
+    "file": "adapted/maps/mobile/l5-atlas-of-language-light.svg",
+    "title": "اطلس زبان · روز · موبایل",
+    "mode": "light",
+    "sheet": 11,
+    "size": "0 0 900 1600",
+    "bytes": 187308,
+    "sha256": "032c13fb96cf295eebcd4428c2586e88aad42fddf5b603b19092ecfeba5a8fe1"
+  },
+  {
+    "id": "A-01-D",
+    "file": "atlas/previous-night/reed-pen-dark.svg",
+    "title": "قلم‌نی · شب",
+    "mode": "dark",
+    "sheet": 10,
+    "size": "0 0 512 512",
+    "bytes": 893,
+    "sha256": "09c6e5c6ed10355f94bb3213db723d69234c33f72bf1207efdd02b221c3db39a"
+  },
+  {
+    "id": "A-02-D",
+    "file": "atlas/previous-night/inkpot-dark.svg",
+    "title": "دوات · شب",
+    "mode": "dark",
+    "sheet": 10,
+    "size": "0 0 512 512",
+    "bytes": 18008,
+    "sha256": "9547d076cb2761d073607c42100848d23aca50cc2490b4740a8e9d74da992e6c"
+  },
+  {
+    "id": "A-03-D",
+    "file": "atlas/previous-night/parchment-dark.svg",
+    "title": "کاغذ پوستی · شب",
+    "mode": "dark",
+    "sheet": 10,
+    "size": "0 0 512 512",
+    "bytes": 24405,
+    "sha256": "499f903c21f91480c5e6f15a98d09f186dd0d3005b434ace93305c18f503c31f"
+  },
+  {
+    "id": "A-07-D",
+    "file": "atlas/previous-night/notebook-dark.svg",
+    "title": "مداد و دفتر · شب",
+    "mode": "dark",
+    "sheet": 10,
+    "size": "0 0 512 512",
+    "bytes": 19689,
+    "sha256": "4ef25e4f3c9ef02160976850848e3a2009ab47b2590f17a563fe64b39a5a5fe8"
+  },
+  {
+    "id": "A-08-D",
+    "file": "atlas/previous-night/scroll-dark.svg",
+    "title": "طومار · شب",
+    "mode": "dark",
+    "sheet": 10,
+    "size": "0 0 512 512",
+    "bytes": 50265,
+    "sha256": "18e4576a101abef1054c9a0766b0dc03e355b1b8f8f707055363db9ab986d794"
+  },
+  {
+    "id": "A-09-D",
+    "file": "atlas/previous-night/bookstand-dark.svg",
+    "title": "رحل · شب",
+    "mode": "dark",
+    "sheet": 10,
+    "size": "0 0 512 512",
+    "bytes": 60897,
+    "sha256": "af914b80a480a467ab92c785fadbe1d3f96ad2c674b78ee06b88a07d25c0665b"
+  },
+  {
+    "id": "A-10-D",
+    "file": "atlas/previous-night/magnifier-dark.svg",
+    "title": "ذره‌بین · شب",
+    "mode": "dark",
+    "sheet": 10,
+    "size": "0 0 512 512",
+    "bytes": 16888,
+    "sha256": "c158bae2cb60f25e714c310a51bf21156b5b129b933e28ef628a99b2df378273"
+  },
+  {
+    "id": "MAP-0-D",
+    "file": "atlas/previous-night/l0-desktop-dark.svg",
+    "title": "L0 · آغاز · دسکتاپ",
+    "mode": "dark",
+    "sheet": 11,
+    "size": "0 0 1920 1200",
+    "bytes": 41279,
+    "sha256": "255ca7b256b0f4900910f71304a6ca256376df75d36e0f67166eebe838752501"
+  },
+  {
+    "id": "MAP-1-D",
+    "file": "atlas/previous-night/l1-desktop-dark.svg",
+    "title": "L1 · خیابان‌های بغداد · دسکتاپ",
+    "mode": "dark",
+    "sheet": 11,
+    "size": "0 0 1920 1200",
+    "bytes": 559958,
+    "sha256": "62987867ba8854aa6caebb379c788610064053dc5c185da61cc80a0b2381444a"
+  },
+  {
+    "id": "MAP-2-D",
+    "file": "atlas/previous-night/l2-desktop-dark.svg",
+    "title": "L2 · سفر در دجله · دسکتاپ",
+    "mode": "dark",
+    "sheet": 11,
+    "size": "0 0 1920 1200",
+    "bytes": 80026,
+    "sha256": "12e04785d768683b720f0ee057e3c1354702f78190629b510bd8bee543b8095d"
+  },
+  {
+    "id": "MAP-3-D",
+    "file": "atlas/previous-night/l3-desktop-dark.svg",
+    "title": "L3 · شهر دانش · دسکتاپ",
+    "mode": "dark",
+    "sheet": 11,
+    "size": "0 0 1920 1200",
+    "bytes": 186524,
+    "sha256": "139b8e5953d27cb92e6ac7362163b9983c29ea985a4dc6c49fe7e22511a799fc"
+  },
+  {
+    "id": "MAP-4-D",
+    "file": "atlas/previous-night/l4-desktop-dark.svg",
+    "title": "L4 · گنجینهٔ نسخه‌های خطی · دسکتاپ",
+    "mode": "dark",
+    "sheet": 11,
+    "size": "0 0 1920 1200",
+    "bytes": 218196,
+    "sha256": "1d715144dd890815fbfb13c9613777111f51913331aa11e5edab5b2202c59f7a"
+  },
+  {
+    "id": "MAP-5-D",
+    "file": "atlas/previous-night/l5-desktop-dark.svg",
+    "title": "L5 · اطلس زبان · دسکتاپ",
+    "mode": "dark",
+    "sheet": 11,
+    "size": "0 0 1920 1200",
+    "bytes": 215605,
+    "sha256": "fb8bc236299f66be30e1cc16ea77c0b922dc150d5ecfbac1a550b55c45ac979c"
+  },
+  {
+    "id": "MAP-0-M",
+    "file": "atlas/previous-night/l0-mobile-dark.svg",
+    "title": "L0 · آغاز · موبایل",
+    "mode": "dark",
+    "sheet": 11,
+    "size": "0 0 900 1600",
+    "bytes": 363070,
+    "sha256": "b8ae32c8cacde168e127cf6feb6365942a2c7a6c8b42f86f72789478a7b71430"
+  },
+  {
+    "id": "MAP-1-M",
+    "file": "atlas/previous-night/l1-mobile-dark.svg",
+    "title": "L1 · خیابان‌های بغداد · موبایل",
+    "mode": "dark",
+    "sheet": 11,
+    "size": "0 0 900 1600",
+    "bytes": 596171,
+    "sha256": "ec34f613a8fefab1813f8151200d1bd91a9097a4756a3cc506a6e425edacfe9a"
+  },
+  {
+    "id": "MAP-2-M",
+    "file": "atlas/previous-night/l2-mobile-dark.svg",
+    "title": "L2 · سفر در دجله · موبایل",
+    "mode": "dark",
+    "sheet": 11,
+    "size": "0 0 900 1600",
+    "bytes": 596190,
+    "sha256": "6aca40fe8a74389349a7447afed42be7eb07b2b72ae9a684a79590d7f69c1a36"
+  },
+  {
+    "id": "MAP-3-M",
+    "file": "atlas/previous-night/l3-mobile-dark.svg",
+    "title": "L3 · شهر دانش · موبایل",
+    "mode": "dark",
+    "sheet": 11,
+    "size": "0 0 900 1600",
+    "bytes": 535537,
+    "sha256": "f16dc9dbca8ad401a2de66f221da8bdaf77f47c0b09be933f0663718769247fe"
+  },
+  {
+    "id": "MAP-4-M",
+    "file": "atlas/previous-night/l4-mobile-dark.svg",
+    "title": "L4 · گنجینهٔ نسخه‌های خطی · موبایل",
+    "mode": "dark",
+    "sheet": 11,
+    "size": "0 0 900 1600",
+    "bytes": 566507,
+    "sha256": "a2ecb0bf042b8b6483259289ccbe8c773ad325adb13307f841b9cac7ead5c490"
+  },
+  {
+    "id": "MAP-5-M",
+    "file": "atlas/previous-night/l5-mobile-dark.svg",
+    "title": "L5 · اطلس زبان · موبایل",
+    "mode": "dark",
+    "sheet": 11,
+    "size": "0 0 900 1600",
+    "bytes": 187222,
+    "sha256": "516523013dc16dda5a44e772f55a690357420e3359212b36f3bb548f6670ecef"
+  }
+];
+const f=document.querySelector('select'),q=document.querySelector('input'),grid=document.querySelector('main');
+['همه','نشان و نصب','رابط و تزئینات','حالت‌ها، سطح، جلد و ساعت','آموزش روز','آموزش شب','صحنه‌های جدید و بنرها','موبایل','اصل Recraft · صحنه و ابزار','اصل Recraft · نقشه','بنر و ابزار آماده','نقشهٔ آماده'].forEach((v,i)=>f.add(new Option(i?i+' · '+v:v,i)));
+f.value=1;
+function render(){const a=data.filter(x=>(!+f.value||x.sheet==f.value)&&[x.id,x.title,x.file].join(' ').toLowerCase().includes(q.value.trim().toLowerCase()));document.querySelector('#count').textContent=a.length.toLocaleString('fa')+' فایل';grid.replaceChildren(...a.map(x=>{let e=document.createElement('a');e.href=x.file;e.target='_blank';e.rel='noopener';let im=new Image;im.loading='lazy';im.alt='';im.className=x.mode;im.src=x.file;let t=document.createElement('span'),s=document.createElement('small');t.textContent=x.id+'  ·  '+x.title;s.textContent=x.file;e.append(im,t,s);return e}))}
+f.onchange=q.oninput=render;render()
+</script></html>

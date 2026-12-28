@@ -1,0 +1,4133 @@
+{
+ "BR01": {
+  "image": "LISAN-Review-01.jpg",
+  "xywh": [
+   46,
+   160,
+   812,
+   508
+  ]
+ },
+ "BR02": {
+  "image": "LISAN-Review-01.jpg",
+  "xywh": [
+   870,
+   160,
+   812,
+   508
+  ]
+ },
+ "BR03": {
+  "image": "LISAN-Review-01.jpg",
+  "xywh": [
+   1694,
+   160,
+   812,
+   508
+  ]
+ },
+ "BR04": {
+  "image": "LISAN-Review-01.jpg",
+  "xywh": [
+   2518,
+   160,
+   812,
+   508
+  ]
+ },
+ "BR05": {
+  "image": "LISAN-Review-01.jpg",
+  "xywh": [
+   3342,
+   160,
+   812,
+   508
+  ]
+ },
+ "BR06": {
+  "image": "LISAN-Review-01.jpg",
+  "xywh": [
+   46,
+   680,
+   812,
+   508
+  ]
+ },
+ "BR07": {
+  "image": "LISAN-Review-01.jpg",
+  "xywh": [
+   870,
+   680,
+   812,
+   508
+  ]
+ },
+ "BR08": {
+  "image": "LISAN-Review-01.jpg",
+  "xywh": [
+   1694,
+   680,
+   812,
+   508
+  ]
+ },
+ "BR09": {
+  "image": "LISAN-Review-01.jpg",
+  "xywh": [
+   2518,
+   680,
+   812,
+   508
+  ]
+ },
+ "BR10": {
+  "image": "LISAN-Review-01.jpg",
+  "xywh": [
+   3342,
+   680,
+   812,
+   508
+  ]
+ },
+ "BR11": {
+  "image": "LISAN-Review-01.jpg",
+  "xywh": [
+   46,
+   1200,
+   812,
+   508
+  ]
+ },
+ "BR12": {
+  "image": "LISAN-Review-01.jpg",
+  "xywh": [
+   870,
+   1200,
+   812,
+   508
+  ]
+ },
+ "BR13": {
+  "image": "LISAN-Review-01.jpg",
+  "xywh": [
+   1694,
+   1200,
+   812,
+   508
+  ]
+ },
+ "BR14": {
+  "image": "LISAN-Review-01.jpg",
+  "xywh": [
+   2518,
+   1200,
+   812,
+   508
+  ]
+ },
+ "BR15": {
+  "image": "LISAN-Review-01.jpg",
+  "xywh": [
+   3342,
+   1200,
+   812,
+   508
+  ]
+ },
+ "BR16": {
+  "image": "LISAN-Review-01.jpg",
+  "xywh": [
+   46,
+   1720,
+   812,
+   508
+  ]
+ },
+ "BR17": {
+  "image": "LISAN-Review-01.jpg",
+  "xywh": [
+   870,
+   1720,
+   812,
+   508
+  ]
+ },
+ "BR18": {
+  "image": "LISAN-Review-01.jpg",
+  "xywh": [
+   1694,
+   1720,
+   812,
+   508
+  ]
+ },
+ "BR19": {
+  "image": "LISAN-Review-01.jpg",
+  "xywh": [
+   2518,
+   1720,
+   812,
+   508
+  ]
+ },
+ "BR20": {
+  "image": "LISAN-Review-01.jpg",
+  "xywh": [
+   3342,
+   1720,
+   812,
+   508
+  ]
+ },
+ "BR21": {
+  "image": "LISAN-Review-01.jpg",
+  "xywh": [
+   46,
+   2240,
+   812,
+   508
+  ]
+ },
+ "BR22": {
+  "image": "LISAN-Review-01.jpg",
+  "xywh": [
+   870,
+   2240,
+   812,
+   508
+  ]
+ },
+ "BR23": {
+  "image": "LISAN-Review-01.jpg",
+  "xywh": [
+   1694,
+   2240,
+   812,
+   508
+  ]
+ },
+ "BR24": {
+  "image": "LISAN-Review-01.jpg",
+  "xywh": [
+   2518,
+   2240,
+   812,
+   508
+  ]
+ },
+ "BR25": {
+  "image": "LISAN-Review-01.jpg",
+  "xywh": [
+   3342,
+   2240,
+   812,
+   508
+  ]
+ },
+ "BR26": {
+  "image": "LISAN-Review-01.jpg",
+  "xywh": [
+   46,
+   2760,
+   812,
+   508
+  ]
+ },
+ "BR27": {
+  "image": "LISAN-Review-01.jpg",
+  "xywh": [
+   870,
+   2760,
+   812,
+   508
+  ]
+ },
+ "BR28": {
+  "image": "LISAN-Review-01.jpg",
+  "xywh": [
+   1694,
+   2760,
+   812,
+   508
+  ]
+ },
+ "BR29": {
+  "image": "LISAN-Review-01.jpg",
+  "xywh": [
+   2518,
+   2760,
+   812,
+   508
+  ]
+ },
+ "BR30": {
+  "image": "LISAN-Review-01.jpg",
+  "xywh": [
+   3342,
+   2760,
+   812,
+   508
+  ]
+ },
+ "BR31": {
+  "image": "LISAN-Review-01.jpg",
+  "xywh": [
+   46,
+   3280,
+   812,
+   508
+  ]
+ },
+ "ICO-01": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   46,
+   160,
+   400,
+   368
+  ]
+ },
+ "ICO-02": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   458,
+   160,
+   400,
+   368
+  ]
+ },
+ "ICO-03": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   870,
+   160,
+   400,
+   368
+  ]
+ },
+ "ICO-04": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   1282,
+   160,
+   400,
+   368
+  ]
+ },
+ "ICO-05": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   1694,
+   160,
+   400,
+   368
+  ]
+ },
+ "ICO-06": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   2106,
+   160,
+   400,
+   368
+  ]
+ },
+ "ICO-07": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   2518,
+   160,
+   400,
+   368
+  ]
+ },
+ "ICO-08": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   2930,
+   160,
+   400,
+   368
+  ]
+ },
+ "ICO-09": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   3342,
+   160,
+   400,
+   368
+  ]
+ },
+ "ICO-10": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   3754,
+   160,
+   400,
+   368
+  ]
+ },
+ "ICO-11": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   46,
+   540,
+   400,
+   368
+  ]
+ },
+ "ICO-12": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   458,
+   540,
+   400,
+   368
+  ]
+ },
+ "ICO-13": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   870,
+   540,
+   400,
+   368
+  ]
+ },
+ "ICO-14": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   1282,
+   540,
+   400,
+   368
+  ]
+ },
+ "ICO-15": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   1694,
+   540,
+   400,
+   368
+  ]
+ },
+ "ICO-16": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   2106,
+   540,
+   400,
+   368
+  ]
+ },
+ "ICO-17": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   2518,
+   540,
+   400,
+   368
+  ]
+ },
+ "ICO-18": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   2930,
+   540,
+   400,
+   368
+  ]
+ },
+ "ICO-19": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   3342,
+   540,
+   400,
+   368
+  ]
+ },
+ "ICO-20": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   3754,
+   540,
+   400,
+   368
+  ]
+ },
+ "ICO-21": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   46,
+   920,
+   400,
+   368
+  ]
+ },
+ "ICO-22": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   458,
+   920,
+   400,
+   368
+  ]
+ },
+ "ICO-23": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   870,
+   920,
+   400,
+   368
+  ]
+ },
+ "ICO-24": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   1282,
+   920,
+   400,
+   368
+  ]
+ },
+ "ICO-25": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   1694,
+   920,
+   400,
+   368
+  ]
+ },
+ "ICO-26": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   2106,
+   920,
+   400,
+   368
+  ]
+ },
+ "ICO-27": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   2518,
+   920,
+   400,
+   368
+  ]
+ },
+ "ICO-28": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   2930,
+   920,
+   400,
+   368
+  ]
+ },
+ "ICO-29": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   3342,
+   920,
+   400,
+   368
+  ]
+ },
+ "ICO-30": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   3754,
+   920,
+   400,
+   368
+  ]
+ },
+ "ICO-31": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   46,
+   1300,
+   400,
+   368
+  ]
+ },
+ "ICO-32": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   458,
+   1300,
+   400,
+   368
+  ]
+ },
+ "ICO-33": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   870,
+   1300,
+   400,
+   368
+  ]
+ },
+ "ICO-34": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   1282,
+   1300,
+   400,
+   368
+  ]
+ },
+ "ICO-35": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   1694,
+   1300,
+   400,
+   368
+  ]
+ },
+ "ICO-36": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   2106,
+   1300,
+   400,
+   368
+  ]
+ },
+ "ICO-37": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   2518,
+   1300,
+   400,
+   368
+  ]
+ },
+ "ICO-38": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   2930,
+   1300,
+   400,
+   368
+  ]
+ },
+ "ICO-39": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   3342,
+   1300,
+   400,
+   368
+  ]
+ },
+ "ICO-40": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   3754,
+   1300,
+   400,
+   368
+  ]
+ },
+ "ICO-41": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   46,
+   1680,
+   400,
+   368
+  ]
+ },
+ "ICO-42": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   458,
+   1680,
+   400,
+   368
+  ]
+ },
+ "ICO-43": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   870,
+   1680,
+   400,
+   368
+  ]
+ },
+ "ICO-44": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   1282,
+   1680,
+   400,
+   368
+  ]
+ },
+ "ICO-45": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   1694,
+   1680,
+   400,
+   368
+  ]
+ },
+ "ICO-46": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   2106,
+   1680,
+   400,
+   368
+  ]
+ },
+ "ICO-47": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   2518,
+   1680,
+   400,
+   368
+  ]
+ },
+ "ICO-48": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   2930,
+   1680,
+   400,
+   368
+  ]
+ },
+ "ICO-49": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   3342,
+   1680,
+   400,
+   368
+  ]
+ },
+ "ORN-01": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   3754,
+   1680,
+   400,
+   368
+  ]
+ },
+ "ORN-02": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   46,
+   2060,
+   400,
+   368
+  ]
+ },
+ "ORN-03": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   458,
+   2060,
+   400,
+   368
+  ]
+ },
+ "ORN-04": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   870,
+   2060,
+   400,
+   368
+  ]
+ },
+ "ORN-05": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   1282,
+   2060,
+   400,
+   368
+  ]
+ },
+ "ORN-06": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   1694,
+   2060,
+   400,
+   368
+  ]
+ },
+ "ORN-07": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   2106,
+   2060,
+   400,
+   368
+  ]
+ },
+ "ORN-08": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   2518,
+   2060,
+   400,
+   368
+  ]
+ },
+ "ORN-09": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   2930,
+   2060,
+   400,
+   368
+  ]
+ },
+ "ORN-10": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   3342,
+   2060,
+   400,
+   368
+  ]
+ },
+ "ORN-11": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   3754,
+   2060,
+   400,
+   368
+  ]
+ },
+ "ORN-12": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   46,
+   2440,
+   400,
+   368
+  ]
+ },
+ "ORN-13": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   458,
+   2440,
+   400,
+   368
+  ]
+ },
+ "ORN-14": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   870,
+   2440,
+   400,
+   368
+  ]
+ },
+ "ORN-15": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   1282,
+   2440,
+   400,
+   368
+  ]
+ },
+ "ORN-16": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   1694,
+   2440,
+   400,
+   368
+  ]
+ },
+ "ORN-17": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   2106,
+   2440,
+   400,
+   368
+  ]
+ },
+ "ORN-18": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   2518,
+   2440,
+   400,
+   368
+  ]
+ },
+ "ORN-19": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   2930,
+   2440,
+   400,
+   368
+  ]
+ },
+ "ORN-20": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   3342,
+   2440,
+   400,
+   368
+  ]
+ },
+ "UI01": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   3754,
+   2440,
+   400,
+   368
+  ]
+ },
+ "UI02": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   46,
+   2820,
+   400,
+   368
+  ]
+ },
+ "UI03": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   458,
+   2820,
+   400,
+   368
+  ]
+ },
+ "UI04": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   870,
+   2820,
+   400,
+   368
+  ]
+ },
+ "UI05": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   1282,
+   2820,
+   400,
+   368
+  ]
+ },
+ "UI06": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   1694,
+   2820,
+   400,
+   368
+  ]
+ },
+ "UI07": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   2106,
+   2820,
+   400,
+   368
+  ]
+ },
+ "UI08": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   2518,
+   2820,
+   400,
+   368
+  ]
+ },
+ "DAY01": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   2930,
+   2820,
+   400,
+   368
+  ]
+ },
+ "DAY02": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   3342,
+   2820,
+   400,
+   368
+  ]
+ },
+ "DAY03": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   3754,
+   2820,
+   400,
+   368
+  ]
+ },
+ "DAY04": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   46,
+   3200,
+   400,
+   368
+  ]
+ },
+ "DAY05": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   458,
+   3200,
+   400,
+   368
+  ]
+ },
+ "DAY06": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   870,
+   3200,
+   400,
+   368
+  ]
+ },
+ "DAY07": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   1282,
+   3200,
+   400,
+   368
+  ]
+ },
+ "VOC01": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   1694,
+   3200,
+   400,
+   368
+  ]
+ },
+ "VOC02": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   2106,
+   3200,
+   400,
+   368
+  ]
+ },
+ "VOC03": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   2518,
+   3200,
+   400,
+   368
+  ]
+ },
+ "VOC04": {
+  "image": "LISAN-Review-02.jpg",
+  "xywh": [
+   2930,
+   3200,
+   400,
+   368
+  ]
+ },
+ "ST-01": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   46,
+   160,
+   576,
+   594
+  ]
+ },
+ "ST-02": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   634,
+   160,
+   576,
+   594
+  ]
+ },
+ "ST-03": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   1222,
+   160,
+   576,
+   594
+  ]
+ },
+ "ST-04": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   1810,
+   160,
+   576,
+   594
+  ]
+ },
+ "ST-05": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   2398,
+   160,
+   576,
+   594
+  ]
+ },
+ "ST-06": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   2986,
+   160,
+   576,
+   594
+  ]
+ },
+ "ST-07": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   3574,
+   160,
+   576,
+   594
+  ]
+ },
+ "ST-08": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   46,
+   766,
+   576,
+   594
+  ]
+ },
+ "ST-09": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   634,
+   766,
+   576,
+   594
+  ]
+ },
+ "ST-10": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   1222,
+   766,
+   576,
+   594
+  ]
+ },
+ "ST-11": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   1810,
+   766,
+   576,
+   594
+  ]
+ },
+ "ST-12": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   2398,
+   766,
+   576,
+   594
+  ]
+ },
+ "ST-13": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   2986,
+   766,
+   576,
+   594
+  ]
+ },
+ "ST-14": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   3574,
+   766,
+   576,
+   594
+  ]
+ },
+ "ST-15": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   46,
+   1372,
+   576,
+   594
+  ]
+ },
+ "ST-16": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   634,
+   1372,
+   576,
+   594
+  ]
+ },
+ "LV01": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   1222,
+   1372,
+   576,
+   594
+  ]
+ },
+ "LV02": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   1810,
+   1372,
+   576,
+   594
+  ]
+ },
+ "LV03": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   2398,
+   1372,
+   576,
+   594
+  ]
+ },
+ "LV04": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   2986,
+   1372,
+   576,
+   594
+  ]
+ },
+ "LV05": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   3574,
+   1372,
+   576,
+   594
+  ]
+ },
+ "LV06": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   46,
+   1978,
+   576,
+   594
+  ]
+ },
+ "STATUS01": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   634,
+   1978,
+   576,
+   594
+  ]
+ },
+ "STATUS02": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   1222,
+   1978,
+   576,
+   594
+  ]
+ },
+ "STATUS03": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   1810,
+   1978,
+   576,
+   594
+  ]
+ },
+ "STATUS04": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   2398,
+   1978,
+   576,
+   594
+  ]
+ },
+ "STATUS05": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   2986,
+   1978,
+   576,
+   594
+  ]
+ },
+ "STATUS06": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   3574,
+   1978,
+   576,
+   594
+  ]
+ },
+ "STATUS07": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   46,
+   2584,
+   576,
+   594
+  ]
+ },
+ "STATUS08": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   634,
+   2584,
+   576,
+   594
+  ]
+ },
+ "LEX01": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   1222,
+   2584,
+   576,
+   594
+  ]
+ },
+ "LEX02": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   1810,
+   2584,
+   576,
+   594
+  ]
+ },
+ "LEX03": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   2398,
+   2584,
+   576,
+   594
+  ]
+ },
+ "LEX04": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   2986,
+   2584,
+   576,
+   594
+  ]
+ },
+ "LEX05": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   3574,
+   2584,
+   576,
+   594
+  ]
+ },
+ "LEX06": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   46,
+   3190,
+   576,
+   594
+  ]
+ },
+ "TIME01": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   634,
+   3190,
+   576,
+   594
+  ]
+ },
+ "TIME02": {
+  "image": "LISAN-Review-03.jpg",
+  "xywh": [
+   1222,
+   3190,
+   576,
+   594
+  ]
+ },
+ "A-04-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   46,
+   160,
+   445,
+   483
+  ]
+ },
+ "A-05-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   503,
+   160,
+   445,
+   483
+  ]
+ },
+ "A-06-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   960,
+   160,
+   445,
+   483
+  ]
+ },
+ "B-01-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   1417,
+   160,
+   445,
+   483
+  ]
+ },
+ "B-02-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   1874,
+   160,
+   445,
+   483
+  ]
+ },
+ "B-03-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   2331,
+   160,
+   445,
+   483
+  ]
+ },
+ "B-04-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   2788,
+   160,
+   445,
+   483
+  ]
+ },
+ "B-05-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   3245,
+   160,
+   445,
+   483
+  ]
+ },
+ "B-06-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   3702,
+   160,
+   445,
+   483
+  ]
+ },
+ "B-07-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   46,
+   655,
+   445,
+   483
+  ]
+ },
+ "B-08-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   503,
+   655,
+   445,
+   483
+  ]
+ },
+ "B-09-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   960,
+   655,
+   445,
+   483
+  ]
+ },
+ "B-10-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   1417,
+   655,
+   445,
+   483
+  ]
+ },
+ "C-01-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   1874,
+   655,
+   445,
+   483
+  ]
+ },
+ "C-02-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   2331,
+   655,
+   445,
+   483
+  ]
+ },
+ "C-03-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   2788,
+   655,
+   445,
+   483
+  ]
+ },
+ "C-04-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   3245,
+   655,
+   445,
+   483
+  ]
+ },
+ "C-05-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   3702,
+   655,
+   445,
+   483
+  ]
+ },
+ "C-06-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   46,
+   1150,
+   445,
+   483
+  ]
+ },
+ "C-07-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   503,
+   1150,
+   445,
+   483
+  ]
+ },
+ "C-08-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   960,
+   1150,
+   445,
+   483
+  ]
+ },
+ "C-09-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   1417,
+   1150,
+   445,
+   483
+  ]
+ },
+ "C-10-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   1874,
+   1150,
+   445,
+   483
+  ]
+ },
+ "D-01-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   2331,
+   1150,
+   445,
+   483
+  ]
+ },
+ "D-02-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   2788,
+   1150,
+   445,
+   483
+  ]
+ },
+ "D-03-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   3245,
+   1150,
+   445,
+   483
+  ]
+ },
+ "D-04-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   3702,
+   1150,
+   445,
+   483
+  ]
+ },
+ "D-05-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   46,
+   1645,
+   445,
+   483
+  ]
+ },
+ "D-06-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   503,
+   1645,
+   445,
+   483
+  ]
+ },
+ "D-07-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   960,
+   1645,
+   445,
+   483
+  ]
+ },
+ "D-08-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   1417,
+   1645,
+   445,
+   483
+  ]
+ },
+ "D-09-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   1874,
+   1645,
+   445,
+   483
+  ]
+ },
+ "D-10-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   2331,
+   1645,
+   445,
+   483
+  ]
+ },
+ "E-01-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   2788,
+   1645,
+   445,
+   483
+  ]
+ },
+ "E-02-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   3245,
+   1645,
+   445,
+   483
+  ]
+ },
+ "E-03-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   3702,
+   1645,
+   445,
+   483
+  ]
+ },
+ "E-04-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   46,
+   2140,
+   445,
+   483
+  ]
+ },
+ "E-05-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   503,
+   2140,
+   445,
+   483
+  ]
+ },
+ "E-06-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   960,
+   2140,
+   445,
+   483
+  ]
+ },
+ "E-07-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   1417,
+   2140,
+   445,
+   483
+  ]
+ },
+ "E-08-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   1874,
+   2140,
+   445,
+   483
+  ]
+ },
+ "E-09-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   2331,
+   2140,
+   445,
+   483
+  ]
+ },
+ "E-10-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   2788,
+   2140,
+   445,
+   483
+  ]
+ },
+ "F-01-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   3245,
+   2140,
+   445,
+   483
+  ]
+ },
+ "F-02-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   3702,
+   2140,
+   445,
+   483
+  ]
+ },
+ "F-03-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   46,
+   2635,
+   445,
+   483
+  ]
+ },
+ "F-04-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   503,
+   2635,
+   445,
+   483
+  ]
+ },
+ "F-05-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   960,
+   2635,
+   445,
+   483
+  ]
+ },
+ "F-06-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   1417,
+   2635,
+   445,
+   483
+  ]
+ },
+ "F-07-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   1874,
+   2635,
+   445,
+   483
+  ]
+ },
+ "F-08-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   2331,
+   2635,
+   445,
+   483
+  ]
+ },
+ "F-09-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   2788,
+   2635,
+   445,
+   483
+  ]
+ },
+ "F-10-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   3245,
+   2635,
+   445,
+   483
+  ]
+ },
+ "F-11-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   3702,
+   2635,
+   445,
+   483
+  ]
+ },
+ "F-12-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   46,
+   3130,
+   445,
+   483
+  ]
+ },
+ "F-13-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   503,
+   3130,
+   445,
+   483
+  ]
+ },
+ "F-14-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   960,
+   3130,
+   445,
+   483
+  ]
+ },
+ "F-15-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   1417,
+   3130,
+   445,
+   483
+  ]
+ },
+ "F-16-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   1874,
+   3130,
+   445,
+   483
+  ]
+ },
+ "F-17-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   2331,
+   3130,
+   445,
+   483
+  ]
+ },
+ "F-18-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   2788,
+   3130,
+   445,
+   483
+  ]
+ },
+ "F-19-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   3245,
+   3130,
+   445,
+   483
+  ]
+ },
+ "F-20-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   3702,
+   3130,
+   445,
+   483
+  ]
+ },
+ "G-01-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   46,
+   3625,
+   445,
+   483
+  ]
+ },
+ "G-02-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   503,
+   3625,
+   445,
+   483
+  ]
+ },
+ "G-03-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   960,
+   3625,
+   445,
+   483
+  ]
+ },
+ "G-04-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   1417,
+   3625,
+   445,
+   483
+  ]
+ },
+ "G-05-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   1874,
+   3625,
+   445,
+   483
+  ]
+ },
+ "G-06-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   2331,
+   3625,
+   445,
+   483
+  ]
+ },
+ "G-07-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   2788,
+   3625,
+   445,
+   483
+  ]
+ },
+ "G-08-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   3245,
+   3625,
+   445,
+   483
+  ]
+ },
+ "G-09-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   3702,
+   3625,
+   445,
+   483
+  ]
+ },
+ "G-10-L": {
+  "image": "LISAN-Review-04.jpg",
+  "xywh": [
+   46,
+   4120,
+   445,
+   483
+  ]
+ },
+ "A-04-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   46,
+   160,
+   445,
+   483
+  ]
+ },
+ "A-05-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   503,
+   160,
+   445,
+   483
+  ]
+ },
+ "A-06-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   960,
+   160,
+   445,
+   483
+  ]
+ },
+ "B-01-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   1417,
+   160,
+   445,
+   483
+  ]
+ },
+ "B-02-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   1874,
+   160,
+   445,
+   483
+  ]
+ },
+ "B-03-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   2331,
+   160,
+   445,
+   483
+  ]
+ },
+ "B-04-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   2788,
+   160,
+   445,
+   483
+  ]
+ },
+ "B-05-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   3245,
+   160,
+   445,
+   483
+  ]
+ },
+ "B-06-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   3702,
+   160,
+   445,
+   483
+  ]
+ },
+ "B-07-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   46,
+   655,
+   445,
+   483
+  ]
+ },
+ "B-08-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   503,
+   655,
+   445,
+   483
+  ]
+ },
+ "B-09-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   960,
+   655,
+   445,
+   483
+  ]
+ },
+ "B-10-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   1417,
+   655,
+   445,
+   483
+  ]
+ },
+ "C-01-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   1874,
+   655,
+   445,
+   483
+  ]
+ },
+ "C-02-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   2331,
+   655,
+   445,
+   483
+  ]
+ },
+ "C-03-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   2788,
+   655,
+   445,
+   483
+  ]
+ },
+ "C-04-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   3245,
+   655,
+   445,
+   483
+  ]
+ },
+ "C-05-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   3702,
+   655,
+   445,
+   483
+  ]
+ },
+ "C-06-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   46,
+   1150,
+   445,
+   483
+  ]
+ },
+ "C-07-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   503,
+   1150,
+   445,
+   483
+  ]
+ },
+ "C-08-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   960,
+   1150,
+   445,
+   483
+  ]
+ },
+ "C-09-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   1417,
+   1150,
+   445,
+   483
+  ]
+ },
+ "C-10-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   1874,
+   1150,
+   445,
+   483
+  ]
+ },
+ "D-01-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   2331,
+   1150,
+   445,
+   483
+  ]
+ },
+ "D-02-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   2788,
+   1150,
+   445,
+   483
+  ]
+ },
+ "D-03-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   3245,
+   1150,
+   445,
+   483
+  ]
+ },
+ "D-04-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   3702,
+   1150,
+   445,
+   483
+  ]
+ },
+ "D-05-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   46,
+   1645,
+   445,
+   483
+  ]
+ },
+ "D-06-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   503,
+   1645,
+   445,
+   483
+  ]
+ },
+ "D-07-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   960,
+   1645,
+   445,
+   483
+  ]
+ },
+ "D-08-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   1417,
+   1645,
+   445,
+   483
+  ]
+ },
+ "D-09-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   1874,
+   1645,
+   445,
+   483
+  ]
+ },
+ "D-10-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   2331,
+   1645,
+   445,
+   483
+  ]
+ },
+ "E-01-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   2788,
+   1645,
+   445,
+   483
+  ]
+ },
+ "E-02-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   3245,
+   1645,
+   445,
+   483
+  ]
+ },
+ "E-03-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   3702,
+   1645,
+   445,
+   483
+  ]
+ },
+ "E-04-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   46,
+   2140,
+   445,
+   483
+  ]
+ },
+ "E-05-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   503,
+   2140,
+   445,
+   483
+  ]
+ },
+ "E-06-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   960,
+   2140,
+   445,
+   483
+  ]
+ },
+ "E-07-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   1417,
+   2140,
+   445,
+   483
+  ]
+ },
+ "E-08-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   1874,
+   2140,
+   445,
+   483
+  ]
+ },
+ "E-09-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   2331,
+   2140,
+   445,
+   483
+  ]
+ },
+ "E-10-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   2788,
+   2140,
+   445,
+   483
+  ]
+ },
+ "F-01-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   3245,
+   2140,
+   445,
+   483
+  ]
+ },
+ "F-02-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   3702,
+   2140,
+   445,
+   483
+  ]
+ },
+ "F-03-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   46,
+   2635,
+   445,
+   483
+  ]
+ },
+ "F-04-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   503,
+   2635,
+   445,
+   483
+  ]
+ },
+ "F-05-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   960,
+   2635,
+   445,
+   483
+  ]
+ },
+ "F-06-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   1417,
+   2635,
+   445,
+   483
+  ]
+ },
+ "F-07-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   1874,
+   2635,
+   445,
+   483
+  ]
+ },
+ "F-08-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   2331,
+   2635,
+   445,
+   483
+  ]
+ },
+ "F-09-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   2788,
+   2635,
+   445,
+   483
+  ]
+ },
+ "F-10-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   3245,
+   2635,
+   445,
+   483
+  ]
+ },
+ "F-11-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   3702,
+   2635,
+   445,
+   483
+  ]
+ },
+ "F-12-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   46,
+   3130,
+   445,
+   483
+  ]
+ },
+ "F-13-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   503,
+   3130,
+   445,
+   483
+  ]
+ },
+ "F-14-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   960,
+   3130,
+   445,
+   483
+  ]
+ },
+ "F-15-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   1417,
+   3130,
+   445,
+   483
+  ]
+ },
+ "F-16-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   1874,
+   3130,
+   445,
+   483
+  ]
+ },
+ "F-17-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   2331,
+   3130,
+   445,
+   483
+  ]
+ },
+ "F-18-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   2788,
+   3130,
+   445,
+   483
+  ]
+ },
+ "F-19-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   3245,
+   3130,
+   445,
+   483
+  ]
+ },
+ "F-20-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   3702,
+   3130,
+   445,
+   483
+  ]
+ },
+ "G-01-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   46,
+   3625,
+   445,
+   483
+  ]
+ },
+ "G-02-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   503,
+   3625,
+   445,
+   483
+  ]
+ },
+ "G-03-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   960,
+   3625,
+   445,
+   483
+  ]
+ },
+ "G-04-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   1417,
+   3625,
+   445,
+   483
+  ]
+ },
+ "G-05-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   1874,
+   3625,
+   445,
+   483
+  ]
+ },
+ "G-06-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   2331,
+   3625,
+   445,
+   483
+  ]
+ },
+ "G-07-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   2788,
+   3625,
+   445,
+   483
+  ]
+ },
+ "G-08-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   3245,
+   3625,
+   445,
+   483
+  ]
+ },
+ "G-09-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   3702,
+   3625,
+   445,
+   483
+  ]
+ },
+ "G-10-D": {
+  "image": "LISAN-Review-05.jpg",
+  "xywh": [
+   46,
+   4120,
+   445,
+   483
+  ]
+ },
+ "H-01-L": {
+  "image": "LISAN-Review-06.jpg",
+  "xywh": [
+   46,
+   160,
+   674,
+   680
+  ]
+ },
+ "H-01-D": {
+  "image": "LISAN-Review-06.jpg",
+  "xywh": [
+   732,
+   160,
+   674,
+   680
+  ]
+ },
+ "H-02-L": {
+  "image": "LISAN-Review-06.jpg",
+  "xywh": [
+   1418,
+   160,
+   674,
+   680
+  ]
+ },
+ "H-02-D": {
+  "image": "LISAN-Review-06.jpg",
+  "xywh": [
+   2104,
+   160,
+   674,
+   680
+  ]
+ },
+ "H-03-L": {
+  "image": "LISAN-Review-06.jpg",
+  "xywh": [
+   2790,
+   160,
+   674,
+   680
+  ]
+ },
+ "H-03-D": {
+  "image": "LISAN-Review-06.jpg",
+  "xywh": [
+   3476,
+   160,
+   674,
+   680
+  ]
+ },
+ "H-04-L": {
+  "image": "LISAN-Review-06.jpg",
+  "xywh": [
+   46,
+   852,
+   674,
+   680
+  ]
+ },
+ "H-04-D": {
+  "image": "LISAN-Review-06.jpg",
+  "xywh": [
+   732,
+   852,
+   674,
+   680
+  ]
+ },
+ "H-05-L": {
+  "image": "LISAN-Review-06.jpg",
+  "xywh": [
+   1418,
+   852,
+   674,
+   680
+  ]
+ },
+ "H-05-D": {
+  "image": "LISAN-Review-06.jpg",
+  "xywh": [
+   2104,
+   852,
+   674,
+   680
+  ]
+ },
+ "H-06-L": {
+  "image": "LISAN-Review-06.jpg",
+  "xywh": [
+   2790,
+   852,
+   674,
+   680
+  ]
+ },
+ "H-06-D": {
+  "image": "LISAN-Review-06.jpg",
+  "xywh": [
+   3476,
+   852,
+   674,
+   680
+  ]
+ },
+ "H-07-L": {
+  "image": "LISAN-Review-06.jpg",
+  "xywh": [
+   46,
+   1544,
+   674,
+   680
+  ]
+ },
+ "H-07-D": {
+  "image": "LISAN-Review-06.jpg",
+  "xywh": [
+   732,
+   1544,
+   674,
+   680
+  ]
+ },
+ "H-08-L": {
+  "image": "LISAN-Review-06.jpg",
+  "xywh": [
+   1418,
+   1544,
+   674,
+   680
+  ]
+ },
+ "H-08-D": {
+  "image": "LISAN-Review-06.jpg",
+  "xywh": [
+   2104,
+   1544,
+   674,
+   680
+  ]
+ },
+ "H-09-L": {
+  "image": "LISAN-Review-06.jpg",
+  "xywh": [
+   2790,
+   1544,
+   674,
+   680
+  ]
+ },
+ "H-09-D": {
+  "image": "LISAN-Review-06.jpg",
+  "xywh": [
+   3476,
+   1544,
+   674,
+   680
+  ]
+ },
+ "H-10-L": {
+  "image": "LISAN-Review-06.jpg",
+  "xywh": [
+   46,
+   2236,
+   674,
+   680
+  ]
+ },
+ "H-10-D": {
+  "image": "LISAN-Review-06.jpg",
+  "xywh": [
+   732,
+   2236,
+   674,
+   680
+  ]
+ },
+ "H-11-L": {
+  "image": "LISAN-Review-06.jpg",
+  "xywh": [
+   1418,
+   2236,
+   674,
+   680
+  ]
+ },
+ "H-11-D": {
+  "image": "LISAN-Review-06.jpg",
+  "xywh": [
+   2104,
+   2236,
+   674,
+   680
+  ]
+ },
+ "H-12-L": {
+  "image": "LISAN-Review-06.jpg",
+  "xywh": [
+   2790,
+   2236,
+   674,
+   680
+  ]
+ },
+ "H-12-D": {
+  "image": "LISAN-Review-06.jpg",
+  "xywh": [
+   3476,
+   2236,
+   674,
+   680
+  ]
+ },
+ "W-01-L": {
+  "image": "LISAN-Review-06.jpg",
+  "xywh": [
+   46,
+   2928,
+   2048,
+   818
+  ]
+ },
+ "W-01-D": {
+  "image": "LISAN-Review-06.jpg",
+  "xywh": [
+   2106,
+   2928,
+   2048,
+   818
+  ]
+ },
+ "W-02-L": {
+  "image": "LISAN-Review-06.jpg",
+  "xywh": [
+   46,
+   3758,
+   2048,
+   818
+  ]
+ },
+ "W-02-D": {
+  "image": "LISAN-Review-06.jpg",
+  "xywh": [
+   2106,
+   3758,
+   2048,
+   818
+  ]
+ },
+ "MOB-01-L": {
+  "image": "LISAN-Review-07.jpg",
+  "xywh": [
+   46,
+   160,
+   674,
+   873
+  ]
+ },
+ "MOB-01-D": {
+  "image": "LISAN-Review-07.jpg",
+  "xywh": [
+   732,
+   160,
+   674,
+   873
+  ]
+ },
+ "MOB-02-L": {
+  "image": "LISAN-Review-07.jpg",
+  "xywh": [
+   1418,
+   160,
+   674,
+   873
+  ]
+ },
+ "MOB-02-D": {
+  "image": "LISAN-Review-07.jpg",
+  "xywh": [
+   2104,
+   160,
+   674,
+   873
+  ]
+ },
+ "MOB-03-L": {
+  "image": "LISAN-Review-07.jpg",
+  "xywh": [
+   2790,
+   160,
+   674,
+   873
+  ]
+ },
+ "MOB-03-D": {
+  "image": "LISAN-Review-07.jpg",
+  "xywh": [
+   3476,
+   160,
+   674,
+   873
+  ]
+ },
+ "MOB-04-L": {
+  "image": "LISAN-Review-07.jpg",
+  "xywh": [
+   46,
+   1045,
+   674,
+   873
+  ]
+ },
+ "MOB-04-D": {
+  "image": "LISAN-Review-07.jpg",
+  "xywh": [
+   732,
+   1045,
+   674,
+   873
+  ]
+ },
+ "MOB-05-L": {
+  "image": "LISAN-Review-07.jpg",
+  "xywh": [
+   1418,
+   1045,
+   674,
+   873
+  ]
+ },
+ "MOB-05-D": {
+  "image": "LISAN-Review-07.jpg",
+  "xywh": [
+   2104,
+   1045,
+   674,
+   873
+  ]
+ },
+ "MOB-06-L": {
+  "image": "LISAN-Review-07.jpg",
+  "xywh": [
+   2790,
+   1045,
+   674,
+   873
+  ]
+ },
+ "MOB-06-D": {
+  "image": "LISAN-Review-07.jpg",
+  "xywh": [
+   3476,
+   1045,
+   674,
+   873
+  ]
+ },
+ "MOB-07-L": {
+  "image": "LISAN-Review-07.jpg",
+  "xywh": [
+   46,
+   1930,
+   674,
+   873
+  ]
+ },
+ "MOB-07-D": {
+  "image": "LISAN-Review-07.jpg",
+  "xywh": [
+   732,
+   1930,
+   674,
+   873
+  ]
+ },
+ "MOB-08-L": {
+  "image": "LISAN-Review-07.jpg",
+  "xywh": [
+   1418,
+   1930,
+   674,
+   873
+  ]
+ },
+ "MOB-08-D": {
+  "image": "LISAN-Review-07.jpg",
+  "xywh": [
+   2104,
+   1930,
+   674,
+   873
+  ]
+ },
+ "MOB-09-L": {
+  "image": "LISAN-Review-07.jpg",
+  "xywh": [
+   2790,
+   1930,
+   674,
+   873
+  ]
+ },
+ "MOB-09-D": {
+  "image": "LISAN-Review-07.jpg",
+  "xywh": [
+   3476,
+   1930,
+   674,
+   873
+  ]
+ },
+ "MOB-10-L": {
+  "image": "LISAN-Review-07.jpg",
+  "xywh": [
+   46,
+   2815,
+   674,
+   873
+  ]
+ },
+ "MOB-10-D": {
+  "image": "LISAN-Review-07.jpg",
+  "xywh": [
+   732,
+   2815,
+   674,
+   873
+  ]
+ },
+ "MOB-11-L": {
+  "image": "LISAN-Review-07.jpg",
+  "xywh": [
+   1418,
+   2815,
+   674,
+   873
+  ]
+ },
+ "MOB-11-D": {
+  "image": "LISAN-Review-07.jpg",
+  "xywh": [
+   2104,
+   2815,
+   674,
+   873
+  ]
+ },
+ "MOB-12-L": {
+  "image": "LISAN-Review-07.jpg",
+  "xywh": [
+   2790,
+   2815,
+   674,
+   873
+  ]
+ },
+ "MOB-12-D": {
+  "image": "LISAN-Review-07.jpg",
+  "xywh": [
+   3476,
+   2815,
+   674,
+   873
+  ]
+ },
+ "RC01": {
+  "image": "LISAN-Review-08.jpg",
+  "xywh": [
+   46,
+   160,
+   1018,
+   551
+  ]
+ },
+ "RC02": {
+  "image": "LISAN-Review-08.jpg",
+  "xywh": [
+   1076,
+   160,
+   1018,
+   551
+  ]
+ },
+ "RC10": {
+  "image": "LISAN-Review-08.jpg",
+  "xywh": [
+   2106,
+   160,
+   1018,
+   551
+  ]
+ },
+ "RC11": {
+  "image": "LISAN-Review-08.jpg",
+  "xywh": [
+   3136,
+   160,
+   1018,
+   551
+  ]
+ },
+ "RC12": {
+  "image": "LISAN-Review-08.jpg",
+  "xywh": [
+   46,
+   723,
+   1018,
+   551
+  ]
+ },
+ "RC13": {
+  "image": "LISAN-Review-08.jpg",
+  "xywh": [
+   1076,
+   723,
+   1018,
+   551
+  ]
+ },
+ "RC14": {
+  "image": "LISAN-Review-08.jpg",
+  "xywh": [
+   2106,
+   723,
+   1018,
+   551
+  ]
+ },
+ "RC15": {
+  "image": "LISAN-Review-08.jpg",
+  "xywh": [
+   3136,
+   723,
+   1018,
+   551
+  ]
+ },
+ "RC16": {
+  "image": "LISAN-Review-08.jpg",
+  "xywh": [
+   46,
+   1286,
+   1018,
+   551
+  ]
+ },
+ "RC17": {
+  "image": "LISAN-Review-08.jpg",
+  "xywh": [
+   1076,
+   1286,
+   1018,
+   551
+  ]
+ },
+ "RC18": {
+  "image": "LISAN-Review-08.jpg",
+  "xywh": [
+   2106,
+   1286,
+   1018,
+   551
+  ]
+ },
+ "RC19": {
+  "image": "LISAN-Review-08.jpg",
+  "xywh": [
+   3136,
+   1286,
+   1018,
+   551
+  ]
+ },
+ "RC20": {
+  "image": "LISAN-Review-08.jpg",
+  "xywh": [
+   46,
+   1849,
+   1018,
+   551
+  ]
+ },
+ "RC21": {
+  "image": "LISAN-Review-08.jpg",
+  "xywh": [
+   1076,
+   1849,
+   1018,
+   551
+  ]
+ },
+ "RC34": {
+  "image": "LISAN-Review-08.jpg",
+  "xywh": [
+   2106,
+   1849,
+   1018,
+   551
+  ]
+ },
+ "RC35": {
+  "image": "LISAN-Review-08.jpg",
+  "xywh": [
+   3136,
+   1849,
+   1018,
+   551
+  ]
+ },
+ "RC36": {
+  "image": "LISAN-Review-08.jpg",
+  "xywh": [
+   46,
+   2412,
+   1018,
+   551
+  ]
+ },
+ "RC37": {
+  "image": "LISAN-Review-08.jpg",
+  "xywh": [
+   1076,
+   2412,
+   1018,
+   551
+  ]
+ },
+ "RC38": {
+  "image": "LISAN-Review-08.jpg",
+  "xywh": [
+   2106,
+   2412,
+   1018,
+   551
+  ]
+ },
+ "RC39": {
+  "image": "LISAN-Review-08.jpg",
+  "xywh": [
+   3136,
+   2412,
+   1018,
+   551
+  ]
+ },
+ "RC40": {
+  "image": "LISAN-Review-08.jpg",
+  "xywh": [
+   46,
+   2975,
+   1018,
+   551
+  ]
+ },
+ "RC41": {
+  "image": "LISAN-Review-08.jpg",
+  "xywh": [
+   1076,
+   2975,
+   1018,
+   551
+  ]
+ },
+ "RC42": {
+  "image": "LISAN-Review-08.jpg",
+  "xywh": [
+   2106,
+   2975,
+   1018,
+   551
+  ]
+ },
+ "RC03": {
+  "image": "LISAN-Review-08.jpg",
+  "xywh": [
+   46,
+   3538,
+   576,
+   588
+  ]
+ },
+ "RC04": {
+  "image": "LISAN-Review-08.jpg",
+  "xywh": [
+   634,
+   3538,
+   576,
+   588
+  ]
+ },
+ "RC05": {
+  "image": "LISAN-Review-08.jpg",
+  "xywh": [
+   1222,
+   3538,
+   576,
+   588
+  ]
+ },
+ "RC06": {
+  "image": "LISAN-Review-08.jpg",
+  "xywh": [
+   1810,
+   3538,
+   576,
+   588
+  ]
+ },
+ "RC07": {
+  "image": "LISAN-Review-08.jpg",
+  "xywh": [
+   2398,
+   3538,
+   576,
+   588
+  ]
+ },
+ "RC08": {
+  "image": "LISAN-Review-08.jpg",
+  "xywh": [
+   2986,
+   3538,
+   576,
+   588
+  ]
+ },
+ "RC09": {
+  "image": "LISAN-Review-08.jpg",
+  "xywh": [
+   3574,
+   3538,
+   576,
+   588
+  ]
+ },
+ "RC22": {
+  "image": "LISAN-Review-09.jpg",
+  "xywh": [
+   46,
+   160,
+   1361,
+   918
+  ]
+ },
+ "RC24": {
+  "image": "LISAN-Review-09.jpg",
+  "xywh": [
+   1419,
+   160,
+   1361,
+   918
+  ]
+ },
+ "RC26": {
+  "image": "LISAN-Review-09.jpg",
+  "xywh": [
+   2792,
+   160,
+   1361,
+   918
+  ]
+ },
+ "RC28": {
+  "image": "LISAN-Review-09.jpg",
+  "xywh": [
+   46,
+   1090,
+   1361,
+   918
+  ]
+ },
+ "RC30": {
+  "image": "LISAN-Review-09.jpg",
+  "xywh": [
+   1419,
+   1090,
+   1361,
+   918
+  ]
+ },
+ "RC32": {
+  "image": "LISAN-Review-09.jpg",
+  "xywh": [
+   2792,
+   1090,
+   1361,
+   918
+  ]
+ },
+ "RC23": {
+  "image": "LISAN-Review-09.jpg",
+  "xywh": [
+   46,
+   2020,
+   674,
+   1168
+  ]
+ },
+ "RC25": {
+  "image": "LISAN-Review-09.jpg",
+  "xywh": [
+   732,
+   2020,
+   674,
+   1168
+  ]
+ },
+ "RC27": {
+  "image": "LISAN-Review-09.jpg",
+  "xywh": [
+   1418,
+   2020,
+   674,
+   1168
+  ]
+ },
+ "RC29": {
+  "image": "LISAN-Review-09.jpg",
+  "xywh": [
+   2104,
+   2020,
+   674,
+   1168
+  ]
+ },
+ "RC31": {
+  "image": "LISAN-Review-09.jpg",
+  "xywh": [
+   2790,
+   2020,
+   674,
+   1168
+  ]
+ },
+ "RC33": {
+  "image": "LISAN-Review-09.jpg",
+  "xywh": [
+   3476,
+   2020,
+   674,
+   1168
+  ]
+ },
+ "DESK01": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   46,
+   160,
+   1018,
+   435
+  ]
+ },
+ "DESK02": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   1076,
+   160,
+   1018,
+   435
+  ]
+ },
+ "DESK03": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   2106,
+   160,
+   1018,
+   435
+  ]
+ },
+ "DESK04": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   3136,
+   160,
+   1018,
+   435
+  ]
+ },
+ "DESK05": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   46,
+   607,
+   1018,
+   435
+  ]
+ },
+ "DESK06": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   1076,
+   607,
+   1018,
+   435
+  ]
+ },
+ "DESK07": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   2106,
+   607,
+   1018,
+   435
+  ]
+ },
+ "DESK08": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   3136,
+   607,
+   1018,
+   435
+  ]
+ },
+ "DESK09": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   46,
+   1054,
+   1018,
+   435
+  ]
+ },
+ "DESK10": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   1076,
+   1054,
+   1018,
+   435
+  ]
+ },
+ "DESK11": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   2106,
+   1054,
+   1018,
+   435
+  ]
+ },
+ "DESK12": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   3136,
+   1054,
+   1018,
+   435
+  ]
+ },
+ "DESK13": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   46,
+   1501,
+   1018,
+   435
+  ]
+ },
+ "DESK14": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   1076,
+   1501,
+   1018,
+   435
+  ]
+ },
+ "DESK15": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   2106,
+   1501,
+   1018,
+   435
+  ]
+ },
+ "DESK16": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   3136,
+   1501,
+   1018,
+   435
+  ]
+ },
+ "DESK17": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   46,
+   1948,
+   1018,
+   435
+  ]
+ },
+ "DESK18": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   1076,
+   1948,
+   1018,
+   435
+  ]
+ },
+ "DESK19": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   2106,
+   1948,
+   1018,
+   435
+  ]
+ },
+ "DESK20": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   3136,
+   1948,
+   1018,
+   435
+  ]
+ },
+ "DESK21": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   46,
+   2395,
+   1018,
+   435
+  ]
+ },
+ "DESK22": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   1076,
+   2395,
+   1018,
+   435
+  ]
+ },
+ "DESK23": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   2106,
+   2395,
+   1018,
+   435
+  ]
+ },
+ "DESK24": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   3136,
+   2395,
+   1018,
+   435
+  ]
+ },
+ "EDU01": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   46,
+   2842,
+   576,
+   578
+  ]
+ },
+ "EDU02": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   634,
+   2842,
+   576,
+   578
+  ]
+ },
+ "EDU03": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   1222,
+   2842,
+   576,
+   578
+  ]
+ },
+ "EDU04": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   1810,
+   2842,
+   576,
+   578
+  ]
+ },
+ "EDU05": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   2398,
+   2842,
+   576,
+   578
+  ]
+ },
+ "EDU06": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   2986,
+   2842,
+   576,
+   578
+  ]
+ },
+ "EDU07": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   3574,
+   2842,
+   576,
+   578
+  ]
+ },
+ "A-01-D": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   46,
+   3432,
+   576,
+   578
+  ]
+ },
+ "A-02-D": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   634,
+   3432,
+   576,
+   578
+  ]
+ },
+ "A-03-D": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   1222,
+   3432,
+   576,
+   578
+  ]
+ },
+ "A-07-D": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   1810,
+   3432,
+   576,
+   578
+  ]
+ },
+ "A-08-D": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   2398,
+   3432,
+   576,
+   578
+  ]
+ },
+ "A-09-D": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   2986,
+   3432,
+   576,
+   578
+  ]
+ },
+ "A-10-D": {
+  "image": "LISAN-Review-10.jpg",
+  "xywh": [
+   3574,
+   3432,
+   576,
+   578
+  ]
+ },
+ "MD01": {
+  "image": "LISAN-Review-11.jpg",
+  "xywh": [
+   46,
+   160,
+   1018,
+   702
+  ]
+ },
+ "MD02": {
+  "image": "LISAN-Review-11.jpg",
+  "xywh": [
+   1076,
+   160,
+   1018,
+   702
+  ]
+ },
+ "MD03": {
+  "image": "LISAN-Review-11.jpg",
+  "xywh": [
+   2106,
+   160,
+   1018,
+   702
+  ]
+ },
+ "MD04": {
+  "image": "LISAN-Review-11.jpg",
+  "xywh": [
+   3136,
+   160,
+   1018,
+   702
+  ]
+ },
+ "MD05": {
+  "image": "LISAN-Review-11.jpg",
+  "xywh": [
+   46,
+   874,
+   1018,
+   702
+  ]
+ },
+ "MD06": {
+  "image": "LISAN-Review-11.jpg",
+  "xywh": [
+   1076,
+   874,
+   1018,
+   702
+  ]
+ },
+ "MAP-0-D": {
+  "image": "LISAN-Review-11.jpg",
+  "xywh": [
+   2106,
+   874,
+   1018,
+   702
+  ]
+ },
+ "MAP-1-D": {
+  "image": "LISAN-Review-11.jpg",
+  "xywh": [
+   3136,
+   874,
+   1018,
+   702
+  ]
+ },
+ "MAP-2-D": {
+  "image": "LISAN-Review-11.jpg",
+  "xywh": [
+   46,
+   1588,
+   1018,
+   702
+  ]
+ },
+ "MAP-3-D": {
+  "image": "LISAN-Review-11.jpg",
+  "xywh": [
+   1076,
+   1588,
+   1018,
+   702
+  ]
+ },
+ "MAP-4-D": {
+  "image": "LISAN-Review-11.jpg",
+  "xywh": [
+   2106,
+   1588,
+   1018,
+   702
+  ]
+ },
+ "MAP-5-D": {
+  "image": "LISAN-Review-11.jpg",
+  "xywh": [
+   3136,
+   1588,
+   1018,
+   702
+  ]
+ },
+ "MM01": {
+  "image": "LISAN-Review-11.jpg",
+  "xywh": [
+   46,
+   2302,
+   674,
+   1158
+  ]
+ },
+ "MM02": {
+  "image": "LISAN-Review-11.jpg",
+  "xywh": [
+   732,
+   2302,
+   674,
+   1158
+  ]
+ },
+ "MM03": {
+  "image": "LISAN-Review-11.jpg",
+  "xywh": [
+   1418,
+   2302,
+   674,
+   1158
+  ]
+ },
+ "MM04": {
+  "image": "LISAN-Review-11.jpg",
+  "xywh": [
+   2104,
+   2302,
+   674,
+   1158
+  ]
+ },
+ "MM05": {
+  "image": "LISAN-Review-11.jpg",
+  "xywh": [
+   2790,
+   2302,
+   674,
+   1158
+  ]
+ },
+ "MM06": {
+  "image": "LISAN-Review-11.jpg",
+  "xywh": [
+   3476,
+   2302,
+   674,
+   1158
+  ]
+ },
+ "MAP-0-M": {
+  "image": "LISAN-Review-11.jpg",
+  "xywh": [
+   46,
+   3472,
+   674,
+   1158
+  ]
+ },
+ "MAP-1-M": {
+  "image": "LISAN-Review-11.jpg",
+  "xywh": [
+   732,
+   3472,
+   674,
+   1158
+  ]
+ },
+ "MAP-2-M": {
+  "image": "LISAN-Review-11.jpg",
+  "xywh": [
+   1418,
+   3472,
+   674,
+   1158
+  ]
+ },
+ "MAP-3-M": {
+  "image": "LISAN-Review-11.jpg",
+  "xywh": [
+   2104,
+   3472,
+   674,
+   1158
+  ]
+ },
+ "MAP-4-M": {
+  "image": "LISAN-Review-11.jpg",
+  "xywh": [
+   2790,
+   3472,
+   674,
+   1158
+  ]
+ },
+ "MAP-5-M": {
+  "image": "LISAN-Review-11.jpg",
+  "xywh": [
+   3476,
+   3472,
+   674,
+   1158
+  ]
+ }
+}

@@ -1,0 +1,31 @@
+﻿id,level,title,light,dark,light_path,dark_path,usage
+1.1,,دیدن دوست,C-07-L,C-07-D,atlas/C/two-speakers-light.svg,atlas/C/two-speakers-dark.svg,پیشنهاد برای گفت‌وگو
+1.2,,استکان چای,C-06-L,C-06-D,atlas/C/conversation-tea-light.svg,atlas/C/conversation-tea-dark.svg,پیشنهاد برای گفت‌وگو
+2.1,,کارِ دیروز,H-09-L,H-09-D,new/H/office-light.svg,new/H/office-dark.svg,فضاسازی عمومی
+2.2,,مهمان شام,F-06-L,F-06-D,atlas/F/family-meal-light.svg,atlas/F/family-meal-dark.svg,پیشنهاد برای گفت‌وگو
+3.1,,ستوان حیدر,H-11-L,H-11-D,new/H/officer-light.svg,new/H/officer-dark.svg,پیشنهاد برای گفت‌وگو
+3.2,,دعوت تلفنی,F-19-L,F-19-D,atlas/F/phone-conversation-light.svg,atlas/F/phone-conversation-dark.svg,پیشنهاد برای گفت‌وگو
+4.1,,نخستین روز کار,H-09-L,H-09-D,new/H/office-light.svg,new/H/office-dark.svg,پیشنهاد برای گفت‌وگو
+4.2,,پیش منشی دکتر,H-02-L,H-02-D,new/H/clinic-light.svg,new/H/clinic-dark.svg,پیشنهاد برای گفت‌وگو
+5.1,,ساعت چند است؟,TIME02,TIME01,new/clock/dial-light.svg,new/clock/dial-dark.svg,پیشنهاد برای گفت‌وگو
+5.2,,بلیت فوتبال,F-18-L,F-18-D,atlas/F/suitcase-light.svg,atlas/F/suitcase-dark.svg,فضاسازی عمومی
+6.1,,روزهای هفته,G-02-L,G-02-D,atlas/G/calendar-light.svg,atlas/G/calendar-dark.svg,پیشنهاد برای گفت‌وگو
+6.2,,عیدی چه می‌خواهی؟,H-08-L,H-08-D,new/H/eid-gift-light.svg,new/H/eid-gift-dark.svg,پیشنهاد برای گفت‌وگو
+7.1,,در هواپیمای بغداد,H-05-L,H-05-D,new/H/airplane-cabin-light.svg,new/H/airplane-cabin-dark.svg,پیشنهاد برای گفت‌وگو
+7.2,,مصاحبهٔ کار در بانک,H-07-L,H-07-D,new/H/bank-interview-light.svg,new/H/bank-interview-dark.svg,پیشنهاد برای گفت‌وگو
+8.1,,بعد از دیپلم,F-09-L,F-09-D,atlas/F/lecture-hall-light.svg,atlas/F/lecture-hall-dark.svg,فضاسازی عمومی
+8.2,,استعفای ابو جاسم,H-09-L,H-09-D,new/H/office-light.svg,new/H/office-dark.svg,فضاسازی عمومی
+9.1,,شارع ابو نواس,H-12-L,H-12-D,new/H/abu-nuwas-light.svg,new/H/abu-nuwas-dark.svg,پیشنهاد برای گفت‌وگو
+9.2,,ساختمان دجله,F-10-L,F-10-D,atlas/F/iraqi-house-light.svg,atlas/F/iraqi-house-dark.svg,فضاسازی عمومی
+10.1,,چانه با راننده,F-01-L,F-01-D,atlas/F/iraqi-taxi-light.svg,atlas/F/iraqi-taxi-dark.svg,پیشنهاد برای گفت‌وگو
+10.2,,دوچرخه برای پسرم,H-04-L,H-04-D,new/H/bicycle-shop-light.svg,new/H/bicycle-shop-dark.svg,پیشنهاد برای گفت‌وگو
+11.1,,تلفن عمومی,H-03-L,H-03-D,new/H/payphone-light.svg,new/H/payphone-dark.svg,پیشنهاد برای گفت‌وگو
+11.2,,خبری از اورفل نیست,C-07-L,C-07-D,atlas/C/two-speakers-light.svg,atlas/C/two-speakers-dark.svg,فضاسازی عمومی
+12.1,,سرم درد می‌کند,H-10-L,H-10-D,new/H/headache-light.svg,new/H/headache-dark.svg,پیشنهاد برای گفت‌وگو
+13.2,,سفارش شام,F-14-L,F-14-D,atlas/F/restaurant-light.svg,atlas/F/restaurant-dark.svg,پیشنهاد برای گفت‌وگو
+14.1,,بلیت قطار موصل,F-12-L,F-12-D,atlas/F/rail-station-light.svg,atlas/F/rail-station-dark.svg,پیشنهاد برای گفت‌وگو
+14.2,,اتاق هتل,H-06-L,H-06-D,new/H/hotel-room-light.svg,new/H/hotel-room-dark.svg,پیشنهاد برای گفت‌وگو
+15.1,,سوغات عراقی,F-17-L,F-17-D,atlas/F/copperware-light.svg,atlas/F/copperware-dark.svg,فضاسازی عمومی
+15.2,,چانه در بازار مسگرها,F-17-L,F-17-D,atlas/F/copperware-light.svg,atlas/F/copperware-dark.svg,پیشنهاد برای گفت‌وگو
+16.1,,برنامهٔ گردش بغداد,F-20-L,F-20-D,atlas/F/directions-light.svg,atlas/F/directions-dark.svg,پیشنهاد برای گفت‌وگو
+16.2,,فردا کجا برویم؟,F-20-L,F-20-D,atlas/F/directions-light.svg,atlas/F/directions-dark.svg,فضاسازی عمومی

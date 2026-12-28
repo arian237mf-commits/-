@@ -101,7 +101,9 @@ async function lexFullSearch(box, query, book) {
   if (lexKey(key).length < 2) { box.textContent = 'برای جست‌وجو در متن دست‌کم دو حرف بنویس.'; return }
   const list = [], rows = lexIndex()
   const status = document.createElement('p')
-  box.replaceChildren(status)
+  box.innerHTML = illustratedState('searching', 'در حال جست‌وجو…')
+  box.querySelector('p').replaceWith(status)
+  status.textContent = 'در حال جست‌وجو…'
   for (let i = 0; i < MUAJAM.chunks.length; i++) {
     const offset = i * MUAJAM.size
     if (book && rows[offset].book[0] !== book && rows[Math.min(rows.length - 1, offset + MUAJAM.size - 1)].book[0] !== book) continue
@@ -154,7 +156,7 @@ actions.lexFind = word => {
 actions.wordSources = word => {
   const { exact } = lexMatches(word)
   $('#sheet').innerHTML = btn('بستن', 'closeSheet', [], 'quiet close') + '<h2>مقایسهٔ معاجم</h2>' +
-    exact.map(row => lexEntry(row)).join('') + lexSources()
+    (exact.length ? exact.map(row => lexEntry(row)).join('') : illustratedState('noComparison', 'مدخل دقیقی برای مقایسه پیدا نشد.')) + lexSources()
   showSheet()
 }
 const lexTabs = personal => '<div class="tabs lex-tabs">' +

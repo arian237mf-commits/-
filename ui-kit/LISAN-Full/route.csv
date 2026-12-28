@@ -1,0 +1,71 @@
+﻿id,level,title,light,dark,light_path,dark_path,usage
+read:1,L0,صدا، خط و هجا,C-08-L,C-08-D,atlas/C/ear-wave-light.svg,atlas/C/ear-wave-dark.svg,نمایهٔ مبحث
+read:6,L0,تمایز شنیداری و ترکیب حروف,C-02-L,C-02-D,atlas/C/headphones-light.svg,atlas/C/headphones-dark.svg,نمایهٔ مبحث
+speak:1.1,L0,سلام، وصل و خبر,C-07-L,C-07-D,atlas/C/two-speakers-light.svg,atlas/C/two-speakers-dark.svg,نمایهٔ مبحث
+gram:2,L0,معرفه، جنس و پذیرایی,C-06-L,C-06-D,atlas/C/conversation-tea-light.svg,atlas/C/conversation-tea-dark.svg,نمایهٔ مبحث
+gram:4,L0,چه کسی و مال چه کسی؟,F-06-L,F-06-D,atlas/F/family-meal-light.svg,atlas/F/family-meal-dark.svg,نمایهٔ مبحث
+gram:6,L0,مکان و نشانی,F-20-L,F-20-D,atlas/F/directions-light.svg,atlas/F/directions-dark.svg,نمایهٔ مبحث
+gram:24,L0,داشتن و قرار,G-02-L,G-02-D,atlas/G/calendar-light.svg,atlas/G/calendar-dark.svg,نمایهٔ مبحث
+gram:7,L1,خانه و اتاق,F-10-L,F-10-D,atlas/F/iraqi-house-light.svg,atlas/F/iraqi-house-dark.svg,نمایهٔ مبحث
+gram:8,L1,وصف و رنگ,E-08-L,E-08-D,atlas/E/shape-change-light.svg,atlas/E/shape-change-dark.svg,نمایهٔ مبحث
+gram:25,L1,عدد و اندازه,E-02-L,E-02-D,atlas/E/balance-light.svg,atlas/E/balance-dark.svg,نمایهٔ مبحث
+gram:9,L1,دیروز و سفر,F-18-L,F-18-D,atlas/F/suitcase-light.svg,atlas/F/suitcase-dark.svg,نمایهٔ مبحث
+gram:10,L1,نقش اسم در جمله,E-03-L,E-03-D,atlas/E/syntax-tree-light.svg,atlas/E/syntax-tree-dark.svg,نمایهٔ مبحث
+speak:4.1,L1,کار و برنامهٔ فردا,G-02-L,G-02-D,atlas/G/calendar-light.svg,atlas/G/calendar-dark.svg,نمایهٔ مبحث
+gram:12,L1,نفی و محدودهٔ آن,E-07-L,E-07-D,atlas/E/manuscript-fragments-light.svg,atlas/E/manuscript-fragments-dark.svg,نمایهٔ مبحث
+gram:13,L1,دستور و درخواست,C-07-L,C-07-D,atlas/C/two-speakers-light.svg,atlas/C/two-speakers-dark.svg,نمایهٔ مبحث
+gram:26,L1,فعل و حرکت آخر,E-06-L,E-06-D,atlas/E/gears-light.svg,atlas/E/gears-dark.svg,نمایهٔ مبحث
+gram:14,L1,دو نفر و چند نفر,C-07-L,C-07-D,atlas/C/two-speakers-light.svg,atlas/C/two-speakers-dark.svg,نمایهٔ مبحث
+gram:27,L1,جمع و خانواده,F-06-L,F-06-D,atlas/F/family-meal-light.svg,atlas/F/family-meal-dark.svg,نمایهٔ مبحث
+gram:28,L1,ترجیح و تعارف,C-06-L,C-06-D,atlas/C/conversation-tea-light.svg,atlas/C/conversation-tea-dark.svg,نمایهٔ مبحث
+gram:36,L1,نفی عراقی و کار,G-03-L,G-03-D,atlas/G/study-journal-light.svg,atlas/G/study-journal-dark.svg,نمایهٔ مبحث
+gram:37,L1,عادت و زمان,G-01-L,G-01-D,atlas/G/hourglass-light.svg,atlas/G/hourglass-dark.svg,نمایهٔ مبحث
+speak:7.1,L1,مسیر سفر,F-12-L,F-12-D,atlas/F/rail-station-light.svg,atlas/F/rail-station-dark.svg,نمایهٔ مبحث
+speak:13.2,L1,دعوت و خرید,F-08-L,F-08-D,atlas/F/fruit-merchant-light.svg,atlas/F/fruit-merchant-dark.svg,نمایهٔ مبحث
+gram:29,L2,عامل و مجهول,E-06-L,E-06-D,atlas/E/gears-light.svg,atlas/E/gears-dark.svg,نمایهٔ مبحث
+gram:15,L2,پایهٔ فعل و تعدیه,E-04-L,E-04-D,atlas/E/modules-light.svg,atlas/E/modules-dark.svg,نمایهٔ مبحث
+syntax:form3,L2,مشارکت و ورود,G-06-L,G-06-D,atlas/G/open-doorway-light.svg,atlas/G/open-doorway-dark.svg,نمایهٔ مبحث
+sense:justice,L2,عدالت و دگرگونی,E-02-L,E-02-D,atlas/E/balance-light.svg,atlas/E/balance-dark.svg,نمایهٔ مبحث
+syntax:form7,L2,شکستن و شنیدن,C-08-L,C-08-D,atlas/C/ear-wave-light.svg,atlas/C/ear-wave-dark.svg,نمایهٔ مبحث
+syntax:form9,L2,رنگ و درخواست,E-08-L,E-08-D,atlas/E/shape-change-light.svg,atlas/E/shape-change-dark.svg,نمایهٔ مبحث
+gram:16,L2,خواندن و نوشتن,A-06-L,A-06-D,atlas/A/calligraphy-tools-light.svg,atlas/A/calligraphy-tools-dark.svg,نمایهٔ مبحث
+gram:30,L2,مصدر و کار,E-04-L,E-04-D,atlas/E/modules-light.svg,atlas/E/modules-dark.svg,نمایهٔ مبحث
+gram:17,L2,جملهٔ اسمی و زمان,E-03-L,E-03-D,atlas/E/syntax-tree-light.svg,atlas/E/syntax-tree-dark.svg,نمایهٔ مبحث
+gram:18,L2,فعل معتل و وعده,G-02-L,G-02-D,atlas/G/calendar-light.svg,atlas/G/calendar-dark.svg,نمایهٔ مبحث
+syntax:weak2,L2,اجوف و بازار,F-07-L,F-07-D,atlas/F/spice-stall-light.svg,atlas/F/spice-stall-dark.svg,نمایهٔ مبحث
+syntax:weak3,L2,ناقص و هدف,G-05-L,G-05-D,atlas/G/compass-light.svg,atlas/G/compass-dark.svg,نمایهٔ مبحث
+gram:31,L2,مضاعف و همزه,E-01-L,E-01-D,atlas/E/interlock-light.svg,atlas/E/interlock-dark.svg,نمایهٔ مبحث
+gram:32,L2,حال و تمییز,E-03-L,E-03-D,atlas/E/syntax-tree-light.svg,atlas/E/syntax-tree-dark.svg,نمایهٔ مبحث
+gram:33,L2,شدت و علت,E-02-L,E-02-D,atlas/E/balance-light.svg,atlas/E/balance-dark.svg,نمایهٔ مبحث
+gram:34,L2,خانواده و اعراب,F-06-L,F-06-D,atlas/F/family-meal-light.svg,atlas/F/family-meal-dark.svg,نمایهٔ مبحث
+gram:19,L2,شرط و نتیجه,E-01-L,E-01-D,atlas/E/interlock-light.svg,atlas/E/interlock-dark.svg,نمایهٔ مبحث
+gram:20,L2,موصول و ارجاع,D-08-L,D-08-D,atlas/D/linguistic-links-light.svg,atlas/D/linguistic-links-dark.svg,نمایهٔ مبحث
+gram:35,L2,خطاب و استثنا,C-07-L,C-07-D,atlas/C/two-speakers-light.svg,atlas/C/two-speakers-dark.svg,نمایهٔ مبحث
+gram:38,L2,ضمیر عائد در عراقی,D-08-L,D-08-D,atlas/D/linguistic-links-light.svg,atlas/D/linguistic-links-dark.svg,نمایهٔ مبحث
+gram:39,L2,دو گونهٔ زبان,D-06-L,D-06-D,atlas/D/comparative-pages-light.svg,atlas/D/comparative-pages-dark.svg,نمایهٔ مبحث
+sense:look,L2,حرف جر و منظور,F-20-L,F-20-D,atlas/F/directions-light.svg,atlas/F/directions-dark.svg,نمایهٔ مبحث
+root:ذهب,L2,رفت‌وآمد روزمره,F-13-L,F-13-D,atlas/F/bus-stop-light.svg,atlas/F/bus-stop-dark.svg,نمایهٔ مبحث
+verb:عمل-present,L2,کار و گفت‌وگو,C-07-L,C-07-D,atlas/C/two-speakers-light.svg,atlas/C/two-speakers-dark.svg,نمایهٔ مبحث
+verb:قول-imperative,L2,درخواست و پاسخ,C-06-L,C-06-D,atlas/C/conversation-tea-light.svg,atlas/C/conversation-tea-dark.svg,نمایهٔ مبحث
+gram:21,L3,تقدیم و دامنه,E-10-L,E-10-D,atlas/E/linguistic-layers-light.svg,atlas/E/linguistic-layers-dark.svg,نمایهٔ مبحث
+sense:forgive,L3,مرز گزارش,D-06-L,D-06-D,atlas/D/comparative-pages-light.svg,atlas/D/comparative-pages-dark.svg,نمایهٔ مبحث
+gram:22,L3,تصویر و کنایه,B-06-L,B-06-D,atlas/B/historical-manuscript-light.svg,atlas/B/historical-manuscript-dark.svg,نمایهٔ مبحث
+gram:40,L3,گفت‌وگوی سنجیده,C-07-L,C-07-D,atlas/C/two-speakers-light.svg,atlas/C/two-speakers-dark.svg,نمایهٔ مبحث
+gram:41,L3,تقابل در نثر,E-02-L,E-02-D,atlas/E/balance-light.svg,atlas/E/balance-dark.svg,نمایهٔ مبحث
+syntax:doubt,L3,داوری و احتمال,E-02-L,E-02-D,atlas/E/balance-light.svg,atlas/E/balance-dark.svg,نمایهٔ مبحث
+syntax:with,L3,شرط و معیت,E-01-L,E-01-D,atlas/E/interlock-light.svg,atlas/E/interlock-dark.svg,نمایهٔ مبحث
+syntax:twelve,L3,عدد و نفی فراگیر,E-02-L,E-02-D,atlas/E/balance-light.svg,atlas/E/balance-dark.svg,نمایهٔ مبحث
+syntax:wonder,L3,آموزش و هنر,F-09-L,F-09-D,atlas/F/lecture-hall-light.svg,atlas/F/lecture-hall-dark.svg,نمایهٔ مبحث
+sense:heart,L3,همدلی و کار,C-07-L,C-07-D,atlas/C/two-speakers-light.svg,atlas/C/two-speakers-dark.svg,نمایهٔ مبحث
+listen:2p034,L3,آموزش و اولویت,F-09-L,F-09-D,atlas/F/lecture-hall-light.svg,atlas/F/lecture-hall-dark.svg,نمایهٔ مبحث
+root:حمد,L3,الگوهای ستایش و وصف,B-07-L,B-07-D,atlas/B/classical-books-light.svg,atlas/B/classical-books-dark.svg,نمایهٔ مبحث
+syntax:nested,L4,جملهٔ تودرتو و ارجاع,E-03-L,E-03-D,atlas/E/syntax-tree-light.svg,atlas/E/syntax-tree-dark.svg,نمایهٔ مبحث
+syntax:occupation,L4,عمل و عامل,E-06-L,E-06-D,atlas/E/gears-light.svg,atlas/E/gears-dark.svg,نمایهٔ مبحث
+syntax:particle,L4,علت و نتیجه در دو منبع,D-06-L,D-06-D,atlas/D/comparative-pages-light.svg,atlas/D/comparative-pages-dark.svg,نمایهٔ مبحث
+syntax:source,L4,عمل مصدر و انتقال دانش,B-08-L,B-08-D,atlas/B/library-shelf-light.svg,atlas/B/library-shelf-dark.svg,نمایهٔ مبحث
+syntax:bound,L4,عمل مشتق و تغییر حالت,E-08-L,E-08-D,atlas/E/shape-change-light.svg,atlas/E/shape-change-dark.svg,نمایهٔ مبحث
+text:sky1,L4,روایت علمی و ادبی,D-07-L,D-07-D,atlas/D/scholar-desk-light.svg,atlas/D/scholar-desk-dark.svg,نمایهٔ مبحث
+syntax:reading,L5,چندخوانشی و نقد منبع,D-06-L,D-06-D,atlas/D/comparative-pages-light.svg,atlas/D/comparative-pages-dark.svg,نمایهٔ مبحث
+text:n40,L5,مرز سکوت و گفتار,C-09-L,C-09-D,atlas/C/microphone-wave-light.svg,atlas/C/microphone-wave-dark.svg,نمایهٔ مبحث
+text:f227,L5,معنا، قرینه و دامنهٔ نفی,D-08-L,D-08-D,atlas/D/linguistic-links-light.svg,atlas/D/linguistic-links-dark.svg,نمایهٔ مبحث
+text:f1639,L5,استدلال و پژوهش مستقل,D-07-L,D-07-D,atlas/D/scholar-desk-light.svg,atlas/D/scholar-desk-dark.svg,نمایهٔ مبحث

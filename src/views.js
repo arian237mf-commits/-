@@ -361,8 +361,18 @@ views.library = arg => {
   <div id="shelf"></div>
   ${card('صحیفهٔ سجادیه، متن کامل', '<details><summary>' + fa(C.sahifa.length) + ' دعا</summary>' + C.sahifa.map((d, i) => btn(fa(i + 1) + '. ' + ar(d[0]), 'go', ['library', 'sahifa/' + i], 'list')).join('') + '</details>')}
   ${card('کتاب‌های من', '<p>TXT، EPUB یا PDF دارای متن. PDF اسکن‌شده متن ندارد و باز نمی‌شود.</p><input type="file" data-change="importBook" accept=".txt,.pdf,.epub" aria-label="ورود کتاب"><form data-do="pasteBook"><input name="title" placeholder="نام متن" required><textarea name="text" class="ar" dir="rtl" placeholder="یا متن عربی را اینجا بچسبان" required></textarea><button>افزودن</button></form>' + library.map(b => btn(esc(b.title), 'go', ['library', 'book/' + b.id], 'list')).join(''))}
-  ${card('دفتر یادداشت', notes.map(n => `<div class="line"><b>${esc(n.title)}</b><p>${esc(n.text)}</p>${btn('حذف', 'delItem', [n.id], 'quiet')}</div>`).join('') || illustratedState('noNotes', 'هنوز یادداشتی ثبت نشده است.'))}
+  ${card('دفتر یادداشت', pictureNotebook() + (notes.map(n => `<div class="line">${notePicture(n.picture)}<b>${esc(n.title)}</b><p>${esc(n.text)}</p>${btn('حذف', 'delItem', [n.id], 'quiet')}</div>`).join('') || illustratedState('noNotes', 'هنوز یادداشتی ثبت نشده است.')))}
   ${card('کارت‌های من (' + fa(cards.length) + ')', `<details><summary>نمایش</summary>${cards.map(n => `<div class="line">${ar(n.title)} ${esc(n.text)} ${btn('حذف', 'delItem', [n.id], 'quiet')}</div>`).join('')}</details>`)}`
+}
+changes.picture = id => { $('#picturePreview').innerHTML = notePicture(id) }
+actions.pictureNote = data => {
+  const picture = data.get('picture'), text = data.get('text').trim()
+  if (!Object.hasOwn(lisanArt.pictures, picture) || !text) return toast('تصویر و متن را وارد کن.')
+  state.items.push({ id: uid(), kind: 'note', title: lisanArt.pictures[picture][0], picture, text, t: Date.now() })
+  save()
+  draw()
+  $$('.note-picture').at(-1)?.scrollIntoView({ block: 'center' })
+  if (durable) toast('یادداشت تصویری ثبت شد.')
 }
 actions.shelf = () => $('#shelf').scrollIntoView()
 after.library = async arg => {

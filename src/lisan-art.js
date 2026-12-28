@@ -48,6 +48,34 @@ function illustratedState(key, message, action = '') {
 }
 
 function sectionBanner(key, title, copy, extra = '') {
+  const scene = ['library','practice'].includes(key) && Object.hasOwn(lisanArt.scenes, state.set[key]) ? lisanArt.scenes[state.set[key]] : lisanArt.sections[key]
   return `<section class="section-banner section-banner-${key}"><div><h1>${title}</h1>${copy}${extra}</div>
-    ${artImage(lisanArt.sections[key], 'section-art')}</section>`
+    ${artImage(scene, 'section-art')}</section>`
+}
+
+function bannerChoice(key, label) {
+  const options = Object.entries(lisanArt.scenes).map(([id, pair]) =>
+    `<option value="${id}" ${state.set[key] === id ? 'selected' : ''}>${esc(lisanArt.pictures[pair[2]][0])}</option>`)
+  return `<label>${label} <select data-change="scene" data-k="${key}"><option value="">پیش‌فرض</option>${options.join('')}</select></label>`
+}
+
+const pictureGroups = { 2: 'نقش و نماد', 3: 'وضعیت و ابزار', 4: 'آموزش روز', 5: 'آموزش شب', 6: 'صحنه', 7: 'قاب عمودی', 10: 'چشم‌انداز و ابزار', 11: 'نقشه' }
+
+function notePicture(id) {
+  if (typeof id !== 'string' || !Object.hasOwn(lisanArt.pictures, id)) return ''
+  const [title, , mode] = lisanArt.pictures[id]
+  return `<img class="note-picture ${mode}" src="${artUrl(id)}" alt="${esc(title)}" loading="lazy">`
+}
+
+function pictureNotebook() {
+  const groups = Object.entries(pictureGroups).map(([sheet, name]) => {
+    const options = Object.entries(lisanArt.pictures).filter(([, p]) => p[1] === +sheet)
+      .map(([id, [title]]) => `<option value="${id}">${esc(title)} · ${id}</option>`)
+    return `<optgroup label="${name}">${options.join('')}</optgroup>`
+  })
+  return `<details><summary>یادداشت تصویری</summary><form data-do="pictureNote">
+    <label>تصویری انتخاب کن و درباره‌اش به عربی بنویس
+    <select required name="picture" data-change="picture"><option value="">انتخاب تصویر</option>${groups.join('')}</select></label>
+    <div id="picturePreview"></div><textarea class="ar" name="text" required aria-label="توصیف تصویر"></textarea>
+    <button class="primary">ثبت در دفتر</button></form></details>`
 }

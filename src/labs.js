@@ -151,10 +151,10 @@ actions.record = async (id, label, b) => {
       return
     }
     m = me.m = new MediaRecorder(s)
-  } catch {
+  } catch (error) {
     s?.getTracks().forEach(t => t.stop())
     if (rec === me) rec = null
-    if (!me.cancel) toast('میکروفون در دسترس نیست. می‌توانی بدون ضبط هم بلند تکرار کنی.', 'micDenied')
+    if (!me.cancel) toast('میکروفون در دسترس نیست. می‌توانی بدون ضبط هم بلند تکرار کنی.', error.name === 'NotAllowedError' ? 'micDenied' : 'micMissing')
     return
   }
   const parts = []
@@ -274,22 +274,44 @@ function learnerBrief() {
   const weak = {}; state.log.slice(-200).filter(e => e.s === 'wrong').forEach(e => (weak[e.a] = (weak[e.a] || 0) + 1))
   return `وضعیت شاگرد (فارسی‌زبان): ${Object.entries(SKILLS).map(([k, t]) => { const m = mastery(k); return t + ' ' + (m.sure === 'ناکافی' ? 'نامعلوم' : Math.round(m.p * 100) + '٪') }).join('، ')}. درس‌های تمام‌شده: ${Object.keys(state.done).length}. دشواری‌های اخیر: ${Object.entries(weak).sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0]).join('، ') || 'ثبت نشده'}.`
 }
-const aiKey = () => sessionStorage.getItem('lisan.key') || localStorage.getItem('lisan.key') || ''
+// A key without a known destination must be re-entered, including legacy keys.
+function aiKey() {
+  for (const storage of [sessionStorage, localStorage]) {
+    const raw = storage.getItem('lisan.tutor')
+    if (!raw) continue
+    try {
+      const record = JSON.parse(raw)
+      if (record.url === state.ai.url) return record.key
+    } catch { /* Ignore incomplete records. */ }
+  }
+  return ''
+}
+function clearTutorKey() {
+  for (const storage of [sessionStorage, localStorage]) {
+    storage.removeItem('lisan.key')
+    storage.removeItem('lisan.tutor')
+  }
+}
 const system = () => ROLES[role][1] + '\n' + learnerBrief()
 views.tutor = () => `<h1>معلم هوشمند</h1><p>اختیاری است و هیچ درسی به آن وابسته نیست. ممکن است اشتباه کند؛ گفته‌هایش وارد نمره و مرور نمی‌شود.</p><div class="tabs">${Object.entries(ROLES).map(([k, r]) => btn(r[0], 'role', [k], k === role ? 'on' : '')).join('')}</div>
 <div id="chat">${chat.map(m => `<div class="msg ${m.role}">${esc(m.content).replace(/\n/g, '<br>')}</div>`).join('')}</div>
 <form data-do="ask"><textarea name="v" required placeholder="بنویس…">${esc(draft)}</textarea><div class="row"><button class="primary" ${state.ai.url && state.ai.model ? '' : 'disabled'}>${busy ? 'در حال پاسخ…' : 'فرستادن'}</button>${btn('کپی برای هوش مصنوعی دیگر', 'copyPrompt', [], 'quiet')}${btn('گفت‌وگوی تازه', 'clearChat', [], 'quiet')}</div></form>
 <details><summary>چه چیزی فرستاده می‌شود؟</summary><p>پیام‌های همین گفت‌وگو و این خلاصه. ضبط صدا، کتاب و یادداشت فرستاده نمی‌شود.</p><pre>${esc(system())}</pre></details>
-<details ${state.ai.url ? '' : 'open'}><summary>اتصال</summary><p>هر سرویس سازگار با OpenAI که از مرورگر درخواست بپذیرد. هزینه با حساب خودت است. بدون اتصال هم می‌توانی متن را کپی کنی و در هر چت دیگری بگذاری.</p><form data-do="aiSet"><label>نشانی پایه<input name="url" type="url" dir="ltr" placeholder="https://.../v1" value="${esc(state.ai.url)}" required></label><label>نام مدل<input name="model" dir="ltr" value="${esc(state.ai.model)}" required></label><label>کلید API<input name="key" type="password" dir="ltr" autocomplete="off" placeholder="${aiKey() ? 'ذخیره شده' : ''}"></label><label class="chk"><input type="checkbox" name="keep"> کلید روی این دستگاه بماند (وگرنه با بستن زبانه پاک می‌شود)</label><div class="row"><button class="primary">ذخیره</button>${btn('پاک کردن کلید', 'dropKey', [], 'danger')}</div></form><small>کلید در پشتیبان نمی‌آید.</small></details>`
+<details ${state.ai.url ? '' : 'open'}><summary>اتصال</summary><p>هر سرویس سازگار با OpenAI که از مرورگر درخواست بپذیرد. هزینه با حساب خودت است. بدون اتصال هم می‌توانی متن را کپی کنی و در هر چت دیگری بگذاری.</p><form data-do="aiSet"><label>نشانی پایه<input name="url" type="url" dir="ltr" placeholder="https://.../v1" value="${esc(state.ai.url)}" required></label><label>نام مدل<input name="model" dir="ltr" value="${esc(state.ai.model)}" required></label><label>کلید API<input name="key" type="password" dir="ltr" autocomplete="off" placeholder="${aiKey() ? 'ذخیره شده' : ''}"></label><label class="chk"><input type="checkbox" name="keep"> کلید روی این دستگاه بماند (وگرنه با بستن زبانه پاک می‌شود)</label><div class="row"><button class="primary">ذخیره</button>${btn('پاک کردن کلید', 'dropKey', [], 'danger')}</div></form><small>کلید فقط برای همین نشانی است و در پشتیبان نمی‌آید. برای تغییر نشانی یا انتقال از نسخهٔ قدیمی کلید را دوباره وارد کن.</small></details>`
 actions.role = r => { role = r; chat = []; draw() }
 actions.clearChat = () => { busy?.abort(); busy = null; chat = []; draw() }
 actions.askAbout = w => { role = 'lexic'; chat = []; draft = 'دربارهٔ واژهٔ «' + w + '» توضیح بده: ریشه، وزن، معنا و خاستگاه.'; actions.closeSheet(); go('tutor') }
 actions.copyPrompt = async () => { const t = system() + '\n\n' + ($('[name=v]').value || 'شروع کن.'); try { await navigator.clipboard.writeText(t); toast('کپی شد.') } catch { toast('کپی نشد؛ متن را از «چه چیزی فرستاده می‌شود» بردار.') } }
-actions.dropKey = () => { sessionStorage.removeItem('lisan.key'); localStorage.removeItem('lisan.key'); draw(); toast('کلید پاک شد.') }
+actions.dropKey = () => { clearTutorKey(); draw(); toast('کلید پاک شد.') }
 actions.aiSet = f => {
-  const u = new URL(f.get('url')); if (u.protocol !== 'https:' && !/^(localhost|127\.)/.test(u.hostname)) return toast('نشانی باید https باشد.')
-  state.ai = { url: f.get('url').replace(/\/+$/, ''), model: f.get('model').trim() }
-  if (f.get('key')) { actions.dropKey(); (f.get('keep') ? localStorage : sessionStorage).setItem('lisan.key', f.get('key').trim()) }
+  const u = new URL(f.get('url'))
+  const local = u.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname)
+  if (u.protocol !== 'https:' && !local) return toast('نشانی باید https باشد.')
+  if (u.username || u.password || u.search || u.hash) return toast('فقط نشانی پایهٔ سرویس را بنویس.')
+  const url = u.href.replace(/\/+$/, ''), key = f.get('key').trim()
+  if (key || state.ai.url !== url) clearTutorKey()
+  if (key) (f.get('keep') ? localStorage : sessionStorage).setItem('lisan.tutor', JSON.stringify({ url, key }))
+  state.ai = { url, model: f.get('model').trim() }
   save(); draw(); toast('ذخیره شد.')
 }
 actions.ask = async f => {
@@ -459,8 +481,8 @@ async function decodeBackup(raw) {
 // transaction. A late IDB abort rolls back the corresponding localStorage write.
 async function commitBackup({ s, blobs }) {
   const db = blobs.length ? await vault.open() : null
-  const next = merge(state, s), value = JSON.stringify(next)
-  const previous = localStorage.getItem(KEY)
+  let next = merge(state, s), value = JSON.stringify(next)
+  let previous = localStorage.getItem(KEY)
   if (!db) localStorage.setItem(KEY, value)
   else await new Promise((resolve, reject) => {
     const tx = db.transaction('blobs', 'readwrite'), store = tx.objectStore('blobs')
@@ -481,7 +503,16 @@ async function commitBackup({ s, blobs }) {
     }
     const ready = () => {
       if (--remaining) return
-      try { localStorage.setItem(KEY, value); wrote = true }
+      try {
+        // Abort the transaction if a different tab wrote while the files were loading.
+        const current = localStorage.getItem(KEY)
+        if (current !== previous && current !== JSON.stringify(state)) throw Error('concurrent change')
+        previous = current
+        next = merge(state, s)
+        value = JSON.stringify(next)
+        localStorage.setItem(KEY, value)
+        wrote = true
+      }
       catch { abort() }
     }
     try {
@@ -499,6 +530,12 @@ async function commitBackup({ s, blobs }) {
       }
     } catch { abort() }
   })
+  // A local action can also complete between the last request and tx.oncomplete.
+  if (db && localStorage.getItem(KEY) !== value) {
+    if (localStorage.getItem(KEY) !== JSON.stringify(state)) throw Error('concurrent change')
+    next = merge(state, s)
+    localStorage.setItem(KEY, JSON.stringify(next))
+  }
   state = next
   durable = true
 }
@@ -506,11 +543,18 @@ views.settings = () => `<h1>تنظیمات</h1>${durable ? '' : '<p class="note 
 ${card('آزمون مسیر', `<label class="chk"><input type="checkbox" data-change="flag" data-k="gates" ${state.set.gates ? 'checked' : ''}> شرط قبولی ۸۰٪ برای ورود به مبحث و فصل بعد</label><small>با خاموش کردن قفل، همهٔ درس‌ها، مرورها و آزمون‌ها آزاد می‌شوند. درس‌های تکمیل‌شده و نیمه‌کاره همیشه در دسترس‌اند.</small>`)}
 ${card('زمان روزانه', Object.entries(TRACKS).map(([k, t]) => `<label>${t.name} <input type="number" min="0" max="120" data-change="min" data-k="${k}" value="${state.set.min[k]}"> دقیقه</label>`).join(''))}
 ${card('نمایش', `<label>اندازهٔ نوشته <input type="range" min="14" max="24" data-change="font" value="${state.set.font}"></label><label>پوسته ${themeSelect()}</label>${[['effects', 'صدای پاسخ درست، تلاش دوباره، رد کردن و پایان درس'], ['translit', 'خواندن با حروف فارسی زیر متن'], ['arabic', 'محیط عربی: منو به عربی'], ['memorize', 'ابزار حفظ قرآن']].map(([k, t]) => `<label class="chk"><input type="checkbox" data-change="flag" data-k="${k}" ${state.set[k] ? 'checked' : ''}> ${t}</label>`).join('')}<label>سرعت صدا <select data-change="rate">${[0.7, 0.85, 1].map(r => `<option ${r === state.set.rate ? 'selected' : ''} value="${r}">${fa(r, 2)}</option>`).join('')}</select></label>`)}
+${card('تصویر بخش‌ها', bannerChoice('practice', 'تمرین') + bannerChoice('library', 'کتابخانه') +
+  (window.LISAN_ASSETS ? '' : link('ui-kit/LISAN-Full/index.html', 'نگارخانهٔ کامل و فایل‌های اصلی')))}
 ${card('پشتیبان', `<p>سابقه در همین مرورگر است. ماهی یک بار فایل پشتیبان بگیر و با همان فایل به دستگاه دیگر برو.</p><div class="row">${btn('دریافت پشتیبان', 'backup', [false], 'primary')}${btn('همراه ضبط‌ها و کتاب‌ها', 'backup', [true], 'quiet')}</div><label>بازیابی <input type="file" accept=".json" data-change="restore"></label><div id="inc">${incoming ? incomingView() : ''}</div>`)}
 ${card('شروع از نو', btn('پاک کردن همهٔ سابقه', 'wipe', [], 'danger'))}
 ${card('منابع و مجوزها', sources())}`
 Object.assign(changes, {
   min: (v, e) => { e.value = state.set.min[e.dataset.k] = clamp(Math.round(+v || 0), 0, 120); save() }, font: v => { state.set.font = +v; save(); document.documentElement.style.fontSize = v + 'px' },
+  scene: (value, el) => {
+    if (!['library', 'practice'].includes(el.dataset.k) || (value && !Object.hasOwn(lisanArt.scenes, value))) return
+    state.set[el.dataset.k] = value
+    save()
+  },
   theme: value => {
     if (!THEMES.some(([id]) => id === value)) return
     state.set.theme = value

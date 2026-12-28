@@ -1,0 +1,106 @@
+--- a/index.html
++++ b/index.html
+@@ -11,4 +11,12 @@
+ </head>
+ <body>
++<script src="src/lisan-motion.js"></script>
++<script>
++try {
++  const pref = JSON.parse(localStorage.getItem('lisan.v2') || 'null')?.set?.dark
++  if (typeof pref === 'boolean') document.documentElement.dataset.theme = pref ? 'dark' : 'light'
++} catch {}
++window.LisanMotion?.boot()
++</script>
+ <nav id="nav" aria-label="بخش‌ها"></nav>
+ <main id="app" tabindex="-1"><p>در حال آماده‌سازی…</p></main>
+--- a/src/desk.js
++++ b/src/desk.js
+@@ -1,5 +1,5 @@
+ 'use strict'
+ 
+-const brand = '<span class="brand" dir="ltr"><svg viewBox="0 0 40 60" aria-hidden="true"><path d="M2 54V20q0-4 4-6L37 0zm35-48v32q0 4-4 6L2 60Z"/></svg>LISAN</span>'
++const brand = '<span class="brand" role="img" aria-label="لسان">' + (window.LisanMotion?.logo(false) || 'لسان') + '</span>'
+ function navigation() {
+   return brand + NAV.map(([v, f, a]) => btn(icon(v) + '<span>' + (state.set.arabic ? a : f) +
+--- a/src/labs.js
++++ b/src/labs.js
+@@ -642,5 +642,9 @@
+ {
+   const [v, a] = location.hash.slice(1).split(/\/(.*)/s)
+-  go(views[v] && v !== 'done' ? v : 'home', a ? decodeURIComponent(a) : null)
++  try {
++    go(views[v] && v !== 'done' ? v : 'home', a ? decodeURIComponent(a) : null)
++  } finally {
++    window.LisanMotion?.ready()
++  }
+ }
+ if ('serviceWorker' in navigator && /^http/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {})
+--- a/src/lexicon.js
++++ b/src/lexicon.js
+@@ -118,5 +118,9 @@
+   const box = $('#lexResults')
+   const query = form.elements.query.value.trim(), book = form.elements.source.value, mode = form.elements.mode.value
+-  if (mode === 'text') return lexFullSearch(box, query, book)
++  if (mode === 'text') {
++    const host = form.querySelector('button[type="submit"],button:not([type])') || form
++    const end = window.LisanMotion?.busy(host)
++    return lexFullSearch(box, query, book).finally(() => end?.())
++  }
+   if (query && !lexKey(query)) { box.textContent = 'حرف یا واژه بنویس.'; return }
+   const { exact, other } = lexMatches(query, book, mode)
+--- a/build.py
++++ b/build.py
+@@ -8,5 +8,5 @@
+ html = rd("index.html")
+ assets = list(dict.fromkeys(re.findall(r"url\((.*?)\)", rd("style.css"))))
+-css = re.sub(r"url\((.*?)\)", lambda m: f"url({uri(m[1], 'image/webp' if m[1].endswith('.webp') else 'font/woff2')})", rd("style.css"))
++css = re.sub(r"url\((.*?)\)", lambda m: f"url({uri(m[1], {'.webp':'image/webp','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2'}[Path(m[1]).suffix.lower()])})", rd("style.css"))
+ html = html.replace('<link rel="stylesheet" href="style.css">', "<style>" + css + "</style>")
+ html = html.replace('<link rel="manifest" href="manifest.webmanifest">\n', "").replace('href="icon.svg"', f'href="{uri("icon.svg", "image/svg+xml")}"')
+@@ -17,5 +17,5 @@
+ for i, n in enumerate(names):
+     code = rd(n).replace("</script", "<\\/script").replace("<!--", "<\\!--")
+-    html = html.replace(f'<script src="{n}"></script>', (first if i == 0 else "") + "<script>" + code + "</script>")
++    html = html.replace(f'<script src="{n}"></script>', (first if n == 'vendor/fflate.js' else "") + "<script>" + code + "</script>")
+ html += "\n<!--\n" + rd("LICENSES.txt").replace("--", "- -") + "\n-->\n"
+ (R / "Lisan.html").write_text(html, encoding="utf-8")
+--- a/style.css
++++ b/style.css
+@@ -231,5 +231,5 @@
+ .desk-footer button { padding-inline:.6rem; font-size:.88rem }
+ .etching { position:relative; isolation:isolate; background:transparent; border:0; margin:.5rem 0 1.25rem; padding:0; display:flex; align-items:center; min-height:clamp(280px,26vw,466px) }
+-.city { position:absolute; inset:0 34% 0 -2%; background:url(vendor/baghdad.webp) left center / 100% auto no-repeat; z-index:-1; mask-image:linear-gradient(90deg,black 80%,transparent) }
++.city { position:absolute; inset:0 34% 0 -2%; background:url(vendor/lisan/today-baghdad-light.svg) left center / 100% auto no-repeat; z-index:-1; mask-image:linear-gradient(90deg,black 80%,transparent) }
+ .hero-copy { width:48%; padding:1rem 1.3vw 1rem 0 }
+ .rubric { gap:.65rem; font-size:clamp(1rem,1.77vw,1.55rem) }
+@@ -285,5 +285,5 @@
+ @media(max-width:640px) {
+   .etching { display:block; margin:.3rem 0 .8rem }
+-  .city { position:static; width:100%; aspect-ratio:2.45; background:url(vendor/bridge.webp) center 48% / 100% auto no-repeat; mask-image:none }
++  .city { position:static; width:100%; aspect-ratio:2.45; background:url(vendor/lisan/today-baghdad-light.svg) center 48% / 100% auto no-repeat; mask-image:none }
+   .hero-copy { width:auto; padding:0; text-align:center }
+   .rubric { font-size:.85rem; justify-content:center; margin-top:.35rem; color:var(--dim) }
+@@ -306,7 +306,8 @@
+ }
+ @media (prefers-color-scheme:dark) {
+-  :root[data-theme=''] .city { filter:invert(1) hue-rotate(155deg) }
+-}
+-:root[data-theme=dark] .city { filter:invert(1) hue-rotate(155deg) }
++  :root[data-theme=''] .city { background-image:url(vendor/lisan/today-baghdad-dark.svg) }
++  :root[data-theme=''] .river { background-image:url(vendor/lisan/reply-tigris-dark.svg) }
++}
++:root[data-theme=dark] .city { background-image:url(vendor/lisan/today-baghdad-dark.svg) }
+ 
+ /* The route is drawn on a fixed three-column grid in reading order. */
+@@ -391,6 +392,9 @@
+ .speaking { max-width:32rem; margin:auto; text-align:center }
+ .speaking h2 { font-size:1.8rem; margin:0 }
+-.river { background:url(vendor/tigris.webp) center/contain no-repeat; aspect-ratio:2.55 }
+-:root[data-theme=dark] .river { filter:invert(1) }
++.river { background:url(vendor/lisan/reply-tigris-light.svg) center/contain no-repeat; aspect-ratio:2.55 }
++:root[data-theme=dark] .river { background-image:url(vendor/lisan/reply-tigris-dark.svg) }
++.brand { width:3.6rem; flex-shrink:0; color:var(--ink) }
++nav .brand { width:min(80%,4rem); margin-inline:auto }
++.brand svg,nav .brand svg { width:100%; height:auto; fill:currentColor }
+ .player-line { border-bottom:1px solid var(--hair); padding:.5rem 0 1.3rem }
+ .player-line canvas { width:0; flex:1 1 auto; color:var(--dim); opacity:.75 }

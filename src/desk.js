@@ -116,7 +116,7 @@ views.path = key => {
     ${btn('چهار خروجی', 'go', ['goals'], 'quiet')}</div>
     <div class="row map-pick">${move(-1)}<select class="grow" aria-label="انتخاب مبحث" data-change="mapTopic">${options}</select>${move(1)}</div>
     <div class="railway"><section><div class="map-scene" style="--map-rows:${Math.ceil(tasks.length / 3)}">
-    ${artImage([desktop, desktop, mobile], 'map-art')}
+    ${artImage([desktop, `MAP-${level}-D`, mobile, `MAP-${level}-M`], 'map-art')}
     <div class="stations" dir="ltr">${nodes}</div></div>
     <div class="keyline">${Object.entries({ read: 'خط', speak: 'گفتار', quran: 'قرآن', form: 'ساختار و واژه' }).map(([k, t]) =>
       `<span style="--rail:${mapColors[k]}">${t}</span>`).join('')}</div></section>
