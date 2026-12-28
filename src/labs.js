@@ -376,6 +376,9 @@ function validateBackup(raw) {
   if (s.created !== undefined) check(countValue(s.created))
   if (s.set !== undefined) {
     check(dictionary(s.set))
+    if (s.set.listening != null) check(dictionary(s.set.listening) && Object.values(s.set.listening).every(x =>
+      dictionary(x) && (x.at === undefined || countValue(x.at)) &&
+      ['done', 'saved'].every(k => x[k] === undefined || typeof x[k] === 'boolean')))
     if (s.set.min !== undefined) check(dictionary(s.set.min) && Object.entries(s.set.min).every(([k, v]) =>
       Object.hasOwn(TRACKS, k) && countValue(v) && v <= 120))
     for (const flag of ['translit', 'busy', 'arabic', 'memorize', 'dark', 'effects', 'gates']) {
@@ -589,6 +592,7 @@ function merge(a, b) {
   const log = mergeGoalLinks(a.log, b.log, by(b.log, a.log)).sort((p, q) => p.t - q.t)
   const out = { ...a, log, items: by(b.items, a.items), cards: { ...a.cards }, done: { ...a.done }, pos: { ...b.pos, ...a.pos }, sessions: { ...a.sessions } }
   out.set = { ...a.set, marks: { ...b.set?.marks, ...a.set.marks } }
+  if (b.set?.listening) out.set.listening = { ...b.set.listening, ...a.set.listening }
   out.attempts = { ...b.attempts, ...a.attempts }
   out.quizzes = { ...b.quizzes, ...a.quizzes }
   out.study = { ...a.study }

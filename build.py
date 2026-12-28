@@ -57,27 +57,8 @@ files = list(dict.fromkeys([
     "vendor/pdf.min.mjs", "vendor/pdf.worker.min.mjs",
     *(f"audio/{p.name}" for p in sorted((R / "audio").glob("*.mp3"))),
 ]))
-version = hashlib.sha256(b"".join((R / f).read_bytes() for f in files)).hexdigest()[:12]
+version = hashlib.sha256(b"".join((R / f).read_bytes() for f in [*files, "src/offline.js"])).hexdigest()[:12]
 (R / "sw.js").write_text(f"""const V = 'lisan-{version}'
 const FILES = {json.dumps(files)}
-self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())))
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('lisan-') && x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())))
-self.addEventListener('fetch', e => {{
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return
-  const url = new URL(e.request.url)
-  if (url.pathname === new URL(self.registration.scope).pathname) url.pathname += 'index.html'
-  e.respondWith(caches.open(V).then(c => c.match(url.href, {{ ignoreSearch: true }})).then(async r => {{
-    if (!r) return fetch(e.request)
-    const range = /^bytes=(\\d+)-(\\d*)$/.exec(e.request.headers.get('Range'))
-    if (!range) return r
-    const data = await r.blob(), start = Number(range[1])
-    const end = range[2] ? Math.min(Number(range[2]), data.size - 1) : data.size - 1
-    if (start > end) return new Response(null, {{status: 416}})
-    return new Response(data.slice(start, end + 1, data.type), {{status: 206, headers: {{
-      'Content-Range': 'bytes ' + start + '-' + end + '/' + data.size,
-      'Content-Length': String(end - start + 1), 'Content-Type': data.type
-    }}}})
-  }}))
-}})
-""", encoding="utf-8")
+{rd("src/offline.js")}""", encoding="utf-8")
 print("Lisan.html", (R / "Lisan.html").stat().st_size, "version", version)

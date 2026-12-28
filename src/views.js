@@ -26,7 +26,7 @@ Object.assign(ICON, {
   play: 'M7 4 20 12 7 20Z', mic: 'M9 6a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8'
 })
 const NAV = [['home', 'امروز', 'اليوم'], ['path', 'مسیر', 'المسار'], ['practice', 'تمرین', 'التدريب'], ['quran', 'قرآن', 'القرآن'], ['library', 'مطالعه', 'المكتبة'], ['lexicon', 'معجم', 'المعجم'], ['progress', 'پیشرفت', 'التقدم']]
-const PARENT = { goals: 'path', workshop: 'path', locked: 'path', reply: 'practice', writing: 'practice', clock: 'practice', baghdad: 'practice', shadow: 'practice', role: 'practice', gram: 'practice', heard: 'practice', lab: 'practice', errors: 'practice', journal: 'practice', tutor: 'practice', me: 'progress', settings: 'progress', done: 'home' }
+const PARENT = { listening: 'practice', goals: 'path', workshop: 'path', locked: 'path', reply: 'practice', writing: 'practice', clock: 'practice', baghdad: 'practice', shadow: 'practice', role: 'practice', gram: 'practice', heard: 'practice', lab: 'practice', errors: 'practice', journal: 'practice', tutor: 'practice', me: 'progress', settings: 'progress', done: 'home' }
 const views = {}, after = {}
 let view = 'home', viewArg = null
 const THEMES = [
@@ -95,6 +95,7 @@ function typesetExamples(container) {
   }
 }
 function draw() {
+  releaseDeck()
   applyTheme()
   document.body.classList.toggle('running', view === 'run')
   document.body.dataset.view = view
@@ -181,6 +182,7 @@ after.practice = arg => { if (arg === 'search') $('#findLesson').focus() }
 views.practice = () => {
   const a = TRACKS.speak.color, b = TRACKS.form.color, g = TRACKS.quran.color, y = TRACKS.review.color, W = weakSpots().length
   return sectionBanner('practice', 'تمرین', '', '<input id="findLesson" type="search" aria-label="جست‌وجوی درس" placeholder="جست‌وجوی درس، موضوع یا واژه…">') + '<div id="matches" hidden></div><div id="catalog"><h2>گفتن و شنیدن</h2><div class="tiles">' + tile('speak', 'گفت‌وگوهای بغدادی', fa(C.dlg.length) + ' گفت‌وگو و ' + fa(C.exchanges.length) + ' مکالمهٔ امروز', 'go', ['baghdad'], a) + tile('listen', 'شنیدن گفتار آزاد', fa(C.listen.length) + ' ضبط عراقی', 'go', ['heard'], a) + tile('listen', 'مقایسهٔ دو گفتار', fa(C.duets.length) + ' تمرین با دو ضبط', 'go', ['lab', 'voices'], a) + tile('sound', 'تلفظ و صداهای نزدیک', 'ضبط و مقایسه', 'go', ['lab', 'sound'], a) + tile('journal', 'دفتر روزانه', 'بنویس یا بگو', 'go', ['journal'], a) +
+  tile('listen', 'شنیدار سطح‌بندی‌شده', 'فیلم، پادکست، خبر و تمرین آفلاین', 'go', ['listening'], a) +
   tile('mic', 'نوبت تو', 'بشنو و جواب بده', 'go', ['reply'], a) +
   '</div><h2>ساختار و واژه</h2><div class="tiles">' + tile('practice', 'تمرین خط', 'مشق و تشخیص حرکت', 'go', ['writing'], g) + tile('review', 'خواندن ساعت', 'ساعت و دقیقه را از روی عقربه‌ها بخوان', 'go', ['clock'], b) + tile('gram', 'دستور زبان', fa(C.gram.length) + ' کارگاه و ' + fa(C.syntax.length) + ' ریزدرس', 'go', ['gram'], b) + tile('root', 'واژه در بافت', fa(C.senses.length) + ' مقایسه با شاهد و گفتار', 'go', ['lab', 'context'], g) + tile('practice', 'جمله‌ساز', 'یک جزء را عوض کن و اعراب را ببین', 'go', ['lab', 'sand'], b) + tile('verb', 'صرف فعل', '۹ باب و ۶ فعل معتل', 'go', ['lab', 'verb/كتب'], b) + tile('text', 'یک مفهوم، چهار گونه', 'بغدادی، فصیح، قرآن، ریشه', 'go', ['lab', 'bridge'], b) + tile('root', 'ریشه و خاستگاه', 'گراف واژه و شاهد تطبیقی', 'go', ['lab', 'root'], g) + tile('repair', 'دام‌های فارسی', 'واژه‌های آشنای گمراه‌کننده', 'go', ['lab', 'traps'], g) +
   '</div><h2>سنجش و مرور</h2><div class="tiles">' + tile('review', 'مرور فعال', fa(dueCards().length) + ' مورد آماده', 'open', ['review', 'due'], y) + tile('repair', 'نقشهٔ خطاها', W ? fa(W) + ' ضعف باز' : 'خطای بازی نیست', 'go', ['errors'], y) + tile('exam', 'آزمون هفتگی', 'مرور و نمونه‌های تازه', 'open', ['exam', 'now'], y) + tile('exam', 'تعیین سطح', 'چهارده پرسش', 'open', ['place', 'now'], y) + tile('tutor', 'معلم هوشمند', 'اختیاری، با کلید خودت', 'go', ['tutor'], y) + '</div></div>'
@@ -188,7 +190,7 @@ views.practice = () => {
 const CHAPTERS = { پایه: 'جملهٔ بدون فعل، ضمیر، اضافه', فعل: 'گذشته، حال، نفی، باب‌ها، معتل', اسم: 'جمع، مشتق، مصدر، غیرمنصرف', جمله: 'إنّ و كان، شرط، موصول، حال', بغدادی: 'دستور گفتار بغداد', بلاغت: 'تقدیم، تشبیه، خبر و انشا' }
 const unitRow = (k, id, sub = '') => '<div class="item" style="--c:' + TRACKS[UNIT[k].track].color + '"><span class="dot">' + (state.done[k + ':' + id] ? '✓' : icon(k)) + '</span><div class="grow"><b>' + esc(short([k, id])) + '</b><small>' + sub + '</small></div>' + btn(state.pos[k + ':' + id] ? 'ادامه' : 'درس', 'open', [k, id]) + '</div>'
 views.gram = () => btn('← تمرین', 'go', ['practice'], 'quiet') + '<h1>دستور زبان</h1><p>بعد از خواندن قاعده، جمله بساز، غلط پیدا کن، نقش واژه‌ها را تشخیص بده و حرکت آخر را در بافت انتخاب کن و شکل تازهٔ جمله را بنویس.</p>' + btn('جدول و تمرین صرف فعل', 'go', ['lab', 'verb/كتب']) + seriesCatalog('syntax') + seriesCatalog('sense') + Object.entries(CHAPTERS).map(([ch, t]) => { const G = C.gram.filter(g => g.ch === ch), n = G.filter(g => did('gram:' + g.id)).length; return '<details class="card" ' + (n < G.length && n ? 'open' : '') + '><summary><b>' + ch + '</b> <small>' + t + ' • ' + fa(n) + ' از ' + fa(G.length) + '</small></summary>' + G.map(g => unitRow('gram', g.id, g.level + ' • ' + fa(g.q.length) + ' تمرین') + linkedLessons('gram:' + g.id)).join('') + '</details>' }).join('')
-views.heard = () => btn('← تمرین', 'go', ['practice'], 'quiet') + '<h1>شنیدن گفتار آزاد</h1><p>گویندگان عراقی‌اند، ولی منبع شهرشان را ننوشته است. در دور دوم، کمک یک پله کمتر می‌شود. در مرور و آزمون ابتدا فقط صدا را می‌شنوی.</p>' + seriesCatalog('duet') + [1, 2, 3].map(n => '<h2>' + ['', 'کوتاه و روشن', 'میانه', 'تند یا طولانی'][n] + '</h2>' + C.listen.filter(x => x.level === n).map(({ id }) => {
+views.heard = () => btn('← تمرین', 'go', ['practice'], 'quiet') + '<h1>شنیدن گفتار آزاد</h1>' + btn('فیلم، پادکست و خبر', 'go', ['listening'], 'primary') + '<p>گویندگان عراقی‌اند، ولی منبع شهرشان را ننوشته است. در دور دوم، کمک یک پله کمتر می‌شود. در مرور و آزمون ابتدا فقط صدا را می‌شنوی.</p>' + seriesCatalog('duet') + [1, 2, 3].map(n => '<h2>' + ['', 'کوتاه و روشن', 'میانه', 'تند یا طولانی'][n] + '</h2>' + C.listen.filter(x => x.level === n).map(({ id }) => {
   const key = 'listen:' + id
   const round = state.attempts[key]?.round ?? state.done[key]?.length ?? 0
   const help = ['', 'همراه متن', 'واژه‌های کلیدی', 'بدون متن'][Math.min(3, n + round)]
@@ -200,7 +202,7 @@ views.me = () => '<h1>من</h1><div class="stats"><div><b>' + fa(streak()) + '</
 views.baghdad = () => `${btn('← تمرین', 'go', ['practice'], 'quiet')}<h1>بغدادی</h1><p>تمرین‌های گفتار امروز تألیفی‌اند. نوارها و گفت‌وگوهای اصلی از دورهٔ عربی عراقی DLI (۱۹۸۳) است. گویندگان انسانی‌اند. زبان چهل سال پیش است و در بغداد امروز بعضی عبارت‌ها رسمی‌تر یا قدیمی‌تر شنیده می‌شوند.</p>
 ${seriesCatalog('exchange')}
 ${recallCard()}
-${C.dlg.map(d => `<div class="item" style="--c:${TRACKS.speak.color}"><div class="grow"><b>${esc(d.title)}</b><small>${esc(d.ctx)}</small><small>${d.clips ? fa(d.clips.filter(Boolean).length) + ' برش صوتی از ' + fa(d.lines.length) + ' سطر' : 'فقط متن'}</small></div>${d.clips ? btn('سایه‌خوانی', 'go', ['shadow', d.id], 'quiet') + btn('نقش', 'go', ['role', d.id], 'quiet') : btn('نقش متنی', 'go', ['role', d.id], 'quiet')}${btn('درس', 'open', ['speak', d.id])}</div>`).join('')}
+${C.dlg.map(d => `<div class="item" style="--c:${TRACKS.speak.color}"><div class="grow"><b>${esc(d.title)}</b><small>${esc(d.ctx)}</small><small>${d.clips ? fa(d.clips.filter(Boolean).length) + ' برش صوتی از ' + fa(d.lines.length) + ' سطر' : 'فقط متن'}</small></div>${btn(d.clips ? 'پخش و تکرار' : 'گفتار هم‌موضوع', 'go', ['listening', d.clips ? 'd' + d.id.replace('.', '_') : 'o_2c056'], 'quiet')}${d.clips ? btn('سایه‌خوانی', 'go', ['shadow', d.id], 'quiet') + btn('نقش', 'go', ['role', d.id], 'quiet') : btn('نقش متنی', 'go', ['role', d.id], 'quiet')}${btn('درس', 'open', ['speak', d.id])}</div>`).join('')}
 ${card('صرف فعل در بغدادی', baghdadiVerbs())}
 ${card('واژه‌نامهٔ بغدادی و فصیح', '<table><tr><th>بغدادی</th><th>فصیح</th><th>فارسی</th></tr>' + allVocab().map(v => `<tr><td class="ar">${esc(v.ir)}</td><td class="ar">${esc(v.ms)}</td><td>${esc(v.fa)}</td></tr>`).join('') + '</table>')}
 ${card('نجفی و کربلایی', '<p>هنوز برای این دو گونه صدای دارای مجوز و گویندهٔ مشخص ندارم، برای همین درسی هم نساخته‌ام.</p>')}`

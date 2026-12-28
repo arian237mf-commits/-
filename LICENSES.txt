@@ -17,6 +17,12 @@ Iraqi dialogues (text and audio): Defense Language Institute, Iraqi Arabic, 1983
   edited audio from the tapes listed in data/tapes.json. Cut points are approximate.
 Iraqi free speech (audio/o_*.mp3): Meta Omnilingual ASR Corpus, acm_Arab, https://huggingface.co/datasets/facebook/omnilingual-asr-corpus, CC BY 4.0.
   Changes: 96 clips selected, loudness normalised, converted to MP3; transcripts respelled and cleaned of fillers. Speakers' city is not given by the source.
+Additional Iraqi speech (audio/ear_*.mp3): Meta Omnilingual ASR Corpus, acm_Arab, CC BY 4.0.
+  https://huggingface.co/datasets/facebook/omnilingual-asr-corpus/tree/8648ba8946377697b427ae952076e49fc0e5e44d/data/acm_Arab
+  https://creativecommons.org/licenses/by/4.0/ • 24 recordings, selected, loudness-normalized and converted to mono MP3.
+  File suffix is the dataset row index. Speaker, prompt and segment identifiers in data/listening.js.
+  Persian listening questions are original teaching material. Speaker locations are not inferred.
+  Online podcast and news links refer to publisher RSS enclosures. Playaling clips are linked on their original pages.
 Syllables and reading phrases (audio/cv*.mp3 and audio/phrase_*.mp3): Arabic Speech Corpus, Nawar Halabi, https://en.arabicspeechcorpus.com/
   CC BY 4.0 is stated on the publisher's download page, https://creativecommons.org/licenses/by/4.0/
   The README inside the ZIP separately mentions commercial restrictions. Check with the owner before commercial use.
@@ -41,6 +47,9 @@ Hindawi Foundation, short excerpts with educational Persian translations by LISA
   https://www.hindawi.org/books/39396273/10/ (نهاية كل شيء)
   No open redistribution licence verified for the above book or Persian translation excerpts.
 Word recordings: Lingua Libre / Wikimedia Commons. Speaker, licence and link of every file are in data/audio.json ("credit").
+  audio/we0bc14a9.mp3 (غرب, Zinou2go) gain raised 48 dB and re-encoded. CC BY-SA 3.0.
+  https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-غرب.wav
+  https://creativecommons.org/licenses/by-sa/3.0/
 Sahifa and sermons: Arabic Wikisource, CC BY-SA.
 Offline Al-Fatiha (audio/verse1.mp3 through verse7.mp3): Atcovi, CC0, via Wikimedia Commons.
   https://commons.wikimedia.org/wiki/File:Chapter_1,_Al-Fatiha_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3

@@ -184,7 +184,11 @@ const dueCards = (now = Date.now()) =>
 /* ---------- audio ---------- */
 let player = null
 const src = id => (window.AUDIO_INLINE && AUDIO_INLINE[id]) || 'audio/' + id + '.mp3'
-function stopAudio() { if (player) { player.onended = null; player.pause(); player = null } }
+let cancelPlayback
+function stopAudio() {
+  cancelPlayback?.()
+  player = null
+}
 /** Plays bundled ids or absolute URLs; resolves true only if the clip reached its end. */
 function play(id, { rate = state.set.rate, times = 1, from = 0, to = 0 } = {}) {
   stopFeedback()
@@ -193,14 +197,22 @@ function play(id, { rate = state.set.rate, times = 1, from = 0, to = 0 } = {}) {
     const a = (player = new Audio(/^(https?|blob|data):/.test(id) ? id : src(id)))
     a.preservesPitch = true
     a.playbackRate = rate
-    const finish = ok => { a.ontimeupdate = a.onended = a.onerror = null; done(ok) }
+    let finished = false
+    const finish = ok => {
+      if (finished) return
+      finished = true
+      a.ontimeupdate = a.onended = a.onerror = null
+      a.pause()
+      if (player === a) cancelPlayback = null
+      done(ok)
+    }
+    cancelPlayback = () => finish(false)
     const again = () => { if (--times > 0) { a.currentTime = from; a.play().catch(() => finish(false)) } else { a.pause(); finish(true) } }
     if (from) a.currentTime = from
     if (to) a.ontimeupdate = () => a.currentTime >= to && again()
     a.onended = again
-    a.onpause = () => player !== a && finish(false)
     a.onerror = () => { toast(navigator.onLine === false && /^http/.test(id) ? 'این صوت به اینترنت نیاز دارد.' : 'صوت پخش نشد.', 'missingAudio'); finish(false) }
-    a.play().catch(e => { if (e.name !== 'AbortError') toast('مرورگر اجازهٔ پخش نداد. دوباره بزن.'); finish(false) })
+    a.play().catch(e => { if (finished) return; if (e.name !== 'AbortError') toast('مرورگر اجازهٔ پخش نداد. دوباره بزن.'); finish(false) })
   })
 }
 

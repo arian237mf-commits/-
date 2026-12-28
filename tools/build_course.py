@@ -159,7 +159,13 @@ if len(sys.argv) > 1:
     def use(z):
         i = info.get(z[2]); 
         if not i or not (work / "ll" / (i["id"] + ".mp3")).exists(): return None
-        shutil.copy(work / "ll" / (i["id"] + ".mp3"), A); credit[i["id"]] = [z[0], z[1], i["lic"], "https://commons.wikimedia.org/wiki/" + z[2].replace(" ", "_")]
+        original = work / "ll" / (i["id"] + ".mp3")
+        if i["id"] == "we0bc14a9":  # غرب, peak -53.8 dB in the original course MP3
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(original), "-af", "volume=48dB",
+                            "-ar", "24000", "-b:a", "64k", str(A / original.name)], check=True)
+        else:
+            shutil.copy(original, A)
+        credit[i["id"]] = [z[0], z[1], i["lic"], "https://commons.wikimedia.org/wiki/" + z[2].replace(" ", "_")]
         return i["id"]
     for w, v in ll["vocab"].items():
         got = [dict(id=use(z), by=z[0]) for z in v if use(z)]

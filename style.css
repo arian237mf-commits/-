@@ -556,3 +556,25 @@ body:has(.spread) { --main:var(--mint); --deep:var(--success) }
   .clock-dial { width: min(100%, 13rem) }
   .lex-cover img { width: 2.4rem }
 }
+
+/* Listening library */
+.ear-filters, #earResults { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .75rem }
+.ear-filters select, .ear-filters input { width: 100%; text-overflow: ellipsis }
+.ear-filters label { min-width: 0 }
+#earResults { margin-top: .75rem }
+.ear-choice { display: grid; text-align: start; gap: .25rem; padding: 1rem; border-inline-start: .25rem solid var(--main); overflow-wrap: anywhere }
+.ear-choice:hover { background: var(--hero-paper); border-color: var(--main) }
+.ear-lesson, #earNotes { overflow-wrap: anywhere }
+.ear-lesson details, #earDeck { margin: .8rem 0 }
+#earMedia :is(audio,video) { display: block; width: 100%; max-height: 55vh; border-radius: .75rem }
+#earDeck .row { gap: .4rem; margin-block: .5rem }
+#earDeck button { font-size: .9rem; padding: .3rem .6rem }
+#earError { color: var(--bad) }
+@media (max-width: 640px) {
+  body[data-view=listening] .section-banner { display: block; padding: .8rem; margin: .4rem 0 }
+  body[data-view=listening] .section-art { display: none }
+  body[data-view=listening] .section-banner p { margin: .4rem 0 }
+  .ear-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem }
+  .ear-filters label { margin: 0 }
+  .ear-filters label:last-child { grid-column: 1 / -1 }
+}

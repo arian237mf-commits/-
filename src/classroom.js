@@ -140,7 +140,9 @@ function listeningIntro(x, level) {
 
 function dialogueIntro(d, round) {
   const intro = '<p class="mission">' + esc(d.ctx) + '</p><p>به اولین سؤال دقت کن. آخر درس بدون متن جواب می‌دهی.</p>'
-  if (!d.clips) return intro + '<p>این گفت‌وگو فقط متنی است. نوبت دو طرف را با صدای بلند بخوان.</p>'
+  if (!d.clips) return intro + '<p>ضبط این مکالمه موجود نیست. دو نفر از چای می‌گویند. کدام‌یک روش آماده کردنش را توضیح می‌دهد؟</p>' +
+    say('o_2c056', 'گویندهٔ اول') + say('o_1c017', 'گویندهٔ دوم') +
+    '<details><summary>پاسخ</summary>گویندهٔ اول از آب داغ و چای کیسه‌ای می‌گوید. حالا با هم‌صحبت خودت چای تعارف کن.</details>'
   const level = C.dlg.indexOf(d) < 5 ? 1 : C.dlg.indexOf(d) < 17 ? 2 : 3
   const support = level + round
   const help = support === 1 ? d.lines.map(([person, speech]) =>

@@ -32,7 +32,8 @@ const UNIT = {
       const d = C.dlg.find(x => x.id === id), V = allVocab(), mine = V.filter(v => v.d === d), out = []
       const heardLines = d.lines.map((l, i) => i).filter(i => lineClip(d, i))
       out.push({ title: d.title, html: dialogueIntro(d, round) })
-      out.push({ title: 'خط به خط', html: d.lines.map((l, i) => `<div class="line"><b>${esc(l[0])}</b>${ar(l[1])}${translit(l[1])}<details><summary>معنا</summary>${esc(l[2])}</details>${lineClip(d, i) ? say(lineClip(d, i)) : ''}</div>`).join('') })
+      out.push({ title: 'خط به خط', html: d.lines.map((l, i) => `<div class="line"><b>${esc(l[0])}</b>${ar(l[1])}${translit(l[1])}<details><summary>معنا</summary>${esc(l[2])}</details>${lineClip(d, i) ? say(lineClip(d, i)) :
+        d.clips ? btn('شنیدن کل مکالمه', 'play', ['d' + d.id.replace('.', '_')], 'quiet') : '<small>تمرین نقش بدون ضبط اصلی</small>'}</div>`).join('') })
       out.push({ title: 'چرا این‌طور می‌گویند؟', html: '<ul>' + d.notes.map(n => '<li>' + esc(n) + '</li>').join('') + '</ul><table><tr><th>بغدادی</th><th>فصیح</th><th>فارسی</th></tr>' + d.vocab.map(v => `<tr><td class="ar">${esc(v[0])}</td><td class="ar">${esc(v[2])}</td><td>${esc(v[1])}</td></tr>`).join('') + '</table>' })
       mix(mine, id + 'a').slice(0, 3).forEach(v => out.push({ title: 'معنا', q: askVocab(v, 'R', round) }))
       mix(heardLines, id + 'b').slice(0, 3).forEach(i => out.push({ title: 'بشنو و بفهم', q: askLine(d, i, 'L') }))
