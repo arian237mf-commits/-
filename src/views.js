@@ -257,12 +257,16 @@ function explainTag(tag) {
   const s = suf.split(',').filter(Boolean).map(x => PERSON[x]).filter(Boolean)
   return out.join('، ') + (pre ? ' • پیشوند: ' + pre.split(',').join('، ') : '') + (s.length ? ' • پیوست: ' + s.join('، ') : '')
 }
+function verbNote(s, a, i) {
+  const note = C.verbNotes[[s, a, i + 1].join(':')]
+  return note ? '<p class="note"><b>یادداشت آموزشی لسان</b> • ' + esc(note) + '</p>' : ''
+}
 actions.word = (s, a, i) => {
   const shared = QURAN.suras[s - 1][a - 1][4]
   const x = ana(s, a, i), w = ayahWords(s, a).filter((_, j) => shared ? shared[i] === shared[j] : i === j).join(' '), u = C.suras.find(q => +q.id === s), g = u?.w[a - 1][i], e = x && C.lex.find(l => l.root === x.root)
   $$('.w.on').forEach(n => n.classList.remove('on'))
   const box = $('#sheet')
-  box.innerHTML = `${btn('✕ بستن', 'closeSheet', [], 'quiet close')}<div class="ar q">${esc(w)}</div>${g ? '<b>' + esc(g) + '</b>' : ''}<dl><dt>تحلیل صرفی</dt><dd>${esc(explainTag(x.tag))}</dd><dt>واژهٔ پایه</dt><dd>${ar(x.lemma || '—')}</dd><dt>ریشه</dt><dd>${x.root ? ar([...x.root].join(' ')) : 'ندارد'}</dd><dt>ترجمهٔ آیه</dt><dd>${esc(QURAN.suras[s - 1][a - 1][2])}</dd><dt>تفسیر</dt><dd>در برنامه نیست.</dd></dl><small>تحلیل: Quranic Arabic Corpus. خودش ممکن است خطا داشته باشد.</small><div class="row">${x.root ? btn('همهٔ کاربردهای ریشه', 'go', ['lab', 'root/' + x.root]) : ''}${e ? btn('ریشه‌شناسی', 'go', ['lab', 'ety/' + e.root]) : ''}${btn('ساخت کارت', 'cardFrom', [w, g || x.lemma])}</div>`
+  box.innerHTML = `${btn('✕ بستن', 'closeSheet', [], 'quiet close')}<div class="ar q">${esc(w)}</div>${g ? '<b>' + esc(g) + '</b>' : ''}<dl><dt>تحلیل صرفی پیکره</dt><dd>${esc(explainTag(x.tag))}${verbNote(s, a, i)}</dd><dt>واژهٔ پایه</dt><dd>${ar(x.lemma || '—')}</dd><dt>ریشه</dt><dd>${x.root ? ar([...x.root].join(' ')) : 'ندارد'}</dd><dt>ترجمهٔ آیه</dt><dd>${esc(QURAN.suras[s - 1][a - 1][2])}</dd><dt>تفسیر</dt><dd>در برنامه نیست.</dd></dl><small>تحلیل: Quranic Arabic Corpus. خودش ممکن است خطا داشته باشد.</small><div class="row">${x.root ? btn('همهٔ کاربردهای ریشه', 'go', ['lab', 'root/' + x.root]) : ''}${e ? btn('ریشه‌شناسی', 'go', ['lab', 'ety/' + e.root]) : ''}${btn('ساخت کارت', 'cardFrom', [w, g || x.lemma])}</div>`
   box.insertAdjacentHTML('beforeend', btn('معجم عربی', 'go', ['lexicon', x.root || w]) + (x.root ? sensesForRoot(x.root) : ''))
   showSheet()
 }
@@ -344,7 +348,7 @@ UNIT.transfer = {
 }
 
 /* ---------- library ---------- */
-const textView = (t, explain = false) => `<p class="note"><b>${esc(t.ref)}</b> • ${esc(t.date)} • ${esc(t.level)}<br><small>${esc(t.src)} ${t.url ? '<a href="' + esc(t.url) + '" target="_blank" rel="noopener noreferrer">بررسی منبع</a>' : ''}. انتساب و سند را این برنامه داوری نمی‌کند.</small></p>` + t.lines.map(l => `<div class="line">${ar(l[0])}<details><summary>ترجمه</summary>${esc(l[1])}</details><details${explain ? ' open' : ''}><summary>تحلیل زبانی</summary>${esc(l[2])}</details></div>`).join('') +
+const textView = (t, explain = false) => `<p class="note"><b>${esc(t.ref)}</b> • ${esc(t.date)} • ${esc(t.level)}<br><small>${esc(t.src)} ${t.url ? '<a href="' + esc(t.url) + '" target="_blank" rel="noopener noreferrer">' + (t.comparison ? 'مقابله با متن عربی' : 'بررسی منبع') + '</a>' : ''}. انتساب و سند را این برنامه داوری نمی‌کند.</small></p>` + t.lines.map(l => `<div class="line">${ar(l[0])}<details><summary>ترجمه</summary>${esc(l[1])}</details><details${explain ? ' open' : ''}><summary>تحلیل زبانی</summary>${esc(l[2])}</details></div>`).join('') +
   btn('یادداشت', 'noteOn', [t.title], 'quiet') + (t.dua ? btn('دعای کامل', 'go', ['library', 'sahifa/' + (t.dua - 1)], 'quiet') : '')
 let books = []
 views.library = arg => {

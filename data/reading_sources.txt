@@ -1,0 +1,12 @@
+nawawi1|https://sunnah.com/nawawi40:1
+siffin|https://al-islam.org/nahjul-balagha-part-1-sermons/sermon-2-i-praise-allah-seeking-completion-his-blessing
+dua1|https://al-islam.org/sahifa-al-kamilah-al-sajjadiyya-imam-ali-zayn-al-abidin/1-praise-god
+dua3|https://al-islam.org/sahifa-al-kamilah-al-sajjadiyya-imam-ali-zayn-al-abidin/3-blessing-upon-bearers-throne
+dua7|https://al-islam.org/sahifa-al-kamilah-al-sajjadiyya-imam-ali-zayn-al-abidin/7-his-supplication-worrisome-tasks
+dua13|https://al-islam.org/sahifa-al-kamilah-al-sajjadiyya-imam-ali-zayn-al-abidin/13-his-supplication-seeking-needs-god
+makarim|https://al-islam.org/sahifa-al-kamilah-al-sajjadiyya-imam-ali-zayn-al-abidin/20-his-supplication-noble-moral-traits-and
+dua25|https://al-islam.org/sahifa-al-kamilah-al-sajjadiyya-imam-ali-zayn-al-abidin/25-his-supplication-his-children
+dua35|https://al-islam.org/sahifa-al-kamilah-al-sajjadiyya-imam-ali-zayn-al-abidin/35-his-supplication-satisfaction-decree
+dua45|https://al-islam.org/sahifa-al-kamilah-al-sajjadiyya-imam-ali-zayn-al-abidin/45-his-supplication-bidding-farewell-month
+dua49|https://al-islam.org/sahifa-al-kamilah-al-sajjadiyya-imam-ali-zayn-al-abidin/49-his-supplication-repelling-enemies
+kufa|https://ar.wikisource.org/wiki/%D8%AE%D8%B7%D8%A8%D8%A9_%D8%B9%D9%84%D9%8A_%D8%A8%D9%86_%D8%A7%D9%84%D8%AD%D8%B3%D9%8A%D9%86_%D9%81%D9%8A_%D8%A7%D9%84%D9%83%D9%88%D9%81%D8%A9

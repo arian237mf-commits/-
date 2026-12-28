@@ -177,7 +177,8 @@ for (const [id, sense] of Object.entries({
   tea: 'desire', lane: 'way', late: 'time', noise: 'hear', game: 'question', bread: 'desire',
   leave: 'work', study: 'teach', privacy: 'guard', deadline: 'time', job: 'work', family: 'teach',
   review: 'opinion', village: 'home', verify: 'rumor', art: 'human', curriculum: 'change',
-  empathy: 'hear', trust: 'guard', interview: 'estimate'
+  empathy: 'hear', trust: 'guard', interview: 'estimate',
+  clinic: 'time', lecture: 'teach', pickup: 'way', pin: 'question'
 })) connectLessons('exchange:' + id, 'sense:' + sense)
 for (const [id, sense] of Object.entries({
   hikma3: 'teach', dua7: 'askhelp', dua13: 'question', dua45: 'forgive', makarim: 'trust'

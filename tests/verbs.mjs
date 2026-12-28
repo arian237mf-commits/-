@@ -28,6 +28,7 @@ const Q = w.QURAN, real = x => /[\u0621-\u064a\u0671]/.test(x)
 // NFC orders a short vowel before shadda. Ignore word-initial liaison
 // doubling in the Quran spelling in either order, keeping the vowel.
 const n = s => s.normalize('NFC').replace(/ٱ/g, 'ا').replace(/آ$/, 'ا').replace(/ى/g, 'ي').replace(/^(.[َُِ]?)ّ/, '$1').replace(/دت/g, 'تت').replace(/تّ(?=ُم|َ|ُ)/g, 'تت').replace(/ـٰ|ٰ/g, 'َا').replace(/ََا/g, 'َا').replace(/[\u06d6-\u06ed\u0653\u0640]/g, '').replace(/ْ/g, '').replace(/([\u064b-\u0650])ّ/g, 'ّ$1').replace(/^ا[َُِ]?/, 'ا').replace(/[أإ]/g, 'ء')
+const unmatched = []
 let ok = 0, total = 0; const bad = {}
 Q.suras.forEach((S, s) => S.forEach(([t, skip, , an, positions], a) => {
   const words = t.split(' ').slice(skip).filter(real)
@@ -46,8 +47,15 @@ Q.suras.forEach((S, s) => S.forEach(([t, skip, , an, positions], a) => {
     // Object pronouns that the packed tag does not separate, and the dropped second ت of forms V and VI, are not conjugation errors.
     const obj = /^[\u064b-\u0650]?(هُ?|هَا|كَ|كُمُ?|نَّ?)$/, same = x => end(x) === end(word) || (n(word).startsWith(end(x)) && obj.test(n(word).slice(end(x).length))) || (form > 4 && n(x).replace(/^تَتَ/, 'تَ').replace(/[\u064b-\u0650]$/, '') === end(word))
     if (made.some(same)) ok++
-    else (bad[form + tense + p] ||= []).push(word + '≠' + made[0] + ' ' + (s + 1) + ':' + (a + 1))
+    else {
+      unmatched.push([s + 1, a + 1, index + 1].join(':'))
+      ;(bad[form + tense + p] ||= []).push(word + '≠' + made[0] + ' ' + (s + 1) + ':' + (a + 1))
+    }
   })
 }))
 console.log(ok + '/' + total); for (const [k, v] of Object.entries(bad)) console.log(k, v.length, v.slice(0, 3).join(' | '))
 if (ok / total < 0.97) process.exit(1)
+
+// Keep raw agreement independent of commentary. Flag new or stale review locations.
+const course = JSON.parse(rd('data/course.js').slice('window.COURSE='.length))
+assert.deepEqual(unmatched.sort(), Object.keys(course.verbNotes).sort())

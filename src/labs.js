@@ -3,7 +3,9 @@
 const rootLetters = r => [...r].join(' ')
 const rootCard = x => `${graph(x.root)}<p><b>${esc(x.core)}</b></p><table><tr><th>واژه</th><th>معنا</th><th>وزن</th></tr>${x.fam.map(f => `<tr><td class="ar">${esc(f[0])}</td><td>${esc(f[1])}</td><td class="ar">${esc(f[2])}</td></tr>`).join('')}</table>
 <dl><dt>در بغدادی</dt><dd>${ar(x.ir)}</dd><dt>نزدیک / مقابل</dt><dd>${ar(x.syn || '—')}</dd><dt>دام فارسی</dt><dd>${esc(x.trap)}</dd></dl>
-<div class="note"><b>خاستگاه تاریخی</b> <span class="grade">${esc(x.claim.grade)}</span><p>${esc(x.claim.text)}</p><p>${esc(x.claim.cog)}</p><small>منبع: ${esc(x.claim.src)}</small></div><small>«ریشه» نظم درون عربی را نشان می‌دهد و به‌تنهایی دلیل خاستگاه تاریخی واژه نیست.</small>`
+<div class="note"><b>خاستگاه تاریخی</b> <span class="grade">${esc(x.claim.grade)}</span><p>${esc(x.claim.text)}</p><p>${esc(x.claim.cog)}</p><small>منبع: ${esc(x.claim.src)}
+${['فردوس', 'سرج'].includes(x.root) ? link('https://www.iranicaonline.org/articles/arabic-ii/', 'وام‌واژه‌های ایرانی در عربی') : ''}
+${x.root === 'فردوس' ? link('https://www.iranicaonline.org/articles/paradise/', 'تاریخ واژهٔ پردیس') : ''}</small></div><small>«ریشه» نظم درون عربی را نشان می‌دهد و به‌تنهایی دلیل خاستگاه تاریخی واژه نیست.</small>`
 let rootStats
 /** root → Map(lemma → [count, first location]) over the whole Quran. */
 function roots() {
@@ -41,7 +43,7 @@ function rootExample(ref, full) {
   const [s, a, i] = ref
   const x = ana(s, a, i)
   const info = full ? '<p>' + ar(x.lemma || '—') + ' • ' + esc(explainTag(x.tag)) +
-    '</p><p>' + esc(QURAN.suras[s - 1][a - 1][2]) + '</p>' : ''
+    '</p>' + verbNote(s, a, i) + '<p>' + esc(QURAN.suras[s - 1][a - 1][2]) + '</p>' : ''
   return verseContext(ref, full) + info + btn(reference(ref), 'go', ['quran', s + ':' + a], 'chip')
 }
 function rootPage(start) {

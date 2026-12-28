@@ -355,6 +355,12 @@ for key, number in [('hikma1','057'), ('hikma2','081'), ('hikma3','172')]:
     next(t for t in texts if t['id'] == key)['url'] = 'https://nahjolbalaqa.app/hikma/' + number + '.html'
 
 by_text = {t['id']: t for t in texts}
+for row in lines('reading_sources.txt'):
+    key, url = row.split('|')
+    assert key in by_text and 'url' not in by_text[key] and url.startswith('https://'), key
+    by_text[key]['url'] = url
+    by_text[key]['comparison'] = True
+
 for row in lines('reading_words.txt'):
     key, a, meaning_a, b, meaning_b = row.split('|')
     item = by_text[key]
@@ -525,6 +531,19 @@ for left, right in ("طت", "ذز", "ظز", "قك"):
     assert items, (left, right)
     contrast_pairs.append(dict(k=left + "/" + right, items=items, syllable=True))
 
-course = dict(verbContext=verb_context, route=route, syntax=syntax, senses=senses, exchanges=exchanges, duets=duets, decoding=decoding, syllables=syllables, letters=letters, read=read, dlg=dlg, gram=gram, listen=listen, bridge=bridge, suras=suras, lex=lex, texts=texts, research=research, sahifa=duas, words=audio["words"], pairs=audio["pairs"] + contrast_pairs, credit=audio["credit"], goals=goals, goalAudio=goal_audio)
+# Editorial notes use one-based visible word positions, without pause marks.
+verb_notes = {}
+for row in lines('verb_notes.txt'):
+    refs, note = row.split('|')
+    for key in refs.split():
+        s, a, i = map(int, key.split(':'))
+        assert s > 0 and a > 0 and i > 0 and key not in verb_notes and note.strip(), key
+        verse, skip, _, tags, *mapping = quran['suras'][s-1][a-1]
+        tokens = [w for w in verse.split()[skip:] if re.search(r'[ء-يٱ]', w)]
+        index = mapping[0][i-1] if mapping else i-1
+        assert i <= len(tokens) and quran['tags'][tags[index*3+2]].startswith('V|'), key
+        verb_notes[key] = note
+
+course = dict(verbNotes=verb_notes, verbContext=verb_context, route=route, syntax=syntax, senses=senses, exchanges=exchanges, duets=duets, decoding=decoding, syllables=syllables, letters=letters, read=read, dlg=dlg, gram=gram, listen=listen, bridge=bridge, suras=suras, lex=lex, texts=texts, research=research, sahifa=duas, words=audio["words"], pairs=audio["pairs"] + contrast_pairs, credit=audio["credit"], goals=goals, goalAudio=goal_audio)
 (D / "course.js").write_text("window.COURSE=" + json.dumps(course, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 print({k: len(v) for k, v in course.items()}, "line clips", sum(sum(c or []) for c in audio["clips"].values()), "of", sum(len(d["lines"]) for d in dlg))

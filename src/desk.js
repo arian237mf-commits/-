@@ -266,7 +266,7 @@ function studyReader(t) {
     ${lines}<div class="row">${(t.takes || []).map((clip, i) => say(clip, 'خوانش ' + fa(i + 1))).join('')}
     ${btn('تمرین این متن', 'open', ['text', t.id], 'primary')}
     ${t.dua ? btn('دعای کامل', 'go', ['library', 'sahifa/' + (t.dua - 1)], 'quiet') : ''}</div>
-    <p><small>${esc(t.date)} · ${esc(t.src)} ${t.url ? link(t.url, 'بررسی منبع') : ''} · تحلیل زبان به معنای تأیید سند نیست.</small></p>
+    <p><small>${esc(t.date)} · ${esc(t.src)} ${t.url ? link(t.url, t.comparison ? 'مقابله با متن عربی' : 'بررسی منبع') : ''} · تحلیل زبان به معنای تأیید سند نیست.</small></p>
     </article><aside><div class="tabs lex-tabs">${['واژه', 'نحو', 'یادداشت'].map((s, i) => btn(s, 'studyTab', [i], i ? '' : 'on')).join('')}</div>
     <div id="margin"></div></aside></div>`
 }
