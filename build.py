@@ -60,5 +60,6 @@ files = list(dict.fromkeys([
 version = hashlib.sha256(b"".join((R / f).read_bytes() for f in [*files, "src/offline.js"])).hexdigest()[:12]
 (R / "sw.js").write_text(f"""const V = 'lisan-{version}'
 const FILES = {json.dumps(files)}
+const AUDIO_DIGESTS = {json.dumps({f: hashlib.sha256((R / f).read_bytes()).hexdigest() for f in files if f.startswith('audio/')})}
 {rd("src/offline.js")}""", encoding="utf-8")
 print("Lisan.html", (R / "Lisan.html").stat().st_size, "version", version)

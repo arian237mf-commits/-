@@ -1,20 +1,50 @@
-// build.py supplies V and FILES before this script.
-const audioFiles = new Set(FILES.filter(path => path.startsWith('audio/')).map(path => new URL(path, self.registration.scope).href))
+// Generated from the same recordings as the single-file build.
+const audioFiles = new Map(Object.entries(AUDIO_DIGESTS).map(([path, hash]) =>
+  [new URL(path, self.registration.scope).href, hash]))
+
+async function verified(response, url) {
+  if (response?.status !== 200 || response.headers.get('content-type')?.includes('text/html')) return false
+  const hash = await crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer())
+  return Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('') === audioFiles.get(url)
+}
 
 async function cacheAudio(cache, url) {
-  const response = await fetch(url)
-  if (response.status === 200 && !response.headers.get('content-type')?.includes('text/html')) {
-    await cache.put(url, response)
-    return true
-  }
-  return false
+  const response = await fetch(url, {cache:'reload'})
+  if (!await verified(response, url)) return false
+  await cache.put(url, response)
+  return true
 }
+
+async function checkBank(port) {
+  const cache = await caches.open(V)
+  const queue = [...audioFiles.keys()], missing = []
+  let checked = 0, fixed = 0
+  function report() { port.postMessage({checked, fixed, total:audioFiles.size, missing}) }
+  await Promise.all(Array.from({length:5}, async () => {
+    while (queue.length) {
+      const url = queue.pop()
+      try {
+        if (!await verified(await cache.match(url), url)) {
+          await cache.delete(url)
+          if (!await cacheAudio(cache, url)) throw Error('audio')
+          fixed++
+        }
+      } catch { missing.push(url.split('/').pop()) }
+      if (++checked % 50 === 0) report()
+    }
+  }))
+  report()
+}
+self.addEventListener('message', event => {
+  const port = event.ports[0]
+  if (event.data === 'verify-audio' && port) event.waitUntil(checkBank(port).catch(() => port.postMessage({error:true})))
+})
 
 async function install() {
   const cache = await caches.open(V)
   await cache.addAll(FILES.filter(path => !path.startsWith('audio/')))
   // A missing recording should not prevent all other lessons from installing.
-  const queue = [...audioFiles]
+  const queue = [...audioFiles.keys()]
   await Promise.all(Array.from({ length: 10 }, async () => {
     while (queue.length) {
       const url = queue.pop()
@@ -22,7 +52,9 @@ async function install() {
         if (await cacheAudio(cache, url)) continue
       } catch { /* Retain the last working copy during a network failure. */ }
       const previous = await caches.match(url)
-      if (previous?.status === 200) await cache.put(url, previous)
+      try {
+        if (await verified(previous, url)) await cache.put(url, previous)
+      } catch { /* Leave unavailable if the old copy is damaged or storage is full. */ }
     }
   }))
   await self.skipWaiting()
@@ -35,7 +67,10 @@ async function respond(request, url) {
   const cache = await caches.open(V)
   let response = await cache.match(url.href, { ignoreSearch: true })
   if (!response && audioFiles.has(url.href)) {
-    if (await cacheAudio(cache, url.href)) response = await cache.match(url.href)
+    try {
+      if (await cacheAudio(cache, url.href)) response = await cache.match(url.href)
+      else return new Response(null, {status:502})
+    } catch { return fetch(request) }
   }
   if (!response) return fetch(request)
   const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get('Range'))

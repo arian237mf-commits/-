@@ -19,7 +19,11 @@ for x in items:
             assert x['stream'].startswith('https://') and x['seconds'] > 0
 durations = {x['clip']: x['seconds'] for x in items if 'clip' in x}
 paths = sorted((root / 'audio').glob('*.mp3'))
-assert set(durations) == {p.stem for p in paths if p.stem.startswith('ear_')}
+assert set(durations).issubset({p.stem for p in paths})
+assert {x for x in durations if not x.startswith('goal_')} == {p.stem for p in paths if p.stem.startswith(('ear_', 'voice_'))}
+voices = [x for x in items if x.get('voice')]
+assert len({x['source'] for x in voices}) == len(voices)
+assert all(x['transcript'].strip() and x['topic'] for x in voices)
 
 
 def check(path):

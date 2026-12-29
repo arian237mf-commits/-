@@ -402,7 +402,7 @@ function validateBackup(raw) {
     check(dictionary(s.set))
     if (s.set.listening != null) check(dictionary(s.set.listening) && Object.values(s.set.listening).every(x =>
       dictionary(x) && (x.at === undefined || countValue(x.at)) && (x.updated === undefined || countValue(x.updated)) &&
-      ['done', 'saved'].every(k => x[k] === undefined || typeof x[k] === 'boolean')))
+      ['done', 'saved', 'heard', 'retry'].every(k => x[k] === undefined || typeof x[k] === 'boolean')))
     if (s.set.min !== undefined) check(dictionary(s.set.min) && Object.entries(s.set.min).every(([k, v]) =>
       Object.hasOwn(TRACKS, k) && countValue(v) && v <= 120))
     for (const flag of ['translit', 'busy', 'arabic', 'memorize', 'dark', 'effects', 'gates']) {
@@ -681,7 +681,7 @@ const sources = () => `<table><tr><th>بخش</th><th>منبع</th><th>مجوز</
 <tr><td>تلاوت</td><td>محمود خلیل حصری، ${link('https://everyayah.com', 'EveryAyah')}</td><td>پخش برخط؛ در برنامه بسته‌بندی نشده</td></tr>
 <tr><td>گفت‌وگوی عراقی</td><td>${link('https://archive.org/details/DLI_Iraqi_Arabic_audio', 'DLI Iraqi Arabic, 1983')}</td><td>مجوز صریح بازنشر در صفحهٔ منبع نیامده است</td></tr>
 <tr><td>هجاهای فصیح</td><td>${link('https://en.arabicspeechcorpus.com/', 'Nawar Halabi • Arabic Speech Corpus')}</td><td>برش از گفتار و تنظیم بلندی. CC BY 4.0 طبق صفحهٔ انتشار. راهنمای داخل بسته برای استفادهٔ تجاری شرط جداگانه دارد.</td></tr>
-<tr><td>گفتار آزاد عراقی</td><td>${link('https://huggingface.co/datasets/facebook/omnilingual-asr-corpus', 'Meta Omnilingual ASR Corpus، بخش acm_Arab')}</td><td>CC BY 4.0؛ برش، یکسان‌سازی بلندی و املای متن از ماست. شهر گوینده‌ها در منبع نیامده</td></tr>
+<tr><td>گفتار آزاد و مقایسهٔ گویندگان</td><td>${link('https://huggingface.co/datasets/facebook/omnilingual-asr-corpus', 'Meta Omnilingual ASR Corpus • acm، ayp، afb، arz')}</td><td>CC BY 4.0؛ برش، یکسان‌سازی بلندی و املای متن از ماست. شهر گوینده‌ها در منبع نیامده</td></tr>
 <tr><td>فصیح معاصر</td><td>${link('https://huggingface.co/datasets/google/fleurs', 'Google FLEURS • ar_eg')}</td><td>CC BY 4.0، تنظیم بلندی و تبدیل به MP3. شمارهٔ جمله در درس آمده است.</td></tr>
 <tr><td>حکمت‌های نهج‌البلاغه</td><td>${link('https://nahjolbalaqa.app/', 'متن صبحی صالح و ترجمهٔ محمد دشتی')}</td><td>گزیده با ویرایش رسم‌الخط، پیوند هر حکمت در درس</td></tr>
 <tr><td>بحار الأنوار</td><td>${link('https://hadithlib.com/', 'کتابخانهٔ حدیث شیعه')}</td><td>گزیدهٔ متن و ترجمه با ارجاع در درس</td></tr>

@@ -26,9 +26,12 @@ function openRun(kind, id, step) {
   // Listening gained dictation and analysis after the classroom redesign.
   const layout = prior ? prior.layout : (UNIT[kind].layout || 2)
   const legacy = layout == null || layout < (UNIT[kind].layout || 2)
-  const steps = UNIT[kind].steps(id, round, legacy)
+  // Preserve the question slots in drafts made before the DLI recovery.
+  const oldLines = kind === 'speak' && !!prior && !prior.restoredLines
+  const steps = UNIT[kind].steps(id, round, legacy, oldLines)
   let i = clamp(step ?? (course ? state.pos[key] : 0) ?? 0, 0, steps.length - 1)
   const draft = { layout, results: prior?.results || {}, hints: prior?.hints || {}, errors: prior?.errors || {}, flagged: prior?.flagged || {}, round }
+  if (kind === 'speak' && !oldLines) draft.restoredLines = true
   if (course && steps.some(s => s.q?.revised)) {
     // Older drafts attach answers and help to numeric slots. Reopen the
     // replaced questions in those slots and keep the other answers.

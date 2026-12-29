@@ -46,14 +46,48 @@ with sync_playwright() as pw:
               return r.status === 206 && (await r.arrayBuffer()).byteLength === 128 &&
                 (await suffix.arrayBuffer()).byteLength === 32 && (await get('bytes=999999-')).status === 416
             }""")
+            # Successful HTTP responses can still contain broken audio.
+            page.evaluate("""async () => {
+              const cache = await caches.open((await caches.keys()).find(k=>k.startsWith('lisan-')))
+              await cache.put(src('voice_ayp0'),new Response('invalid'))
+              go('listening')
+            }""")
+            page.click('details.card > summary')
+            page.click('[data-do=verifyBank]')
+            page.wait_for_function('!document.querySelector("[data-do=verifyBank]").disabled', timeout=90000)
+            result = page.inner_text('#bankHealth')
+            assert '۱ ترمیم' in result and 'آماده‌اند' in result, result
+            page.evaluate("go('practice')")
         ctx.set_offline(True)
         if not single:
             page.reload()
         page.locator('.tile[data-a*=listening]').click()
-        assert page.locator('.ear-choice').count() == 230
+        assert page.locator('.ear-choice').count() == 321
         assert page.evaluate("earById.size === earLibrary.length && earLibrary.every(x => Number.isInteger(x.level) && x.level>=0 && x.level<=5)")
+        page.locator('[data-k=speaker]').select_option('ayp-spk04')
+        assert page.locator('.ear-choice').count() == 6
+        page.locator('#earSearch').fill('الشرطه')
+        assert page.locator('.ear-choice[data-a*=voice_ayp398]').count() == 1
+        page.click('[data-do=earReset]')
+        page.evaluate("go('listening','voice_ayp398')")
+        page.click('.ear-pair summary')
+        page.locator('[data-do=voicePair]').first.click()
+        page.wait_for_function('player.currentTime>0 && earEntry("voice_ayp398").heard')
+        page.evaluate('window.firstVoice=player;player.currentTime=player.duration-.1')
+        page.wait_for_function('player!==firstVoice && player.currentTime>0')
+        page.evaluate("go('listening','ear_61');deck.media.play()")
+        page.wait_for_function('heardInPractice("check-1")')
+        page.evaluate("actions.earAnswer(deck.item.wrong); actions.earAnswer(deck.item.answer); go('listening')")
+        page.locator('[data-k=retry]').check()
+        assert page.locator('.ear-choice').count() == 1
+        page.locator('.ear-choice').click()
+        page.evaluate("deck.media.play()")
+        page.wait_for_function('deck.started')
+        page.evaluate("actions.earAnswer(deck.item.answer); go('listening')")
+        assert page.locator('.ear-choice').count() == 0
+        page.click('[data-do=earReset]')
         page.locator('[data-k=offline]').check()
-        assert page.locator('.ear-choice').count() == 174
+        assert page.locator('.ear-choice').count() == 265
         page.locator('[data-k=level]').select_option('0')
         page.locator('#earSearch').fill('شماره')
         page.locator('.ear-choice[data-a*=ear_68]').click()
@@ -76,7 +110,7 @@ with sync_playwright() as pw:
         page.locator('[data-do=earSeek]').click()
         page.wait_for_function('!deck.media.paused')
         page.evaluate("go('listening','local')")
-        page.locator('#earFile').set_input_files(root/'audio/ear_61.mp3')
+        page.locator('#earFile').set_input_files(root/'audio/ear_65.mp3')
         page.evaluate('deck.media.play()')
         page.wait_for_function('deck.media.currentTime > 0')
         page.evaluate("go('listening','pl7_2')")
@@ -86,7 +120,7 @@ with sync_playwright() as pw:
         page.wait_for_selector('#earError button')
         assert page.evaluate("""async () => {
           go('listening')
-          const first = play('ear_61')
+          const first = play('ear_65')
           stopAudio()
           if (await first) return false
           for (const x of earLibrary.filter(x => x.clip)) {

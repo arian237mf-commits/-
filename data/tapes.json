@@ -24,9 +24,10 @@
       40.89,
       45.8
     ],
-    "omit": [
+    "restored": [
       4
-    ]
+    ],
+    "omit": []
   },
   "2.2": {
     "tape": "Iraqi-Dialect_Tape_02_side_.mp3",
@@ -58,11 +59,12 @@
       46.12,
       48.46
     ],
-    "omit": [
+    "restored": [
       1,
       5,
       9
-    ]
+    ],
+    "omit": []
   },
   "3.2": {
     "tape": "Iraqi-Dialect_Tape_03_side_.mp3",
@@ -74,10 +76,11 @@
       994.81,
       1001.6
     ],
-    "omit": [
+    "restored": [
       0,
       2
-    ]
+    ],
+    "omit": []
   },
   "4.1": {
     "tape": "Iraqi-Dialect_Tape_04_side_.mp3",
@@ -103,13 +106,24 @@
       663.64,
       666.9
     ],
-    "omit": [
+    "restored": [
       1,
       2,
       3,
       4,
       5
-    ]
+    ],
+    "omit": [],
+    "trims": {
+      "4": [
+        0,
+        -0.25
+      ],
+      "5": [
+        -0.25,
+        0
+      ]
+    }
   },
   "5.1": {
     "tape": "Iraqi-Dialect_Tape_08_side_.mp3",
@@ -122,9 +136,10 @@
       36.1,
       39.88
     ],
-    "omit": [
+    "restored": [
       1
-    ]
+    ],
+    "omit": []
   },
   "5.2": {
     "tape": "Iraqi-Dialect_Tape_08_side_.mp3",
@@ -190,9 +205,10 @@
       721.95,
       725.21
     ],
-    "omit": [
+    "restored": [
       5
-    ]
+    ],
+    "omit": []
   },
   "8.1": {
     "tape": "Iraqi-Dialect_Tape_11_side_.mp3",
@@ -204,9 +220,10 @@
       52.46,
       60.3
     ],
-    "omit": [
+    "restored": [
       0
-    ]
+    ],
+    "omit": []
   },
   "8.2": {
     "tape": "Iraqi-Dialect_Tape_11_side_.mp3",
@@ -244,9 +261,16 @@
       1077.33,
       1081.13
     ],
-    "omit": [
+    "restored": [
       2
-    ]
+    ],
+    "omit": [],
+    "trims": {
+      "2": [
+        4.7,
+        0
+      ]
+    }
   },
   "10.1": {
     "tape": "Iraqi-Dialect_Tape_16_side_.mp3",
@@ -261,12 +285,13 @@
       42.39,
       46.5
     ],
-    "omit": [
+    "restored": [
       0,
       1,
       4,
       7
-    ]
+    ],
+    "omit": []
   },
   "10.2": {
     "tape": "Iraqi-Dialect_Tape_16_side_.mp3",
@@ -290,11 +315,12 @@
       61.72,
       66
     ],
-    "omit": [
+    "restored": [
       2,
       4,
       5
-    ]
+    ],
+    "omit": []
   },
   "11.2": {
     "tape": "Iraqi-Dialect_Tape_17_side_.mp3",
@@ -320,9 +346,16 @@
       54.14,
       66.2
     ],
-    "omit": [
+    "restored": [
       5
-    ]
+    ],
+    "omit": [],
+    "trims": {
+      "5": [
+        0,
+        -5.35
+      ]
+    }
   },
   "13.2": {
     "tape": "Iraqi-Dialect_Tape_22_si001.mp3",
@@ -337,10 +370,21 @@
       71.88,
       78.0
     ],
-    "omit": [
+    "restored": [
       3,
       7
-    ]
+    ],
+    "omit": [],
+    "trims": {
+      "3": [
+        6.05,
+        0
+      ],
+      "7": [
+        2.98,
+        0
+      ]
+    }
   },
   "14.1": {
     "tape": "Iraqi-Dialect_Tape_24_side_.mp3",
@@ -380,10 +424,11 @@
       51.08,
       56.4
     ],
-    "omit": [
+    "restored": [
       3,
       5
-    ]
+    ],
+    "omit": []
   },
   "15.2": {
     "tape": "Iraqi-Dialect_Tape_25_side_.mp3",
@@ -397,10 +442,11 @@
       807.41,
       811.1
     ],
-    "omit": [
+    "restored": [
       5,
       6
-    ]
+    ],
+    "omit": []
   },
   "16.1": {
     "tape": "Iraqi-Dialect_Tape_26_side_.mp3",

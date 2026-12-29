@@ -115,7 +115,7 @@ with sync_playwright() as pw:
     page.click('.rec-btn')
     page.wait_for_selector('.rec-btn.live')
     assert page.evaluate('deck.media.paused')
-    assert not page.evaluate("play('ear_61')")
+    assert not page.evaluate("play('ear_65')")
     page.wait_for_timeout(1200)
     page.click('.rec-btn')
     page.wait_for_selector('[data-do=compareTakes]')

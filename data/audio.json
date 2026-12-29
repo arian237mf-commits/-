@@ -13,7 +13,7 @@ true,
 true,
 true,
 true,
-false,
+true,
 true,
 true
 ],
@@ -28,21 +28,21 @@ true
 ],
 "3.1": [
 true,
-false,
 true,
 true,
 true,
-false,
 true,
 true,
 true,
-false,
+true,
+true,
+true,
 true
 ],
 "3.2": [
-false,
 true,
-false,
+true,
+true,
 true,
 true
 ],
@@ -56,15 +56,15 @@ true
 ],
 "4.2": [
 true,
-false,
-false,
-false,
-false,
-false
+true,
+true,
+true,
+true,
+true
 ],
 "5.1": [
 true,
-false,
+true,
 true,
 true,
 true,
@@ -105,14 +105,14 @@ true,
 true,
 true,
 true,
-false,
+true,
 true,
 true,
 true,
 true
 ],
 "8.1": [
-false,
+true,
 true,
 true,
 true,
@@ -136,20 +136,20 @@ true
 "9.2": [
 true,
 true,
-false,
+true,
 true,
 true,
 true
 ],
 "10.1": [
-false,
-false,
 true,
 true,
-false,
 true,
 true,
-false
+true,
+true,
+true,
+true
 ],
 "10.2": [
 true,
@@ -160,10 +160,10 @@ true
 "11.1": [
 true,
 true,
-false,
 true,
-false,
-false
+true,
+true,
+true
 ],
 "11.2": [
 true,
@@ -179,17 +179,17 @@ true,
 true,
 true,
 true,
-false
+true
 ],
 "13.2": [
 true,
 true,
 true,
-false,
 true,
 true,
 true,
-false
+true,
+true
 ],
 "14.1": [
 true,
@@ -212,9 +212,9 @@ true
 true,
 true,
 true,
-false,
 true,
-false
+true,
+true
 ],
 "15.2": [
 true,
@@ -222,8 +222,8 @@ true,
 true,
 true,
 true,
-false,
-false
+true,
+true
 ],
 "16.1": [
 true,

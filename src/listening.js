@@ -1,12 +1,12 @@
 'use strict'
 
 // Public streams stay at their publishers. Only ids and the learner's notes enter progress.
-const earKinds = { iraq: 'عراقی', talk: 'مکالمه', standard: 'فصیح', pod: 'پادکست', news: 'خبر و مصاحبه', scene: 'فیلم و سریال' }
+const earKinds = { iraq: 'گفتار عراقی', voices: 'شمال بین‌النهرین، خلیج و مصر', talk: 'مکالمه', standard: 'فصیح', pod: 'پادکست', news: 'خبر و مصاحبه', scene: 'فیلم و سریال' }
 const earLibrary = [
   ...window.LISTENING,
   ...C.listen.map(x => ({
     id: 'o_' + x.id, kind: 'iraq', level: +x.level, title: x.title, clip: 'o_' + x.id,
-    ask: x.q, answer: x.a, wrong: x.opts[0], hint: x.fa, dialect: 'عراقی', source: 'Omnilingual ASR', lesson: ['listen', x.id]
+    voice: 'acm-spk0' + x.id[0], transcript:x.raw, ask: x.q, answer: x.a, wrong: x.opts[0], hint: x.fa, dialect: 'عراقی', source: 'Omnilingual ASR', lesson: ['listen', x.id]
   })),
   ...C.dlg.filter(d => d.clips).map(d => ({
     id: 'd' + d.id.replace('.', '_'), kind: 'talk', level: +topicOf.get('speak:' + d.id).level.slice(1),
@@ -19,6 +19,12 @@ const earLibrary = [
     dialect: 'فصیح', source: 'FLEURS · ar_eg', lesson: ['text', t.id]
   }))
 ]
+for (const x of earLibrary) {
+  if (x.id.startsWith('ear_')) x.voice = 'acm-' + x.source.split(' · ')[1]
+}
+const earDialects = Object.fromEntries([...new Set(earLibrary.map(x => x.dialect))].map(d => [d,d]))
+const voiceName = x => x.dialect + ' · گویندهٔ ' + fa(+x.voice.split('spk')[1])
+const earSpeakers = Object.fromEntries(earLibrary.filter(x => x.voice).map(x => [x.voice,voiceName(x)]))
 const earById = new Map(earLibrary.map(x => [x.id, x]))
 // Prefer stable publisher media URLs. Keep the original RSS enclosure for recovery.
 function streamRoutes(x) {
@@ -50,9 +56,9 @@ async function listAttachments() {
   for (const k of keys) if (typeof k === 'string' && k.startsWith('episode:')) attached.add(k.slice(8))
   if ($('#earResults')) earResults()
 }
-const earFilter = { kind: '', level: '', search: '', saved: false, offline: false }
+const earFilter = { kind: '', level: '', search: '', dialect: '', speaker: '', saved: false, offline: false, fresh: false, retry: false }
 const earTime = seconds => Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0')
-const earMeta = x => ['L' + x.level, x.dialect, x.seconds ? earTime(x.seconds) : '', attached.has(x.id) ? 'نسخهٔ دستگاه' : x.clip ? 'آفلاین' : x.date || 'آنلاین'].filter(Boolean).join(' · ')
+const earMeta = x => ['L' + x.level, x.voice ? voiceName(x) : x.dialect, x.seconds ? earTime(x.seconds) : '', attached.has(x.id) ? 'نسخهٔ دستگاه' : x.clip ? 'آفلاین' : x.date || 'آنلاین'].filter(Boolean).join(' · ')
 const earEntry = id => state.set.listening?.[id] || {}
 function earSave(id, patch) {
   state.set.listening ||= {}
@@ -69,17 +75,27 @@ function lessonListening(key) {
   const x = earLibrary.find(x => x.lesson?.join(':') === key)
   if (!x) return ''
   const related = earLibrary.filter(episode => earCompanions[episode.id] === x.id)
+  const topic = ({'1.1':'آشنایی','2.1':'کار','2.2':'غذا','4.1':'کار','5.1':'برنامهٔ روزانه',
+    '6.2':'مناسبت‌ها','7.1':'سفر','7.2':'کار','9.1':'آدرس پرسیدن','9.2':'آدرس پرسیدن',
+    '10.1':'فروش خودرو','13.2':'غذا'})[x.kind === 'talk' ? x.lesson[1] : '']
+  if (topic) related.unshift(earLibrary.filter(y => y.topic === topic)
+    .sort((a,b) => Math.abs(a.level-x.level)-Math.abs(b.level-x.level))[0])
   return '<div class="card"><h2>از شنیدن تا گفتن</h2><p>یک جمله را انتخاب کن. بدون متن تکرارش کن و صدایت را با نمونه بسنج.</p>' +
     btn('تکرار بازه و ضبط • ' + esc(x.title), 'go', ['listening', x.id]) +
-    related.map(ep => '<div class="row"><small>شنیدن بیشتر • اینترنت • L' + ep.level + '</small>' +
+    related.map(ep => '<div class="row"><small>شنیدن بیشتر • ' + (ep.clip ? esc(ep.dialect) + ' • آفلاین' : 'اینترنت') + ' • L' + ep.level + '</small>' +
       btn(esc(ep.title), 'go', ['listening', ep.id], 'quiet') + '</div>').join('') + '</div>'
+}
+function markHeard(clip) {
+  const item = earLibrary.find(x => x.clip === clip)
+  if (item?.voice && !earEntry(item.id).heard) earSave(item.id, { heard:true })
 }
 function earMatches() {
   const q = norm(earFilter.search)
   const target = +(nextCheck()?.level.slice(1) || 0)
   return earLibrary.filter(x => (!earFilter.kind || earFilter.kind === x.kind) &&
-    (!earFilter.level || x.level === +earFilter.level) && (!earFilter.saved || earEntry(x.id).saved) &&
-    (!earFilter.offline || x.clip || attached.has(x.id)) && (!q || norm([x.title, x.source, x.original, x.dialect, x.phrase].join(' ')).includes(q)))
+    (!earFilter.speaker || x.voice === earFilter.speaker) && (!earFilter.dialect || x.dialect === earFilter.dialect) &&
+    (!earFilter.retry || earEntry(x.id).retry) && (!earFilter.fresh || !earEntry(x.id).done) && (!earFilter.level || x.level === +earFilter.level) && (!earFilter.saved || earEntry(x.id).saved) &&
+    (!earFilter.offline || x.clip || attached.has(x.id)) && (!q || norm([x.title, x.source, x.original, x.dialect, x.phrase, x.transcript, x.ask].join(' ')).includes(q)))
     .sort((a, b) => Math.abs(a.level - target) - Math.abs(b.level - target))
 }
 function earResults() {
@@ -88,16 +104,58 @@ function earResults() {
   $('#earResults').innerHTML = rows.length ? rows.map(x => {
     const progress = earEntry(x.id)
     return btn('<small>' + esc(earMeta(x)) + '</small><strong>' + (progress.saved ? '★ ' : '') + esc(x.title) +
-      '</strong><small>' + (progress.done ? '✓ مرور شد · ' : '') + esc(x.source) + '</small>', 'go', ['listening', x.id], 'ear-choice')
+      '</strong>' + (x.topic ? '<span>' + esc(x.ask) + '</span>' : '') + '<small>' +
+      (progress.retry ? 'بازشنوی · ' : '') + (progress.done ? '✓ مرور شد · ' : '') + esc(x.source) + '</small>', 'go', ['listening', x.id], 'ear-choice')
   }).join('') : illustratedState('noResults', 'با این فیلترها چیزی پیدا نشد.', btn('نمایش همه', 'earReset'))
 }
 actions.earReset = () => {
-  Object.assign(earFilter, { kind: '', level: '', search: '', saved: false, offline: false })
+  Object.assign(earFilter, { kind: '', level: '', search: '', dialect: '', speaker: '', saved: false, offline: false, fresh: false, retry: false })
   draw()
 }
 changes.earFilter = (value, el) => {
+  if (el.dataset.k === 'dialect') {
+    $('[data-k=speaker]').value = ''
+    earFilter.speaker = ''
+  }
+  if (el.dataset.k === 'speaker' && value) {
+    earFilter.dialect = earLibrary.find(x => x.voice === value).dialect
+    $('[data-k=dialect]').value = earFilter.dialect
+  }
   earFilter[el.dataset.k] = value
   earResults()
+}
+function bankStatus() {
+  if (window.AUDIO_INLINE) return '<small>نسخهٔ تک‌فایلی • ' + fa(Object.keys(AUDIO_INLINE).length) + ' فایل صدا در برنامه است.</small>'
+  return '<details class="card"><summary>آمادگی آفلاین</summary><p>صداهای داخلی را بررسی می‌کند. در صورت اتصال به اینترنت، فقط فایل‌های خراب یا ناقص را دوباره می‌گیرد. پادکست و خبر جدا هستند.</p>' +
+    btn('بررسی و ترمیم صداها', 'verifyBank') + '<p role="status" id="bankHealth"></p></details>'
+}
+actions.verifyBank = button => {
+  const worker = navigator.serviceWorker?.controller
+  const status = $('#bankHealth')
+  if (!worker) {
+    status.textContent = 'ذخیرهٔ آفلاین هنوز آماده نیست. پس از نصب صفحه را تازه کن یا نسخهٔ تک‌فایلی را بگیر.'
+    return
+  }
+  const channel = new MessageChannel()
+  button.disabled = true
+  status.textContent = 'در حال بررسی…'
+  let timer
+  const close = () => { clearTimeout(timer); button.disabled = false; channel.port1.close() }
+  const timeout = () => {
+    clearTimeout(timer)
+    timer = setTimeout(() => { close(); status.textContent = 'بررسی کامل نشد. اتصال و فضای مرورگر را بررسی کن.' },60000)
+  }
+  channel.port1.onmessage = ({ data }) => {
+    if (data.error) { close(); status.textContent = 'دسترسی به حافظهٔ آفلاین ممکن نیست.'; return }
+    const {checked,total,missing,fixed} = data
+    status.textContent = fa(checked) + ' از ' + fa(total) + ' بررسی شد • ' + fa(fixed) + ' ترمیم شد'
+    if (checked < total) return timeout()
+    close()
+    status.textContent += missing.length ? ' • ' + fa(missing.length) + ' ناموجود، پس از اتصال دوباره بررسی کن. ' +
+      missing.slice(0,5).join('، ') : ' • همهٔ صداهای داخلی آماده‌اند.'
+  }
+  timeout()
+  worker.postMessage('verify-audio', [channel.port2])
 }
 function earIndex() {
   const select = (key, label, all, options) => '<label>' + label + '<select data-change="earFilter" data-k="' + key + '">' +
@@ -107,13 +165,19 @@ function earIndex() {
     sectionBanner('practice', 'شنیدار', '<p>از یک سؤال شروع کن. بار اول فقط معنی کلی را بگیر. بار دوم جواب را با صدای خودت بگو.</p>',
       btn('فایل صوتی یا فیلم خودم', 'go', ['listening', 'local'], 'primary')) +
     '<div class="ear-filters">' + select('level','سطح','همهٔ سطح‌ها',stageTitles.map((t, i) => 'L' + i + ' · ' + t)) +
-    select('kind','نوع','همهٔ منابع',earKinds) + '<label>جست‌وجو<input id="earSearch" type="search" value="' + esc(earFilter.search) +
+    select('kind','نوع','همهٔ منابع',earKinds) +
+    select('dialect','گونهٔ عربی','همهٔ گونه‌ها',earDialects) +
+    select('speaker','گویندهٔ گفتار آزاد','همهٔ گویندگان',earSpeakers) + '<label>جست‌وجو<input id="earSearch" type="search" value="' + esc(earFilter.search) +
     '" placeholder="مثلاً فرح، عراقی یا خلاص"></label></div>' +
     '<div class="row"><label class="chk"><input type="checkbox" data-change="earFilter" data-k="offline" ' + (earFilter.offline ? 'checked' : '') +
     '> آفلاین</label><label class="chk"><input type="checkbox" data-change="earFilter" data-k="saved" ' + (earFilter.saved ? 'checked' : '') +
-    '> نشان‌شده</label>' + btn('همه', 'earReset', [], 'quiet') + '<small id="earCount" role="status"></small></div>' +
+    '> نشان‌شده</label><label class="chk"><input type="checkbox" data-change="earFilter" data-k="fresh" ' +
+    (earFilter.fresh ? 'checked' : '') + '> مرور نشده</label>' +
+    '<label class="chk"><input type="checkbox" data-change="earFilter" data-k="retry" ' +
+    (earFilter.retry ? 'checked' : '') + '> نیاز به بازشنوی (' + fa(earLibrary.filter(x => earEntry(x.id).retry).length) + ')</label>' + btn('همه', 'earReset', [], 'quiet') + '<small id="earCount" role="status"></small></div>' +
+    '<small>گفتار شمال بین‌النهرین نمونهٔ بغدادی نیست. شمارهٔ گوینده در هر مجموعه مستقل است.</small>' +
     '<small>نزدیک‌ترین سطح به مسیر تو اول می‌آید. خبرها آرشیوی‌اند. سطح پادکست و خبر بر اساس تکلیف شنیدن است.</small>' +
-    '<div id="earResults"></div>'
+    bankStatus() + '<div id="earResults"></div>'
 }
 
 function earPlayer(x) {
@@ -136,9 +200,25 @@ function episodeTools(x) {
     '<input aria-label="فایل همین قسمت" id="earFile" type="file" accept="audio/*"><div id="episodeActions"></div></details>' +
     '<small>تمرین جداگانهٔ آفلاین</small> ' + btn(esc(alt.title) + ' · L' + alt.level, 'go', ['listening',alt.id], 'quiet')
 }
+function otherVoices(x) {
+  if (!x.topic) return ''
+  const choices = earLibrary.filter(y => y.topic === x.topic && y.voice !== x.voice)
+    .sort((a,b) => Math.abs(a.level-x.level)-Math.abs(b.level-x.level))
+  if (!choices.length) return ''
+  return '<details class="ear-pair"><summary>همین موضوع با صدایی دیگر</summary>' +
+    '<p>موضوع مشترک است و جمله‌ها فرق دارند. یک واژهٔ مشترک و یک تفاوت در لحن یا واژه‌گزینی پیدا کن.</p>' +
+    choices.map(y => '<div class="line"><small>' + esc(voiceName(y)) + ' · L' + y.level + '</small><p>' + esc(y.ask) +
+      '</p>' + btn('▶ هر دو به ترتیب', 'voicePair', [x.id,y.id], 'say') +
+      btn('تمرین دوم', 'go', ['listening',y.id], 'quiet') + '</div>').join('') + '</details>'
+}
+actions.voicePair = async (id, other) => {
+  const x = earById.get(id), y = earById.get(other)
+  const rate = +$('#earSpeed').value
+  if (await play(x.clip,{rate}) && viewArg === id) await play(y.clip,{rate})
+}
 function voicePractice(x) {
   return '<details class="ear-voice"><summary>نوبت تو • ضبط و مقایسه</summary><p>' +
-    (x?.kind === 'iraq' || x?.takes ? 'یک بار گوش کن و با همان مکث‌ها تکرار کن. بعد سرمشق و صدای خودت را پشت سر هم بشنو.' :
+    (x?.voice || x?.takes ? 'یک بار گوش کن و با همان مکث‌ها تکرار کن. بعد سرمشق و صدای خودت را پشت سر هم بشنو.' :
     'یک عبارت کوتاه را تقلید کن. سپس اصل پیام را با یک جملهٔ عربی از خودت بگو.') +
     '</p><div id="earPractice">' + (x?.clip && x.kind !== 'talk' ? echoDrill(x.clip, x.title) : recorder('', x?.title || 'بازگویی شخصی')) + '</div></details>'
 }
@@ -150,8 +230,11 @@ function earLesson(x) {
   const task = x.answer ? '<div class="row" id="earQuiz">' +
     mix([x.answer,x.wrong],x.id).map(a => btn(esc(a), 'earAnswer', [a])).join('') + '</div><p id="earFeedback" role="status"></p>' : ''
   return '<div><small>' + esc(earMeta(x)) + ' · ' + esc(x.source) + '</small></div><h1>' + esc(x.title) + '</h1>' +
+    (x.clip?.startsWith('goal_') ? '<small>این صدا در سنجش هم هست. پس از شنیدن در اینجا، در سنجش به‌عنوان نمونهٔ آشنا ثبت می‌شود.</small>' : '') +
     '<div class="card ear-lesson">' + (x.scene ? ar(x.phrase, 'focus-word') : '') + '<p>' + esc(x.ask) + '</p>' + goal +
     (x.scene ? '' : earPlayer(x)) + (x.stream ? episodeTools(x) : '') + source + task + voicePractice(x) +
+    (x.transcript ? '<details><summary>رونویسی منبع</summary><small>ممکن است املای محلی، مکث یا خطای رونویسی داشته باشد. برای معنی کلی از آن کمک بگیر.</small><p>' + ar(x.transcript) + '</p></details>' : '') +
+    otherVoices(x) +
     (x.hint ? '<details id="earHint"><summary>سرنخ فارسی و بازگویی</summary><p>' + esc(x.hint) + '</p></details>' : '') +
     (x.lesson ? btn('تمرین اصلی', 'open', x.lesson, 'quiet') : '') +
     '<div class="row">' + btn(p.saved ? '★ نشان‌شده' : '☆ نشان کن', 'earToggle', ['saved']) +
@@ -178,13 +261,22 @@ actions.earToggle = (key, b) => {
   b.textContent = key === 'saved' ? (value ? '★ نشان‌شده' : '☆ نشان کن') : (value ? '✓ مرور شد' : 'مرور کردم')
 }
 actions.earNext = () => {
-  const rows = earMatches(), i = rows.findIndex(x => x.id === viewArg)
-  go('listening', rows[i + 1]?.id || null)
+  const rows = earMatches()
+  const i = rows.findIndex(x => x.id === viewArg)
+  go('listening', rows[i+1]?.id || null)
 }
 actions.earAnswer = answer => {
   const x = earById.get(viewArg)
-  $('#earFeedback').textContent = answer === x.answer ? 'درست است.' : 'دوباره گوش کن و یک بار دیگر جواب بده.'
-  if (answer === x.answer) $('#earHint').open = true
+  if (x.voice && !deck?.started) return toast('اول به صدای گوینده گوش کن.')
+  const ok = answer === x.answer
+  const p = earEntry(x.id)
+  // A second click on a two-option question is not evidence of a fresh listen.
+  const retry = !ok || (p.retry && deck.missed)
+  if (!ok) deck.missed = true
+  earSave(x.id, { retry: !!retry })
+  $('#earFeedback').textContent = !ok ? 'دوباره گوش کن. این مورد در «نیاز به بازشنوی» ذخیره شد.' :
+    retry ? 'درست شد. یک بار دیگر از فهرست بازشنوی تمرینش کن.' : 'درست است.'
+  if (ok) $('#earHint').open = true
 }
 
 let deck = null
@@ -247,6 +339,7 @@ function mountDeck(item, file, clip, route = 0, saved = false) {
     if (!active()) return
     clearWait()
     deck.started = true
+    if (item?.voice) markHeard(item.clip)
     panel.textContent = ''
     if (file && item) showEpisodeFile()
   }

@@ -20,7 +20,17 @@ Iraqi free speech (audio/o_*.mp3): Meta Omnilingual ASR Corpus, acm_Arab, https:
 Additional Iraqi speech (audio/ear_*.mp3): Meta Omnilingual ASR Corpus, acm_Arab, CC BY 4.0.
   https://huggingface.co/datasets/facebook/omnilingual-asr-corpus/tree/8648ba8946377697b427ae952076e49fc0e5e44d/data/acm_Arab
   https://creativecommons.org/licenses/by/4.0/ • 24 recordings, selected, loudness-normalized and converted to mono MP3.
-  File suffix is the dataset row index. Speaker, prompt and segment identifiers in data/listening.js.
+  The original 24 entries include five recordings shared with the goal_ files. The ear_ entry
+  suffix is the dataset row index. Speaker, prompt and segment identifiers in data/listening.js.
+Additional speech (audio/voice_*.mp3): Meta Omnilingual ASR Corpus, CC BY 4.0.
+  https://huggingface.co/datasets/facebook/omnilingual-asr-corpus/tree/8648ba8946377697b427ae952076e49fc0e5e44d/data
+  https://creativecommons.org/licenses/by/4.0/
+  91 training rows, voice_<code><row>.mp3, zero-based row in <code>_Arab.
+  acm (24), ayp (55), afb (6), arz (6). No assertion of speaker city.
+  Speaker, prompt and segment are in data/listening.js. Re-encoded to mono MP3
+  (48 kbps, 24 kHz, loudnorm I=-18 TP=-2 LRA=9). Source transcripts have
+  whitespace normalized and noise/hesitation markers rendered as ellipses.
+  Original Persian teaching questions and distractors by LISAN.
   Persian listening questions are original teaching material. Speaker locations are not inferred.
   Online podcast and news links refer to publisher RSS enclosures. Playaling clips are linked on their original pages.
 Syllables and reading phrases (audio/cv*.mp3 and audio/phrase_*.mp3): Arabic Speech Corpus, Nawar Halabi, https://en.arabicspeechcorpus.com/

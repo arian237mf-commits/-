@@ -29,9 +29,9 @@ const UNIT = {
     track: 'speak', min: 10, owns: c => /^(v|d|tone|context):/.test(c),
     ids: () => C.dlg.map(d => d.id),
     info: id => ({ title: 'بغدادی • ' + C.dlg.find(d => d.id === id).title }),
-    steps(id, round = 0, legacy = false) {
+    steps(id, round = 0, legacy = false, oldLines = false) {
       const d = C.dlg.find(x => x.id === id), V = allVocab(), mine = V.filter(v => v.d === d), out = []
-      const heardLines = d.lines.map((l, i) => i).filter(i => lineClip(d, i))
+      const heardLines = d.lines.map((l, i) => i).filter(i => lineClip(d, i) && !(oldLines && d.restored?.includes(i)))
       out.push({ title: d.title, html: dialogueIntro(d, round) })
       out.push({ title: 'خط به خط', html: d.lines.map((l, i) => `<div class="line"><b>${esc(l[0])}</b>${ar(l[1])}${translit(l[1])}<details><summary>معنا</summary>${esc(l[2])}</details>${lineClip(d, i) ? say(lineClip(d, i)) +
         '<details><summary>تکرار و ضبط</summary>' + echoDrill(lineClip(d, i), l[1]) + '</details>' :

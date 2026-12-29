@@ -176,12 +176,17 @@ function goalIndex(events) {
       goalLink('final', 'باز کردن سنجش پایانی', 'primary') + reviewed('final')) + goalReport(events)
 }
 
+function heardInPractice(id) {
+  const x = earLibrary.find(x => x.clip === goalItem(id).clip)
+  return x && (earEntry(x.id).heard || earEntry(x.id).done)
+}
 function goalEntry(id, track, step) {
   const oral = goalOral(step)
   const label = oral ? 'یادداشت کوتاه (اختیاری)' : 'پاسخ کوتاه به فارسی یا عربی'
   const assessment = goalAssessments.includes(id)
   return `<form data-do="goalSubmit" data-id="${id}" data-track="${track}" data-step="${step}">
 <label>${label}<textarea name="response" maxlength="4000" rows="3" ${oral ? '' : 'required'}></textarea></label>
+${assessment && track === 'S' && heardInPractice(id) ? '<small>این صدا را در بانک شنیدار تمرین کرده‌ای. در گزارش با علامت آشنا می‌آید.</small>' : ''}
 ${assessment ? '<label><input name="familiar" type="checkbox"> این شاهد را قبلاً دیده یا شنیده‌ام، یا از راهنما کمک گرفتم</label>' : ''}
 <button type="submit" class="primary">${oral ? 'بلند انجام دادم، ادامه' : 'ثبت پاسخ'}</button>
 <button type="button" class="quiet" data-do="goalSkip" data-a="${esc(JSON.stringify([id, track, step]))}">این مرحله را انجام ندادم</button></form>`
@@ -319,6 +324,7 @@ function writeGoal(id, track, step, response, familiar = false) {
   // A previously known passage or clip also affects the follow-up answer.
   const previousHelp = steps.some(s => goalEvent(events, id, track, s)?.familiar)
   const evidence = { noCard: true, familiar: step !== 'rating' && (familiar || previousHelp) }
+  if (track === 'S' && step !== 'rating' && goalAssessments.includes(id) && heardInPractice(id)) evidence.familiar = true
   const stepIndex = step === 'rating' ? steps.length : steps.indexOf(step)
   if (stepIndex > 0) evidence.goalPrevious = goalEvent(events, id, track, steps[stepIndex - 1]).id
   if (track === 'Q' && step === 'read') {

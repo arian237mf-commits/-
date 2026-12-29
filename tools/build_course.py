@@ -151,7 +151,8 @@ if len(sys.argv) > 1:
         for i, (start, end) in enumerate(zip(times, times[1:])):
             enabled.append(i not in track["omit"])
             if enabled[-1]:
-                cut(tape, start, end, f"{key}_{i}")
+                left, right = track.get("trims", {}).get(str(i), (0, 0))
+                cut(tape, start + left, end + right, f"{key}_{i}")
             else:
                 (A / f"{key}_{i}.mp3").unlink(missing_ok=True)
         clips[d["id"]] = enabled
@@ -178,7 +179,10 @@ if len(sys.argv) > 1:
     (D / "audio.json").write_text(json.dumps(dict(clips=clips, words=words, pairs=[dict(k=k, items=v) for k, v in groups.items()], credit=credit), ensure_ascii=False, indent=0), encoding="utf-8")
 
 audio = json.loads((D / "audio.json").read_text(encoding="utf-8"))
-for d in dlg: d["clips"] = audio["clips"].get(d["id"])
+for d in dlg:
+    d["clips"] = audio["clips"].get(d["id"])
+    if restored := tapes.get(d["id"], {}).get("restored"):
+        d["restored"] = restored
 duas = []
 for part in re.split(r"^==(?!=)", (D / "sahifa.txt").read_text(encoding="utf-8"), flags=re.M)[1:]:
     head, body = part.split("\n", 1); t = re.sub(r"'''|=+\s*$", "", head).strip()

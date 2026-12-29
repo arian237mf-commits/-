@@ -266,7 +266,7 @@ function play(id, { rate = state.set.rate, times = 1, from = 0, to = 0, gap = fa
       if (!gap) return repeat()
       pause.disabled = true
       label.textContent = 'نوبت تو'
-      timer = setTimeout(repeat, clamp(1000 * a.duration / rate, 1400, 10000))
+      timer = setTimeout(repeat, clamp(1000 * a.duration / rate, 1400, 30000))
     }
     function start() {
       a = player = new Audio(routes[route])
@@ -282,6 +282,7 @@ function play(id, { rate = state.set.rate, times = 1, from = 0, to = 0, gap = fa
         label.textContent = 'مکث'
       }
       a.onplaying = () => {
+        if (view === 'listening') markHeard(id)
         clearTimeout(timer)
         pause.textContent = 'مکث'
         label.textContent = count > 1 ? 'دور ' + fa(count - times + 1) + ' از ' + fa(count) : 'پخش'
