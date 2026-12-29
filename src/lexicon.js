@@ -29,6 +29,15 @@ function lexSources() {
     link('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0') +
     '. اعراب‌گذاری و شماره‌گذاری چاپ حذف شده‌اند. شناسهٔ هر مدخل متعلق به نسخهٔ دیجیتال است. رکورد «هرث» در لسان العرب متن ندارد. برای نقل علمی با چاپ مرجع مقابله کن. پیوندهای مأخذ به اینترنت نیاز دارند.</p></details>'
 }
+// Dictionary headwords may have several readings. Never infer a sense from spelling.
+function wordSamples(word) {
+  const samples = HUMAN(word)
+  if (!Array.isArray(samples) || !samples.length) return ''
+  return '<details><summary>شنیدن واژه • ' + fa(samples.length) + ' ضبط</summary>' +
+    '<small>این نمونه‌ها برای همین املا هستند. حرکت و معنی را با بافت بسنج.</small>' +
+    samples.map(({ id, by }) => '<div class="row">' + say(id) + '<small>' + esc(by) +
+      '</small></div>').join('') + recorder(samples[0].id, word) + '</details>'
+}
 function lexEntry(row, excerpt = '') {
   const { head, root, book, inferred, id, i, variants } = row
   return `<details class="lex-entry" data-entry="${i}">
@@ -37,7 +46,7 @@ function lexEntry(row, excerpt = '') {
       ${excerpt ? '<span class="excerpt ar">' + esc(excerpt) + '</span>' : ''}</summary>
     <div class="lex-detail"><small>${esc(book[2])} · ${fa(book[3])} ق · <bdi>${esc(id)}</bdi>
     ${variants.length ? ' · کلیدهای دیگر: ' + esc(variants.join('، ')) : ''}</small>
-    <div class="row">${btn('ساخت کارت مرور', 'cardFrom', [head || root, ''], 'quiet')}
+    ${head ? wordSamples(head) : ''}<div class="row">${btn('ساخت کارت مرور', 'cardFrom', [head || root, ''], 'quiet')}
     ${btn('یادداشت با مأخذ', 'noteOn', [book[1] + '، ' + book[2] + ' · ' + head + ' · ' + id], 'quiet')}
     ${root && QURAN.roots.includes(root) ? btn('شواهد قرآن', 'go', ['lab', 'root/' + root], 'quiet') : ''}
     ${link(book[6], 'اصل کتاب')}</div><div class="ar definition" lang="ar"></div></div></details>`
@@ -285,7 +294,7 @@ function filterMine() {
           <div class="row">${ar(row.word)} ${row.root ? '<small>ریشه: ' + esc(row.root) + '</small>' : ''}
           ${key ? btn('مرور کن', 'open', ['wordReview', key], 'primary') : ''}
           ${btn('معجم عربی', 'go', ['lexicon', row.root || row.word], 'quiet')}</div>
-          <details><summary>معنی و بافت</summary><p>${esc(row.gloss)}</p>${row.context ? ar(row.context, 'small-ar') : ''}</details></article>`
+          ${wordSamples(row.word)}<details><summary>معنی و بافت</summary><p>${esc(row.gloss)}</p>${row.context ? ar(row.context, 'small-ar') : ''}</details></article>`
       }).join('') : rows.length ? illustratedState('noResults', 'واژه‌ای با این فیلتر پیدا نشد.') :
         illustratedState('noWords', 'با پاسخ به تمرین واژه یا ساخت کارت در معجم، کتابخانه یا قرآن، اولین واژه اینجا می‌آید.')) +
       '<div class="row">' + (n ? '<button class="prev">قبلی</button>' : '') +

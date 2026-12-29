@@ -135,7 +135,7 @@ function home() {
 }
 views.home = home
 actions.busy = () => { state.set.busy = !state.set.busy; save(); draw() }
-views.done = a => '<section class="hero finish">' + artImage([lisanArt.states[a.incomplete ? 'unfinished' : 'complete']], 'finish-art') + '<h1>' + (a.incomplete ? 'هنوز تمرین بی‌پاسخ داری' : 'تمام شد') + '</h1><p>' + esc(a.title) + '</p>' + (a.flagged ? '<p>' + fa(a.flagged) + ' پرسش را اشکال‌دار زدی. از آمار پاسخ‌ها کنار رفتند و برای بازبینی باز مانده‌اند.</p>' : '') + (a.all ? '<div class="stats"><div><b>' + fa(a.xp) + '</b><small>امتیاز</small></div><div><b>' + fa(a.solo) + ' از ' + fa(a.all) + '</b><small>درست، بدون کمک</small></div></div>' : '') + (a.next ? btn((a.incomplete ? 'ادامهٔ ' : 'بعدی: ') + esc(UNIT[a.next.kind].info(a.next.id).title), 'open', [a.next.kind, a.next.id], 'primary big-btn') : '<p>برنامهٔ امروز تمام شد.</p>') + btn('خانه', 'go', ['home'], 'quiet') + '</section>' + (a.incomplete ? '' : linkedLessons(a.key))
+views.done = a => '<section class="hero finish">' + artImage([lisanArt.states[a.incomplete ? 'unfinished' : 'complete']], 'finish-art') + '<h1>' + (a.incomplete ? 'هنوز تمرین بی‌پاسخ داری' : 'تمام شد') + '</h1><p>' + esc(a.title) + '</p>' + (a.flagged ? '<p>' + fa(a.flagged) + ' پرسش را اشکال‌دار زدی. از آمار پاسخ‌ها کنار رفتند و برای بازبینی باز مانده‌اند.</p>' : '') + (a.all ? '<div class="stats"><div><b>' + fa(a.xp) + '</b><small>امتیاز</small></div><div><b>' + fa(a.solo) + ' از ' + fa(a.all) + '</b><small>درست، بدون کمک</small></div></div>' : '') + (a.next ? btn((a.incomplete ? 'ادامهٔ ' : 'بعدی: ') + esc(UNIT[a.next.kind].info(a.next.id).title), 'open', [a.next.kind, a.next.id], 'primary big-btn') : '<p>برنامهٔ امروز تمام شد.</p>') + btn('خانه', 'go', ['home'], 'quiet') + '</section>' + (a.incomplete ? '' : lessonListening(a.key) + linkedLessons(a.key))
 
 /* ---------- path ---------- */
 const short = k => k[0] === 'verb' ? UNIT.verb.info(k[1]).title : UNIT[k[0]].info(k[1]).title.replace(/^[^•]*• /, '')
@@ -211,11 +211,12 @@ views.shadow = id => {
   return `<h1>سایه‌خوانی: ${esc(d.title)}</h1>${artImage(lisanArt.dialogues[d.id], 'dialogue-art')}<p>صدا را پخش کن و نیم‌ثانیه عقب‌تر هم‌زمان با گوینده بگو. اول آهسته، بعد عادی. برشِ بلند نوار ممکن است دستور تمرین و تکرار هم داشته باشد.</p><div class="row">${say('d' + id.replace('.', '_'), 'بخشی از نوار')}${btn('سه بار پشت هم', 'loop', ['d' + id.replace('.', '_')])}${btn('توقف', 'stop', [], 'quiet')}</div>${d.lines.map((l, i) => `<div class="line"><b>${esc(l[0])}</b>${ar(l[1])}<small>${esc(l[2])}</small>${lineClip(d, i) ? say(lineClip(d, i)) + btn('×۳', 'loop', [lineClip(d, i)], 'quiet') + recorder(lineClip(d, i), l[1]) : '<small>برای این خط برش مطمئنی از نوار پیدا نشد.</small>'}</div>`).join('')}`
 }
 actions.loop = id => play(id, { times: 3 })
+actions.echoClip = id => play(id, { times: 3, gap: true })
 
 /* ---------- Quran ---------- */
 const realWord = x => /[\u0621-\u064a\u0671]/.test(x)
 const ayahWords = (s, a) => { const [t, skip] = QURAN.suras[s - 1][a - 1]; return t.split(' ').slice(skip).filter(realWord) }
-const reciter = (s, a) => { const u = 'https://everyayah.com/data/Husary_128kbps/' + String(s).padStart(3, '0') + String(a).padStart(3, '0') + '.mp3'; return (+s === 1 ? say('verse' + a, 'فاتحهٔ آفلاین') + '<small>روایت ضبط آفلاین تأیید تخصصی نشده است.</small>' : '') + btn('▶ حصری آنلاین', 'play', [u], 'say') + btn('×۳', 'loop', [u], 'quiet') }
+const reciter = (s, a) => { const u = 'https://everyayah.com/data/Husary_128kbps/' + String(s).padStart(3, '0') + String(a).padStart(3, '0') + '.mp3'; return (+s === 1 ? say('verse' + a, 'فاتحهٔ آفلاین') + '<small>روایت ضبط آفلاین تأیید تخصصی نشده است.</small>' : '') + btn('▶ حصری آنلاین', 'play', [u], 'say') + btn('×۳', 'loop', [u], 'quiet') + link(clipRoutes(u)[1], 'صوت آیه ↗') }
 const ana = (s, a, i) => { const [, , , x, positions] = QURAN.suras[s - 1][a - 1]; i = positions?.[i] ?? i; return x.length > i * 3 ? { root: QURAN.roots[x[i * 3]], lemma: QURAN.lemmas[x[i * 3 + 1]], tag: QURAN.tags[x[i * 3 + 2]] } : null }
 function ayahLine(s, a, gloss, o = {}) {
   const [t, skip, tr] = QURAN.suras[s - 1][a - 1]

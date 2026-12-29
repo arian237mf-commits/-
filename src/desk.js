@@ -51,6 +51,7 @@ function todayDesk(plan) {
     picks.push(deskRow(day ? 'مسیر چهار خروجی' : 'سنجش و بازیابی', esc(goal.startsWith('recall-') ? 'بازیابی یک‌روزه' : session.title),
       day ? 'جلسهٔ ' + fa(goal) : 'ادامه', 'go', ['goals', target]))
   }
+  picks.push(dailyListening())
   if (recallTurns().length) picks.push(deskRow('گفت‌وگوی عراقی', 'به‌جای گوینده پاسخ بده', 'نوبت تو', 'go', ['reply']))
   if (!foundationReady()) picks.push(deskRow('تمرین خط', ar('بَ   بُ   بِ'), 'نوشتن', 'go', ['writing']))
   if (!plan.some(a => a.kind === 'review') && due.length) picks.push(deskRow('مرور فعال', 'یادآوری از حافظه', fa(due.length) + ' کارت', 'open', ['review', 'due']))

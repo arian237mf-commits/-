@@ -123,7 +123,7 @@ after.lab = async arg => {
   const oldClips = state.items.filter(x => x.kind === 'clip' && /^data:audio\//i.test(x.text))
     .map(x => '<div class="item"><div class="grow">' + ar(x.title) + '<small>لِسان ۱</small></div>' +
       btn('پخش', 'legacyClip', [x.id]) + btn('حذف', 'delItem', [x.id], 'quiet') + '</div>').join('')
-  n.innerHTML = oldClips + R.map(r => `<div class="item"><div class="grow">${ar(r.label)}<small>${new Date(r.t).toLocaleDateString('fa-IR')}</small></div>${btn('▶', 'playRec', [r.id])}${btn('حذف', 'delRec', [r.id], 'quiet')}</div>`).join('') || '<p>هنوز ضبطی نیست. ضبط‌ها فقط روی همین دستگاه می‌مانند.</p>'
+  n.innerHTML = oldClips + R.map(r => `<div class="item"><div class="grow">${ar(r.label)}<small>${new Date(r.t).toLocaleDateString('fa-IR')}</small></div>${/^[a-zA-Z0-9_-]+$/.test(r.ref || '') ? btn('سرمشق', 'play', [r.ref], 'quiet') : ''}${btn('صدای من', 'playRec', [r.id])}${btn('حذف', 'delRec', [r.id], 'quiet')}</div>`).join('') || '<p>هنوز ضبطی نیست. ضبط‌ها فقط روی همین دستگاه می‌مانند.</p>'
 }
 actions.legacyClip = id => {
   const old = state.items.find(x => x.id === id && x.kind === 'clip')
@@ -138,12 +138,19 @@ function stopRecording() {
 }
 actions.record = async (id, label, b) => {
   if (rec) {
-    if (rec.m?.state === 'recording') rec.m.stop()
+    if (rec.button !== b) {
+      rec.button.focus()
+      return toast('اول ضبط فعلی را تمام کن.')
+    }
+    if (!rec.m) { stopRecording(); b.textContent = '● ضبط صدای من' }
+    else if (rec.m.state === 'recording') rec.m.stop()
     return
   }
   stopFeedback()
   stopAudio()
-  const me = rec = {}
+  deck?.media.pause()
+  const me = rec = { button:b }
+  b.textContent = 'منتظر میکروفون • لغو'
   let s, m
   try {
     s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false } })
@@ -156,13 +163,16 @@ actions.record = async (id, label, b) => {
   } catch (error) {
     s?.getTracks().forEach(t => t.stop())
     if (rec === me) rec = null
-    if (!me.cancel) toast('میکروفون در دسترس نیست. می‌توانی بدون ضبط هم بلند تکرار کنی.', error.name === 'NotAllowedError' ? 'micDenied' : 'micMissing')
+    if (!me.cancel) b.textContent = '● ضبط صدای من'
+    if (!me.cancel) toast(!isSecureContext ? 'برای ضبط از HTTPS یا فایل لسان استفاده کن.' :
+      error.name === 'NotAllowedError' ? 'دسترسی میکروفون را در تنظیمات مرورگر فعال کن و دوباره بزن.' :
+      'میکروفون در دسترس نیست. اتصال یا استفاده در برنامهٔ دیگر را بررسی کن.', error.name === 'NotAllowedError' ? 'micDenied' : 'micMissing')
     return
   }
   const parts = []
   m.ondataavailable = e => parts.push(e.data)
   m.onstop = async () => {
-    s.getTracks().forEach(t => t.stop()); clearTimeout(me.timer); if (rec === me) rec = null
+    s.getTracks().forEach(t => t.stop()); clearTimeout(me.timer); clearInterval(me.clock); if (rec === me) rec = null
     b.textContent = '● دوباره ضبط کن'; b.classList.remove('live')
     if (me.cancel) return
     const blob = new Blob(parts, { type: m.mimeType }), r = { id: uid(), kind: 'rec', label: label || '', ref: id, t: Date.now(), blob }
@@ -171,13 +181,23 @@ actions.record = async (id, label, b) => {
     record('rec:' + (id || label), 'P', 'self')
     if (b.isConnected) await compare(b.parentElement.querySelector('.cmp'), blob, id)
   }
+  m.onerror = () => {
+    me.cancel = true
+    s.getTracks().forEach(t => t.stop())
+    toast('ضبط قطع شد. میکروفون را بررسی کن.')
+  }
   try { m.start() }
   catch {
     s.getTracks().forEach(t => t.stop())
     rec = null
+    b.textContent = '● ضبط صدای من'
     return toast('ضبط شروع نشد. دوباره تلاش کن.')
   }
   b.textContent = '■ پایان ضبط'; b.classList.add('live')
+  const began = Date.now()
+  me.clock = setInterval(() => {
+    b.textContent = '■ پایان ضبط • ' + fa(Math.floor((Date.now() - began) / 1000)) + ' از ۶۰'
+  }, 1000)
   me.timer = setTimeout(() => m.state !== 'inactive' && m.stop(), 60000)
 }
 const urls = []
@@ -190,7 +210,7 @@ function analyse(x, sr) {
   let max = 1e-6
   for (let i = 0; i + win < x.length; i += hop) { let e = 0; for (let j = 0; j < win; j++) e += x[i + j] ** 2; e = Math.sqrt(e / win); max = Math.max(max, e); out.push({ i, e, f: 0 }) }
   const live = out.filter(o => o.e > max * 0.06)
-  if (!live.length) return { fr: [], sec: 0 }
+  if (!live.length || max < .0005) return { fr: [], sec: 0 }
   const a = out.indexOf(live[0]), b = out.indexOf(live.at(-1)), fr = out.slice(a, b + 1)
   for (const o of fr) {
     o.e /= max
@@ -199,19 +219,23 @@ function analyse(x, sr) {
     for (let L = Math.floor(sr / 400); L <= sr / 70 && o.i + win + L < x.length; L++) { let s = 0, p = 0, q = 0; for (let j = 0; j < win; j += 2) { const u = x[o.i + j], v = x[o.i + j + L]; s += u * v; p += u * u; q += v * v } const c = s / Math.sqrt(p * q + 1e-12); if (c > best + 0.02) { best = c; lag = L } }
     if (best > 0.6) o.f = sr / lag
   }
-  return { fr, sec: fr.length / 100 }
+  return { fr, sec: (fr.length - 1) / 100 + win / sr, quiet: max < .008 }
 }
 async function pcm(data) {
   const c = new OfflineAudioContext(1, 1, 16000), b = await c.decodeAudioData(data), o = new OfflineAudioContext(1, Math.ceil(b.duration * 16000), 16000), s = o.createBufferSource()
   s.buffer = b; s.connect(o.destination); s.start(); return (await o.startRendering()).getChannelData(0)
 }
+actions.compareTakes = async (id, u) => {
+  if (await play(id, { rate:1 })) await play(u, { rate:1 })
+}
 async function compare(box, blob, id) {
   const u = blobUrl(blob)
-  let mine = { fr: [], sec: 0 }
+  let mine = { fr: [], sec: 0, unreadable:true }
   try { mine = analyse(await pcm(await blob.arrayBuffer()), 16000) } catch { /* empty or undecodable recording */ }
   let ref = null
   if (id) try { ref = analyse(await pcm(await (await fetch(src(id))).arrayBuffer()), 16000) } catch { /* no reference for this item */ }
-  box.innerHTML = `<div class="row">${id ? say(id, 'سرمشق') : ''}${btn('▶ صدای من', 'play', [u, 1], 'say')}</div>${ref ? '<small>سرمشق</small><canvas width="600" height="110"></canvas>' : ''}<small>صدای من</small><canvas width="600" height="110"></canvas><p>${!mine.sec ? 'صدایی شنیده نشد. میکروفون را بررسی کن.' : ref ? `کشش: سرمشق ${fa(ref.sec, 1)} ثانیه، تو ${fa(mine.sec, 1)} ثانیه. ${mine.sec > ref.sec * 1.4 ? 'کندتر از سرمشق گفتی.' : mine.sec < ref.sec * 0.7 ? 'کوتاه‌تر گفتی؛ به کشش الف، واو و ی دقت کن.' : 'طول کلی نزدیک است.'}` : `طول: ${fa(mine.sec, 1)} ثانیه`}</p><small>سطح: بلندی. خط: زیر و بمی. نمره نیست و مخرج حرف را نشان نمی‌دهد.</small>`
+  if (!box.isConnected) return
+  box.innerHTML = `<div class="row">${id ? say(id, 'سرمشق') : ''}${btn('▶ صدای من', 'play', [u, 1], 'say')}${id ? btn('سرمشق و بعد صدای من', 'compareTakes', [id, u], 'quiet') : ''}</div>${ref ? '<small>سرمشق</small><canvas width="600" height="110"></canvas>' : ''}<small>صدای من</small><canvas width="600" height="110"></canvas><p>${mine.quiet ? 'صدای ضبط‌شده ضعیف است. نزدیک‌تر به میکروفون بگو. ' : ''}${mine.unreadable ? 'تحلیل این ضبط ممکن نیست. پخش صدا را امتحان کن.' : !mine.sec ? 'صدایی شنیده نشد. میکروفون را بررسی کن.' : ref ? `کشش: سرمشق ${fa(ref.sec, 1)} ثانیه، تو ${fa(mine.sec, 1)} ثانیه. ${mine.sec > ref.sec * 1.4 ? 'ضبط تو طولانی‌تر است. مکث‌ها را هم مقایسه کن.' : mine.sec < ref.sec * 0.7 ? 'ضبط تو کوتاه‌تر است. کشش‌ها و مکث‌ها را مقایسه کن.' : 'طول کلی نزدیک است.'}` : `طول: ${fa(mine.sec, 1)} ثانیه`}</p><small>سطح: بلندی. خط: زیر و بمی. نمره نیست و مخرج حرف را نشان نمی‌دهد.</small>`
   const cs = box.querySelectorAll('canvas'), max = Math.max(ref?.sec || 0, mine.sec, 0.3)
   if (ref) wave(cs[0], ref, max, '#0b6b58'); wave(cs[cs.length - 1], mine, max, '#b4572e')
 }
@@ -377,7 +401,7 @@ function validateBackup(raw) {
   if (s.set !== undefined) {
     check(dictionary(s.set))
     if (s.set.listening != null) check(dictionary(s.set.listening) && Object.values(s.set.listening).every(x =>
-      dictionary(x) && (x.at === undefined || countValue(x.at)) &&
+      dictionary(x) && (x.at === undefined || countValue(x.at)) && (x.updated === undefined || countValue(x.updated)) &&
       ['done', 'saved'].every(k => x[k] === undefined || typeof x[k] === 'boolean')))
     if (s.set.min !== undefined) check(dictionary(s.set.min) && Object.entries(s.set.min).every(([k, v]) =>
       Object.hasOwn(TRACKS, k) && countValue(v) && v <= 120))
@@ -668,6 +692,7 @@ const sources = () => `<table><tr><th>بخش</th><th>منبع</th><th>مجوز</
 <details><summary>فهرست ${fa(Object.keys(C.credit).length)} ضبط واژه</summary>${Object.values(C.credit).map(c => `<div>${link(c[3], c[1])} • ${esc(c[0])} • ${esc(c[2])}</div>`).join('')}</details><details><summary>اطلاعیهٔ تنزیل</summary><pre dir="ltr">${esc(QURAN.notice)}</pre></details>`
 
 load()
+try { if (!localStorage.getItem(KEY)) save() } catch { durable = false }
 addEventListener('storage', e => {
   if (e.key !== KEY || !e.newValue) return
   const previous = state
@@ -684,6 +709,8 @@ addEventListener('storage', e => {
     }
     studyClock.owner = state
   }
+  // A save in a second tab must not detach a microphone or reset the player.
+  if (view !== 'run' && (deck || rec || cancelPlayback)) return
   if (view !== 'run') return draw()
   // load() replaced the objects that the runner writes into. If the same
   // attempt changed elsewhere, reopen from storage instead of mixing answers.

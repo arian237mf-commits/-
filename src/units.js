@@ -14,6 +14,7 @@ const wordAudio = w => (HUMAN(w) ? say(HUMAN(w)[0].id) + `<small class="by">${es
 const forms = l => ('اأدذرزوء'.includes(l) ? [l, 'ـ' + l] : [l + 'ـ', 'ـ' + l + 'ـ', 'ـ' + l])
 const letterCard = L => `<div class="card"><div class="big ar">${L.l}</div><b>${esc(L.name)}</b> <small>≈ ${esc(L.fa)}</small><div class="ar forms">${forms(L.l).join('  ')}</div>${letterSounds(L.l)}<p>${esc(L.how)}</p><small>جای تولید: ${esc(L.place)}</small></div>`
 const tracePad = t => `<div class="trace"><div class="row">${btn('واگرد', 'undoPad', [], 'quiet')}${btn('پاک کن', 'clearPad', [], 'quiet')}<small>اول بدنه، بعد نقطه‌ها</small></div><canvas width="640" height="440" aria-label="مشق حرف ${esc(t)}" data-trace="${esc(t)}"></canvas></div>`
+const echoDrill = (id, label) => btn('سه دور با مکث برای تقلید', 'echoClip', [id], 'quiet') + recorder(id, label)
 const recorder = (id, label) => `<div class="rec">${btn('● ضبط صدای من', 'record', [id || '', label || ''], 'rec-btn')}<div class="cmp"></div></div>`
 const translit = t => (state.set.translit ? `<small class="tr">${esc(latin(t))}</small>` : '')
 /** Rough Persian-letter reading aid; deliberately simple and meant to be switched off. */
@@ -32,7 +33,8 @@ const UNIT = {
       const d = C.dlg.find(x => x.id === id), V = allVocab(), mine = V.filter(v => v.d === d), out = []
       const heardLines = d.lines.map((l, i) => i).filter(i => lineClip(d, i))
       out.push({ title: d.title, html: dialogueIntro(d, round) })
-      out.push({ title: 'خط به خط', html: d.lines.map((l, i) => `<div class="line"><b>${esc(l[0])}</b>${ar(l[1])}${translit(l[1])}<details><summary>معنا</summary>${esc(l[2])}</details>${lineClip(d, i) ? say(lineClip(d, i)) :
+      out.push({ title: 'خط به خط', html: d.lines.map((l, i) => `<div class="line"><b>${esc(l[0])}</b>${ar(l[1])}${translit(l[1])}<details><summary>معنا</summary>${esc(l[2])}</details>${lineClip(d, i) ? say(lineClip(d, i)) +
+        '<details><summary>تکرار و ضبط</summary>' + echoDrill(lineClip(d, i), l[1]) + '</details>' :
         d.clips ? btn('شنیدن کل مکالمه', 'play', ['d' + d.id.replace('.', '_')], 'quiet') : '<small>تمرین نقش بدون ضبط اصلی</small>'}</div>`).join('') })
       out.push({ title: 'چرا این‌طور می‌گویند؟', html: '<ul>' + d.notes.map(n => '<li>' + esc(n) + '</li>').join('') + '</ul><table><tr><th>بغدادی</th><th>فصیح</th><th>فارسی</th></tr>' + d.vocab.map(v => `<tr><td class="ar">${esc(v[0])}</td><td class="ar">${esc(v[2])}</td><td>${esc(v[1])}</td></tr>`).join('') + '</table>' })
       mix(mine, id + 'a').slice(0, 3).forEach(v => out.push({ title: 'معنا', q: askVocab(v, 'R', round) }))
@@ -68,7 +70,7 @@ const UNIT = {
         { title: 'بشنو و بفهم', q: main },
         ...(!legacy && level > 1 ? [{ title: 'دیکتهٔ شنیداری', q: askHeard(x, 'dict') }] : []),
         ...(x.ph ? [{ title: 'تکهٔ گفتار', q: askHeard(x, 't') }] : []),
-        { title: 'متن و سایه‌خوانی', html: '<div class="row">' + say(a) + btn('سه بار', 'loop', [a], 'quiet') + '</div>' + ar(x.ar) + '<details><summary>ترجمه</summary>' + esc(x.fa) + '</details><details><summary>رونویسی اصلی منبع</summary>' + ar(x.raw) + '</details><p><small>متن آموزشی ساده‌سازی شده است. تطبیق کامل با صدا بازبینی انسانی نشده است.</small></p>' + recorder(a, x.title) },
+        { title: 'متن و سایه‌خوانی', html: '<div class="row">' + say(a) + btn('سه بار', 'loop', [a], 'quiet') + '</div>' + ar(x.ar) + '<details><summary>ترجمه</summary>' + esc(x.fa) + '</details><details><summary>رونویسی اصلی منبع</summary>' + ar(x.raw) + '</details><p><small>متن آموزشی ساده‌سازی شده است. تطبیق کامل با صدا بازبینی انسانی نشده است.</small></p>' + echoDrill(a, x.title) },
         ...x.w.slice(0, 2).map((_, i) => ({ title: 'واژه', q: askHeard(x, 'v' + i) })),
         { title: 'واژهٔ جاافتاده', q: askHeard(x, 'gap') },
         ...(!legacy ? [{ title: 'دستور در گفتار', q: askHeard(x, 'analysis') }] : []),

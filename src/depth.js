@@ -280,7 +280,7 @@ function readingSteps(t, round) {
     { title: 'از متن چه برمی‌آید؟', q: { c: prefix + 'infer', k: 'R',
       ask: ar(quote) + '<p>' + esc(t.ask) + '</p>', a: t.answer, opts: [t.wrong], why: t.why } },
     { title: 'عبارت را تحلیل کن', html: textView(t, true) + listen +
-      (voice ? '<p>بار اول به جای مکث‌ها گوش بده. سپس با همان آهنگ بخوان و صدایت را مقایسه کن.</p>' + recorder(voice, t.title) : '') },
+      (voice ? '<p>بار اول به جای مکث‌ها گوش بده. سپس با همان آهنگ بخوان و صدایت را مقایسه کن.</p>' + echoDrill(voice, t.title) : '') },
     { title: voice ? 'از روی صدا بنویس' : 'بازیابی واژه', q: {
       c: prefix + 'fill', k: voice ? 'L' : 'W', audio: voice, a: t.term,
       ask: ar(t.id === 'privacy' ? quote.split('. ')[0].replace(t.term, '…') + '.' : quote.replaceAll(t.term, '…')) +
@@ -336,7 +336,7 @@ function seminarSteps(t) {
         ar(t.standard.replace(t.target, '…')) + '<small>' + esc(meaning) + '</small>',
       a: t.target, why: note, after: ar(t.standard) + '<small>از ضبط عراقی</small>' + ar(phrase) } },
     { title: 'مکث و تکیه', html: replay(clip) + '<p>با گوینده تکرار کن و سپس همان پیام را با لحن رسمی بگو.</p>' +
-      ar(phrase) + '<br>' + ar(t.standard) + recorder(audio, t.title) },
+      ar(phrase) + '<br>' + ar(t.standard) + echoDrill(audio, t.title) },
     production(t, '<details><summary>شاهد و تحلیل برای بازبینی پاسخ</summary>' + textView(text) + '<p>' + esc(t.why) + '</p></details>')
   ]
 }

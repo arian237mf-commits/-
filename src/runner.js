@@ -51,6 +51,10 @@ function openRun(kind, id, step) {
   if (course || run.draft) save()
   go('run')
 }
+function answerVoice(q) {
+  return q.audio && !q.exam && !q.after?.includes('data-do="record"') ?
+    '<details><summary>گوش کن و خودت بگو</summary>' + echoDrill(q.audio, 'تمرین شنیدن • ' + UNIT[run.kind].info(run.id).title) + '</details>' : ''
+}
 function runView() {
   if (!run) return home()
   const s = run.steps[run.i], u = UNIT[run.kind].info(run.id)
@@ -60,14 +64,14 @@ function runView() {
   if (run.course && run.results[run.i]) {
     return bar + `<section class="step">${stepHeading(s)}<div class="ask">${s.q.ask}</div>
       <div class="note good">پاسخ ثبت شد • ${STATUS[run.results[run.i]]}
-      <div class="answer">${ar(s.q.a)}</div>${esc(s.q.why)}${s.q.after || ''}</div>
+      <div class="answer">${ar(s.q.a)}</div>${esc(s.q.why)}${s.q.after || ''}${answerVoice(s.q)}</div>
       ${btn('ادامه', 'step', [1], 'primary')}</section>`
   }
   return bar + `<section class="step" id="qbox">${stepHeading(s)}${questionHtml(s.q, run.key + run.i)}</section>`
 }
 function questionHtml(q, seed) {
   let body = ''
-  if (q.audio) body += `<div class="row">${btn('▶ شنیدن', 'hear', [q.audio, 1], 'say')}${btn('آهسته', 'hear', [q.audio, 0.7], 'quiet')}</div>`
+  if (q.audio) body += `<div class="row">${btn('▶ شنیدن', 'hear', [q.audio, state.set.rate], 'say')}${btn('آهسته', 'hear', [q.audio, 0.7], 'quiet')}</div>`
   if (q.opts) body += '<div class="opts">' + mix([q.a, ...q.opts], seed).map(o => btn(esc(o), 'answer', [o], /[\u0600-\u06ff]/.test(o) && q.arabicOpts !== false && q.optAr ? 'opt ar' : 'opt')).join('') + '</div>'
   else if (q.tiles) body += `<div class="slots ar" id="slots" dir="rtl"></div><div class="opts">${mix(q.tiles.map((t, i) => [t, i]), seed).map(([t, i]) => btn(esc(t), 'tile', [t, i], 'opt ar')).join('')}</div>${btn('برگرداندن واژه', 'undoTile', [], 'quiet')} ${btn('پاک کردن', 'untile', [], 'quiet')} ${btn('بررسی', 'answerTiles', [], 'primary')}`
   else body += `<form data-do="answerForm" class="row"><input name="v" aria-label="پاسخ عربی" class="grow ar" dir="rtl" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="پاسخت را به عربی بنویس" required><button class="primary">بررسی</button></form>${keyboard()}`
@@ -176,7 +180,7 @@ actions.answer = v => {
   }
   run.state = 'closed'
   $('#qbox').querySelectorAll('.opts,form,.kb,.foot').forEach(n => n.remove())
-  $('#fb').innerHTML = `<div class="note good">${icon('check')} <b>${STATUS[status]}</b><div class="answer">${ar(q.a)}</div>${q.why ? esc(q.why) : ''}${q.after || ''}</div>${btn('ادامه', 'step', [1], 'primary')}`
+  $('#fb').innerHTML = `<div class="note good">${icon('check')} <b>${STATUS[status]}</b><div class="answer">${ar(q.a)}</div>${q.why ? esc(q.why) : ''}${q.after || ''}${answerVoice(q)}</div>${btn('ادامه', 'step', [1], 'primary')}`
   $('#fb .primary').focus()
 }
 const CAUSES = { meaning: 'معنا را نمی‌دانستم', form: 'شکل واژه', rule: 'قاعدهٔ جمله', sound: 'صدا را اشتباه شنیدم', context: 'موقعیت', persian: 'فارسی گولم زد' }

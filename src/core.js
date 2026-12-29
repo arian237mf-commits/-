@@ -189,33 +189,121 @@ function stopAudio() {
   cancelPlayback?.()
   player = null
 }
-/** Plays bundled ids or absolute URLs; resolves true only if the clip reached its end. */
-function play(id, { rate = state.set.rate, times = 1, from = 0, to = 0 } = {}) {
+function clipRoutes(id) {
+  if (id.startsWith('https://everyayah.com/data/Husary_128kbps/')) {
+    return [id, id.replace('everyayah.com/data/Husary_128', 'mirrors.quranicaudio.com/everyayah/Husary_64'),
+      id.replace('128kbps', '64kbps')]
+  }
+  return [/^(https?|blob|data):/.test(id) ? id : src(id)]
+}
+// The same controls serve lessons, quizzes, saved takes and Quran playback.
+// No seeking here: scored questions require a complete listen.
+function play(id, { rate = state.set.rate, times = 1, from = 0, to = 0, gap = false } = {}) {
+  if (rec) { toast('اول ضبط را تمام کن.'); return Promise.resolve(false) }
+  deck?.media.pause()
   stopFeedback()
   stopAudio()
+  const routes = clipRoutes(id)
+  const bar = $('#clipBar')
+  const count = times
+  bar.innerHTML = '<progress aria-label="پیشرفت پخش"></progress><small role="status"></small>' +
+    btn('مکث', 'clipPause') + btn(rate + '×', 'clipSpeed') + btn('توقف', 'stop', [], 'quiet')
+  const pause = $('[data-do=clipPause]', bar), speed = $('[data-do=clipSpeed]', bar)
+  const label = $('small', bar), meter = $('progress', bar)
+  bar.hidden = false
   return new Promise(done => {
-    const a = (player = new Audio(/^(https?|blob|data):/.test(id) ? id : src(id)))
-    a.preservesPitch = true
-    a.playbackRate = rate
-    let finished = false
+    let a, timer, finished = false, route = 0, rest = false
+    const detach = () => {
+      clearTimeout(timer)
+      a.ontimeupdate = a.onended = a.onerror = a.onplaying = a.onwaiting = a.onpause = null
+      a.pause()
+    }
     const finish = ok => {
       if (finished) return
       finished = true
-      a.ontimeupdate = a.onended = a.onerror = null
-      a.pause()
-      if (player === a) cancelPlayback = null
+      detach()
+      bar.hidden = true
+      cancelPlayback = null
       done(ok)
     }
     cancelPlayback = () => finish(false)
-    const again = () => { if (--times > 0) { a.currentTime = from; a.play().catch(() => finish(false)) } else { a.pause(); finish(true) } }
-    if (from) a.currentTime = from
-    if (to) a.ontimeupdate = () => a.currentTime >= to && again()
-    a.onended = again
-    a.onerror = () => { toast(navigator.onLine === false && /^http/.test(id) ? 'این صوت به اینترنت نیاز دارد.' : 'صوت پخش نشد.', 'missingAudio'); finish(false) }
-    a.play().catch(e => { if (finished) return; if (e.name !== 'AbortError') toast('مرورگر اجازهٔ پخش نداد. دوباره بزن.'); finish(false) })
+    function failed(error) {
+      if (finished || error?.name === 'AbortError') return
+      if (error?.name === 'NotAllowedError') {
+        toast('برای اجازهٔ پخش، دوباره روی دکمهٔ شنیدن بزن.')
+      } else if (route + 1 < routes.length && navigator.onLine) {
+        detach()
+        route++
+        return start()
+      } else {
+        toast(routes.length > 1 ? 'تلاوت برخط در دسترس نیست. اتصال یا پیوند آیه را بررسی کن.' :
+          'صدا خوانده نشد. دوباره بزن یا نسخهٔ تک‌فایلی را باز کن.', 'missingAudio')
+      }
+      finish(false)
+    }
+    function wait() {
+      clearTimeout(timer)
+      label.textContent = route ? 'مسیر جایگزین…' : 'دریافت…'
+      timer = setTimeout(() => failed(), 20000)
+    }
+    function resume() {
+      const current = a
+      wait()
+      a.play().catch(e => { if (current === a) failed(e) })
+    }
+    function again() {
+      if (rest || finished) return
+      if (--times <= 0) return finish(true)
+      rest = true
+      a.pause()
+      clearTimeout(timer)
+      const repeat = () => {
+        rest = false
+        pause.disabled = false
+        a.currentTime = from
+        resume()
+      }
+      if (!gap) return repeat()
+      pause.disabled = true
+      label.textContent = 'نوبت تو'
+      timer = setTimeout(repeat, clamp(1000 * a.duration / rate, 1400, 10000))
+    }
+    function start() {
+      a = player = new Audio(routes[route])
+      a.preservesPitch = true
+      a.defaultPlaybackRate = a.playbackRate = rate
+      a.onended = again
+      a.onerror = failed
+      a.onwaiting = () => { if (!a.paused) wait() }
+      a.onpause = () => {
+        if (rest || !a.paused || a.ended || a.error) return
+        clearTimeout(timer)
+        pause.textContent = 'ادامه'
+        label.textContent = 'مکث'
+      }
+      a.onplaying = () => {
+        clearTimeout(timer)
+        pause.textContent = 'مکث'
+        label.textContent = count > 1 ? 'دور ' + fa(count - times + 1) + ' از ' + fa(count) : 'پخش'
+      }
+      a.ontimeupdate = () => {
+        if (a.duration) meter.value = a.currentTime / a.duration
+        if (to && a.currentTime >= to) again()
+      }
+      if (from) a.currentTime = from
+      resume()
+    }
+    actions.clipPause = () => { if (!finished && !rest) a.paused ? resume() : a.pause() }
+    actions.clipSpeed = () => {
+      if (finished) return
+      rate = rate === 1 ? .7 : rate === .7 ? .85 : 1
+      a.playbackRate = rate
+      speed.textContent = rate + '×'
+    }
+    start()
   })
 }
-
+addEventListener('pagehide', stopAudio)
 /* ---------- tiny UI helpers ---------- */
 let toastTimer
 function toast(m, illustration) {
