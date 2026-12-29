@@ -36,7 +36,15 @@ with sync_playwright() as pw:
               g.text,...g.tab.flat(2),lessonCases.get(id).model]:[...g.models.map(m=>m.parts.join('')),parsingContrasts[id]?.[0]||'']).map(answerKey)
             if(['L4','L5'].includes(g.level) && kind==='syntax') check(parsingContrasts[id],id+' missing contrast')
             const seen=new Set()
-            const fresh=q=>check(!examples.some(e=>e.includes(answerKey(q.a))),q.c+' appeared in teaching '+q.a)
+            const excerpt=document.createElement('div')
+            excerpt.innerHTML=kind==='gram'?workshopWitness(id):syntaxWitness(id)
+            const witness=answerKey(excerpt.textContent)
+            const fresh=q=>{
+              check(!examples.some(e=>e.includes(answerKey(q.a))),q.c+' appeared in teaching '+q.a)
+              for(const key of q.writing.keys) {
+                check(!witness.includes(answerKey(key.text)),q.c+' appeared in witness '+key.text)
+              }
+            }
             for(const {q} of steps) if(q) {
               stats.practice++
               if(q.writing?.goal==='marks')stats.marked++
@@ -47,16 +55,18 @@ with sync_playwright() as pw:
             const apply=steps.find(s=>s.q?.c==='compose:'+kind+':'+id)?.q
             check(apply?.writing,kind+id+' lacks production')
             fresh(apply)
-            for(const turn of (kind==='gram'?[0,1]:[0])) {
+            for(const turn of [0,1]) {
               const q=sourceTask(kind,id,turn)
               verify(q)
               fresh(q)
               check(!seen.has(answerKey(q.a))&&q.writing&&q.c.startsWith('assess:'),q.c+' leak')
               check(restoreQuestion(q).q.a===q.a,q.c+' resume')
               seen.add(answerKey(q.a))
+              check(sourceTask(kind,id,turn+2).a===q.a,q.c+' rotation')
               stats.tests++
             }
           }
+          check(stats.practice===678 && stats.tests===336,'missing or displaced slot '+JSON.stringify(stats))
           check(Object.keys(endingTasks).length===24 && stats.marked===212,'required marks')
           check(UNIT.gram.steps('24',0).some(s=>s.q?.c==='g:24:2'),'meaning question unreachable')
           const meaning=askGram(topicData('gram','24'),2,0), form=goalQuestion('case')

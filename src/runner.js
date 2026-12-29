@@ -67,7 +67,7 @@ function runView() {
   if (run.course && run.results[run.i]) {
     return bar + `<section class="step">${stepHeading(s)}<div class="ask">${s.q.ask}</div>
       <div class="note good">پاسخ ثبت شد • ${STATUS[run.results[run.i]]}
-      <div class="answer">${ar(s.q.a)}</div>${esc(s.q.why)}${s.q.after || ''}${answerVoice(s.q)}</div>
+      <div class="answer">${modelAnswers(s.q)}</div>${esc(s.q.why)}${s.q.after || ''}${answerVoice(s.q)}</div>
       ${grammarNext()}</section>`
   }
   return bar + `<section class="step" id="qbox">${stepHeading(s)}${questionHtml(s.q, run.key + run.i)}</section>`
@@ -162,7 +162,8 @@ actions.answer = v => {
   if (run.state === 'closed' || run.results[run.i]) return
   if (!String(v).trim()) return toast('اول پاسخت را وارد کن.')
   if (q.audio && q.k === 'L' && !run.heard) return toast('اول صدا را تا آخر گوش کن.')
-  const ok = correct(q, v)
+  const problem=q.writing ? writingIssue(q,v) : ''
+  const ok = q.writing ? !problem : correct(q, v)
   if (q.exam) return submitQuiz(q, v, ok ? 'solo' : 'wrong')
   feedbackSound(ok ? 'right' : 'retry')
   if (!ok && run.course) (state.attempts[run.key].errors ||= {})[run.i] = true
@@ -173,21 +174,24 @@ actions.answer = v => {
   }
   record(q.c, q.k, status, q.a, v, q.extra)
   if (!ok) {
+    // On the first attempt locate the problem without giving away the solution.
+    const tip=q.misconceptions?.find(([answer])=>answer===v)?.[1] ||
+      (q.writing && !run.missed ? 'ابتدا نشانه را بررسی کن. برای توضیح کامل از راهنما کمک بگیر.' : q.why)
     run.missed = true
     $$('#qbox .opt').forEach(b => b.textContent === v && (b.disabled = true))
-    $('#fb').innerHTML = `<div class="note bad">${icon('retry')} <b>یک بار دیگر امتحان کن.</b> ${q.why ? esc(q.why) : ''}<br><small>کجا گیر کردی؟</small> <span class="row">${Object.entries(CAUSES).map(([k, t]) => btn(t, 'cause', [k], 'chip')).join('')}</span></div>`
+    $('#fb').innerHTML = `<div class="note bad">${icon('retry')} <b>یک بار دیگر امتحان کن.</b> ${tip ? esc(tip) : ''}<br><small>کجا گیر کردی؟</small> <span class="row">${Object.entries(CAUSES).map(([k, t]) => btn(t, 'cause', [k], 'chip')).join('')}</span></div>`
     if (q.tiles) actions.untile()
     if (!q.opts) {
       const left = answerKey(v).split(' '), right = answerKey(q.a).split(' ')
       const index = right.findIndex((word, i) => left[i] !== word)
-      const msg = q.writing ? writingIssue(q,v) : index < 0 ? 'در انتهای پاسخ واژهٔ اضافه هست.' : 'واژهٔ ' + fa(index + 1) + ' را دوباره بررسی کن.'
-      $('#fb').insertAdjacentHTML('afterbegin', '<p>' + msg + '</p>')
+      const msg = q.writing ? problem : index < 0 ? 'در انتهای پاسخ واژهٔ اضافه هست.' : 'واژهٔ ' + fa(index + 1) + ' را دوباره بررسی کن.'
+      $('#fb').insertAdjacentHTML('afterbegin', '<p>' + esc(msg) + '</p>')
     }
     return
   }
   run.state = 'closed'
   $('#qbox').querySelectorAll('.opts,form,.kb,.foot,.mark-pad').forEach(n => n.remove())
-  $('#fb').innerHTML = `<div class="note good">${icon('check')} <b>${STATUS[status]}</b><div class="answer">${ar(q.a)}</div>${q.why ? esc(q.why) : ''}${q.after || ''}${answerVoice(q)}</div>${grammarNext()}`
+  $('#fb').innerHTML = `<div class="note good">${icon('check')} <b>${STATUS[status]}</b><div class="answer">${modelAnswers(q)}</div>${q.why ? esc(q.why) : ''}${q.after || ''}${answerVoice(q)}</div>${grammarNext()}`
   $('#fb .primary').focus()
 }
 const CAUSES = { meaning: 'معنا را نمی‌دانستم', form: 'شکل واژه', rule: 'قاعدهٔ جمله', sound: 'صدا را اشتباه شنیدم', context: 'موقعیت', persian: 'فارسی گولم زد' }

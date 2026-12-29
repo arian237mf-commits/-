@@ -108,11 +108,11 @@ function grammarWorkshop(g, round) {
     for (const t of tasks) if (types.includes(t.type)) steps.push({ title, q: t.q })
   }
   const examples = g.ex.map(([text, faText, ref]) => '<div class="line">' +
-    (ref ? '<small>شاهد قرآنی • ' + esc(ref) + '</small>' : '') +
+    verseLink(ref) +
     ar(text) + translit(text) + '<span>' + esc(faText) + '</span></div>').join('')
   add(['G', 'R'], 'معنا و ساخت را تشخیص بده')
   steps.push({ title: 'قاعده در جمله', html: '<p>' + esc(g.text) + '</p>' +
-    examples + (g.tab.length ? '<details><summary>جدول و الگوهای بیشتر</summary>' +
+    examples + workshopWitness(g.id) + (g.tab.length ? '<details><summary>جدول و الگوهای بیشتر</summary>' +
       g.tab.map(gramTable).join('') + '</details>' : '') })
   add(['parse', 'ending'], 'نقش و حرکت را پیدا کن')
   add(['fix'], 'اشتباه را پیدا کن')

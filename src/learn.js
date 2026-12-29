@@ -10,7 +10,14 @@ function examResult() {
   for (const x of run.exam) { if (x.status === 'flawed' && run.kind !== 'checkpoint') continue; const s = (by[x.q.k] ||= [0, 0]); s[1]++; x.ok && s[0]++ }
   return by
 }
-const answers = () => '<details><summary>پاسخ‌ها</summary>' + run.exam.map(x => '<div class="line">' + x.q.ask + '<p>' + (x.status === 'flawed' ? 'گزارش اشکال' : x.ok ? '✓' : '✕ پاسخ تو: ' + esc(x.v || 'نمی‌دانم')) + '</p>' + ar(x.q.a) + '<small>' + esc(x.q.why || '') + '</small></div>').join('') + '</details>'
+const answers = () => '<details><summary>پاسخ‌ها</summary>' + run.exam.map(x => {
+  const q=x.q, practice=!x.ok && x.status!=='flawed' && grammarRepair(q.c)
+  const detail=practice && x.v ? '<p>'+esc(writingIssue(q,x.v))+'</p>' : ''
+  const link=practice ? btn('مرور قاعده و تمرین دیگر','go',['gram','g'+topicParent(...practice.c.split(':').slice(1))],'quiet') : ''
+  const keys=modelAnswers(q)
+  return '<div class="line">'+q.ask+'<p>'+(x.status==='flawed'?'گزارش اشکال':x.ok?'✓':'✕ پاسخ تو: '+esc(x.v||'نمی‌دانم'))+
+    '</p>'+detail+keys+'<small>'+esc(q.why||'')+'</small>'+link+'</div>'
+}).join('') + '</details>'
 const table = by => '<table><tr><th>مهارت</th><th>درست</th><th>پرسش</th></tr>' + Object.entries(by).map(([k, s]) => '<tr><td>' + SKILLS[k] + '</td><td>' + fa(s[0]) + '</td><td>' + fa(s[1]) + '</td></tr>').join('') + '</table>'
 
 const gramAt = lev => C.gram.filter(g => g.level === lev)
@@ -135,6 +142,10 @@ function family(c) {
   const p = c.split(':')
   if (p[0] === 'assess') return null
   if (p[0] === 'compose') {
+    if(p[1]==='clinic') {
+      const item=clinics[p[2]?.split('.')[0]]
+      return item ? [item.title,c.split('.')[0]] : null
+    }
     if(p[1]==='marks') return [markingLabs[+p[2].split('.')[0]][0],c.split('.')[0]]
     if(p[1]==='bridge') return ['سه مسیر • '+registerPaths[+p[2].split('.')[0]].name,c.split('.').slice(0,1).join('')]
     return family((p[1]==='syntax'?'syntax:':'g:')+(p[1]==='past'?'9':p[1]==='target'?'24':p[2]))
@@ -154,18 +165,34 @@ function family(c) {
   if (p[0] === 'g') { const g = C.gram.find(x => x.id === p[1]); return g && ['دستور: ' + g.title, 'g:' + g.id] }
   return { study: ['مقایسهٔ شواهد', 'study'], p: ['تقابل صدای ' + p[1], 'p:' + p[1]], h: ['شنیدن گفتار آزاد', 'h'], d: ['شنیدن و ساختن جملهٔ بغدادی', 'd'], v: ['واژهٔ بغدادی', 'v'], w: ['روخوانی واژه', 'w'], q: ['واژهٔ قرآنی', 'q'], r: ['ریشه و وزن', 'r'], m: ['صرف فعل', 'm'], t: ['فهم متن', 't'], b: ['مقایسهٔ گونه‌ها', 'b'], j: ['تجوید', 'j'], z: ['تغییر جمله', 'z'] }[p[0]] || null
 }
+// Keep held-out prompts out of review. A missed test item opens its sibling
+// production task, and only a later unaided success closes the gap.
+function grammarRepair(c) {
+  if(!c.startsWith('assess:')) return
+  const [,kind,id]=c.split(':')
+  if(!['syntax','gram'].includes(kind)) return
+  if(!(kind==='gram'?lessonCases:miniCases).has(id)) return
+  return newCase(kind,id)
+}
+function pendingExamItems() {
+  return new Set(Object.values(state.quizzes).filter(d=>d.responses.length<d.questions.length)
+    .flatMap(d=>d.questions.map(q=>q.c)))
+}
 function weakSpots() {
-  const F = {}
+  const F = {}, pending=pendingExamItems()
   for (const e of state.log) {
     if (!['solo', 'helped', 'fixed', 'wrong'].includes(e.s)) continue
-    if (!hasReviewAudio(e.c + '#' + e.k)) continue
-    if (e.noCard && !attempt(() => askCard(e.c + '#' + e.k))) continue
-    const f = family(e.c); if (!f) continue
+    if(pending.has(e.c)) continue
+    const sibling=grammarRepair(e.c)
+    const c=sibling?.c || e.c, key=c+'#'+(sibling?.k || e.k)
+    if (!hasReviewAudio(key)) continue
+    if (e.noCard && !sibling && !attempt(() => askCard(key))) continue
+    const f = family(c); if (!f) continue
     const x = (F[f[1]] ||= { key: f[1], name: f[0], wrong: 0, all: 0, open: {}, why: {} })
     x.all++
-    if (e.s === 'wrong') { x.wrong++; x.open[e.c + '#' + e.k] = e.t }
+    if (e.s === 'wrong') { x.wrong++; x.open[key] = e.t }
     // An unaided answer on a later day closes the gap; fixing it right away does not.
-    else if (e.s === 'solo' && e.t - (x.open[e.c + '#' + e.k] ?? e.t) >= DAY) delete x.open[e.c + '#' + e.k]
+    else if (e.s === 'solo' && e.t - (x.open[key] ?? e.t) >= DAY) delete x.open[key]
     if (e.why) x.why[e.why] = (x.why[e.why] || 0) + 1
   }
   return Object.values(F).filter(x => Object.keys(x.open).length).sort((a, b) => (b.wrong + 1) / (b.all + 4) - (a.wrong + 1) / (a.all + 4))

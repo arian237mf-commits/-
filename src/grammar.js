@@ -83,7 +83,12 @@ function findVerb(value) {
   return /^[ء-غف-ي]{3}$/.test(word) ? [word,1] : null
 }
 
-const primer = '<p>در «الطَّالِبُ فِي الْبَيْتِ» دو اسم و یک حرفِ رابطه داریم. خبر می‌تواند یک عبارت مثل «في البيت» باشد. در «جَلَسَ الطَّالِبُ» فعل به نشستن در گذشته اشاره می‌کند. اول بپرس جمله دربارهٔ کیست و چه چیزی را می‌گوید.</p>'
+const primer = '<h3>قبل از اولین تمرین</h3>' +
+  '<p>در «باغ زیباست» باغ چیزی است که درباره‌اش حرف می‌زنی و زیبا خبری است که می‌دهی. در عربی به اولی مبتدا و به دومی خبر می‌گویند. در '+ar('الْبُسْتَانُ جَمِيلٌ')+' روی نون یک ضمه و روی لام دو ضمه می‌بینی. دومی را در وصل «ـُن» بخوان.</p>'+
+  '<p>اسمِ معمولی زیر را دنبال کن. با تغییر کارش در جمله، علامت آخرش هم عوض می‌شود. به این تغییر، اعراب می‌گویند.</p>'+
+  gramTable([['جمله','معنی','چرا؟'],['الْقَلَمُ هُنَا','قلم اینجاست','مبتدا، رفع با ـُ'],['أَخَذْتُ الْقَلَمَ','قلم را گرفتم','مفعول، نصب با ـَ'],['كَتَبْتُ بِالْقَلَمِ','با قلم نوشتم','پس از بِـ، جر با ـِ']])+
+  '<p>در این درس فقط رفع لازم است. در سؤال‌های علامت‌دار، بعد از تایپ حرف آخر، روی «ضمه» یا «تنوین ضم» بزن. برای نکرهٔ معمولی مثل بُسْتَانٌ تنوین می‌گذاری. با «ال» تنوین نمی‌آید. هنگام مکث روی آخر جمله ممکن است این حرکت شنیده نشود. در تمرین، خواندن پیوسته را می‌نویسی.</p>'+
+  '<p>در «الطَّالِبُ فِي الْبَيْتِ» دو اسم و یک حرفِ رابطه داریم. خبر می‌تواند یک عبارت مثل «في البيت» باشد. در «جَلَسَ الطَّالِبُ» فعل به نشستن در گذشته اشاره می‌کند. اول بپرس جمله دربارهٔ کیست و چه چیزی را می‌گوید.</p>'
 const simplePairs = [
   ['ماضی و مضارع','نمونه','معنی'],
   ['فَعَلَ يَفْعُلُ','كَتَبَ يَكْتُبُ','نوشت'],
@@ -116,10 +121,14 @@ UNIT.focus = {
   layout:3, track:'form', min:4, ids:()=>[], owns:()=>false,
   info(id) {
     const [mode,x,f,t] = id.split('.')
+    if(mode==='c') return {title:clinics[x].title}
+    if(mode==='p') return {title:topicData(x,f).title}
     return {title:mode==='e'?markingLabs[+x][0]:mode==='b'?registerPaths[+x].name:mode==='v' ? drillTenses[t] + ' • ' + inflect(x,+f,'past','3MS') : 'مرور دستور • نوبت ' + fa(+f+1)}
   },
   steps(id,round=0,legacy=false) {
     const [mode,x,f,t] = id.split('.')
+    if (mode==='c') return clinicSteps(x)
+    if (mode==='p') return retrySteps(x,f)
     if (mode==='v') return conjugationSteps(x,+f,t,round,legacy)
     if (mode==='e') return labSteps(+x)
     if (mode==='b') return bridgeSteps(+x)
@@ -135,6 +144,7 @@ function grammarReturn(key) {
   if (k==='syntax'||k==='gram') return btn('جزوه و تمرین‌های همین مبحث','go',['gram','g'+topicParent(k,id)],'quiet')
   if (k!=='focus') return ''
   const [mode,x,f] = id.split('.')
+  if(mode==='c'||mode==='p') return btn('بازگشت به دستور','go',['gram'])
   if(mode==='e') return btn('مرور حرکت‌ها','go',['gram'])
   if(mode==='b') return btn('مهارت‌های مشترک','go',['gram'])
   return mode==='v' ? btn('بازگشت به جدول','openVerb',[x,+f]) : btn('بازگشت به مرور','go',['gram',x])
@@ -154,16 +164,22 @@ function topicExtras(g) {
   if (g.id==='24') return btn('تمرین گفتن زمان قرار','go',['clock'])
   return ''
 }
+function verseLink(ref) {
+  if(!ref) return ''
+  const [s,a]=ref.split(':').map(Number)
+  return ' <small>• قرآن، '+esc(SURA[s-1])+'، آیهٔ '+fa(a)+' • رسم آموزشی</small> '+
+    btn('آیه در بافت','go',['quran',ref],'chip')
+}
 function topicSheet(g) {
   const w = g.work
   const solution = (prompt,answer,why) => '<div class="line"><div>' + prompt + '</div><details><summary>پاسخ و دلیل</summary><b>' +
     esc(answer) + '</b><p>' + esc(why) + '</p></details></div>'
   return '<article id="topic-'+g.id+'" class="card"><small>' + g.level + ' • ' + g.ch + '</small><h2>' + esc(g.title) + '</h2><p class="mission">' + esc(w.goal) +
     '</p><div class="model">' + ar(w.model,'focus-word') + esc(w.meaning) + '</div><p>' + esc(w.cue) + '</p><p>' + esc(g.text) +
-    '</p>' + scenarioModel(g) + bridgeButtons(g.id) + g.tab.map(gramTable).join('') + topicExtras(g) +
+    '</p>' + scenarioModel(g) + clinicButtons(g.id) + bridgeButtons(g.id) + g.tab.map(gramTable).join('') + topicExtras(g) +
     (g.id==='9'?pastBlocks.map((b,i)=>'<section><h3>'+esc(b[0])+'</h3>'+pastExplanation(b,i)+b.slice(4).map(t=>selfCheck(writing('',...t))).join('')+'</section>').join(''):'') + '<h3>نمونه‌ها و تحلیل</h3>' +
-    g.ex.map(([text,faText,ref])=>'<div class="line">' + ar(text) + ' • ' + esc(faText) + (ref?' • '+esc(ref):'') + '</div>').join('') +
-    '<p>فصیح • ' + ar(w.standard) + '</p><p>' + esc(w.analysis) + '</p><p>عراقی • ' + ar(w.iraqi) + '</p><p>' + esc(w.note) + '</p>' +
+    g.ex.map(([text,faText,ref])=>'<div class="line">' + ar(text) + ' • ' + esc(faText) + verseLink(ref) + '</div>').join('') +
+    workshopWitness(g.id) + '<p>فصیح • ' + ar(w.standard) + '</p><p>' + esc(w.analysis) + '</p><p>عراقی • ' + ar(w.iraqi) + '</p><p>' + esc(w.note) + '</p>' +
     '<h3>تمرین نوشتاری</h3>' + selfCheck(newCase('gram',g.id)) + (g.id==='24'?selfCheck(goalQuestion('case')):'') + '<h3>خودآزمایی</h3>' + g.q.flatMap((q,i)=>{
       if (!['parse','ending','fix','transfer','build'].includes(q.t) && q.k!=='W') return []
       const item = askGram(g,i,0)
@@ -174,7 +190,10 @@ function topicSheet(g) {
       '<p><b>نوبت تو</b> • '+esc(s.task)+'</p>' + unitRow('syntax',s.id,'تمرین با بازخورد') + '</section>').join('') + '</article>'
 }
 const grammarSources = () => '<details class="card"><summary>منابع و حدود پوشش</summary><p>توضیحات و تمرین‌ها تألیفی‌اند. این منابع برای مقایسهٔ سرفصل‌ها و بررسی نمونه‌ها به کار رفته‌اند. تحلیل‌های نحوی همیشه یگانه نیستند.</p>' +
-  [['https://ar.wikisource.org/wiki/الآجرومية_في_قواعد_علم_العربية','آجرومیه • اقسام کلام، اعراب، عوامل و توابع'],
+  [['https://chss.ksu.edu.sa/chss-ltc/accusative-tanwin','دانشگاه ملک سعود • رسم تنوین فتح'],
+   ['https://www.cambridge.org/core/books/reference-grammar-of-modern-standard-arabic/207FA6CB610D541184C4B8CB10A4084A','رایدینگ • نقشهٔ دستور فصیح امروز، به‌ویژه فصل‌های ۷، ۸، ۱۰ و ۱۴'],
+   ['https://linguistlist.org/issues/15/1366/','معرفی دستور عراقی اروین • مرجع پیشنهادی برای مقایسهٔ تاریخی گفتار بغداد'],
+   ['https://ar.wikisource.org/wiki/الآجرومية_في_قواعد_علم_العربية','آجرومیه • اقسام کلام، اعراب، عوامل و توابع'],
    ['https://ar.wikisource.org/wiki/ألفية_ابن_مالك','بخش‌های موجود از الفیهٔ ابن مالک • تفضیل، مقاربه و اسم فاعل'],
    ['https://corpus.quran.com/documentation/number.jsp','پیکرهٔ عربی قرآن • عدد و معدود'],
    ['https://corpus.quran.com/documentation/condition.jsp','پیکرهٔ عربی قرآن • شرط و جواب'],
@@ -196,7 +215,7 @@ function grammarHub(arg) {
     '<p>راهنمای مطالعه و خودآزمایی برای فارسی‌زبانان</p><p>اول نمونه را بخوان و با ترجمه مقایسه کن. پاسخ‌ها را بپوشان، یک مثال تازه بساز و بعد دلیل هر انتخاب را بررسی کن. سطح کنار هر تمرین نشان می‌دهد چه زمانی به آن برگردی.</p>' +
     '<div class="contents">'+chapterNames.map(ch=>'<section><h2>'+ch+'</h2>'+C.gram.filter(g=>g.ch===ch).map(g=>
       '<a href="#topic-'+g.id+'">'+esc(g.title)+'</a>').join('')+'</section>').join('')+'</div></section>' +
-    chapterNames.map(ch=>C.gram.filter(g=>g.ch===ch).map(topicSheet).join('')).join('') + labNotes() + '<section class="references"><h2>منابع مقایسه</h2>'+grammarSources()+'</section></div>'
+    chapterNames.map(ch=>C.gram.filter(g=>g.ch===ch).map(topicSheet).join('')).join('') + labNotes() + clinicNotes() + '<section class="references"><h2>منابع مقایسه</h2>'+grammarSources()+'</section></div>'
   const sheets = C.gram.filter(g=>arg==='g'+g.id || arg==='ch'+chapterNames.indexOf(g.ch))
   if (sheets.length) return '<div class="row">' + btn('همهٔ درس‌ها','go',['gram'],'quiet') + btn('چاپ جزوه یا ذخیرهٔ PDF','printGrammar') +
     '</div><h1>جزوهٔ ' + esc(sheets.length===1?sheets[0].title:sheets[0].ch) + '</h1>' +
@@ -206,6 +225,7 @@ function grammarHub(arg) {
   return btn('بازگشت به تمرین‌ها','go',['practice'],'quiet') + '<h1>دستور زبان</h1>' +
     '<p>هر بار یک نکته را بخوان و با یک جملهٔ تازه امتحانش کن. در کارگاه‌ها می‌توانی بعد از هر بخش توقف کنی. جای تو و پاسخ‌هایت ذخیره می‌شوند.</p>' +
     (next?'<div class="card"><small>گام بعد در دستور</small>'+unitRow(...next,topicData(...next).level)+'</div>':'') +
+    grammarPanel() +
     '<details class="card"><summary>کدام حرکت را باید بنویسم؟</summary><p>در تمرین نوشتاری، زیر سؤال محل علامت‌های الزامی آمده است. حرکت را بعد از حرف بگذار. در «سؤالٌ» تنوین را روی لام بگذار. حرکت‌های دیگر اختیاری‌اند و اگر بنویسی بررسی می‌شوند. اگر درخواست با «عند» است، همان ساخت را بساز. در پرسش معنایی چند جواب مشخص پذیرفته می‌شود. در بغدادی اعراب پایانی لازم نیست.</p><p>در آزمون‌های دستور، مسئله و پاسخ جداست. توضیح آزاد را با ملاک‌های پایان تمرین خودت بسنج.</p></details>' +
     '<div class="row">'+btn('کارگاه ماضی','open',['gram','9'])+btn('جزوهٔ ماضی','go',['gram','g9'])+btn('صرف فعل','openVerb',['كتب',1])+btn('معنی ده باب','go',['gram','g15'])+btn('معتل‌ها','go',['gram','g18'])+'</div>' +
     '<h2>مرور حرکت‌ها در جمله</h2><div class="row">'+markingLabs.map(([name],i)=>focusButton('e.'+i,name)).join('')+'</div>'+

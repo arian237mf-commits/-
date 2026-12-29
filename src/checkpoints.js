@@ -99,7 +99,15 @@ function checkQuestions(t, round, review = false) {
 function checkpointSteps(topic, round, draft) {
   const steps = checkQuestions(topic, round)
   if (!draft) return steps
-  const pending = [...steps]
+  // Older odd-round drafts used the first syntax variant. Keep those prompts
+  // (including unanswered ones) when resuming an existing test.
+  const original = new Set(draft.questions.map(q=>q.c))
+  const pending = steps.map(s=>{
+    const [,kind,id,variant]=s.q.c.split(':')
+    if(kind==='syntax' && variant==='1' && original.has('assess:syntax:'+id))
+      return examStep(sourceTask(kind,id,0),s.title)
+    return s
+  })
   const answered = [], responses = []
   draft.responses.forEach((response, i) => {
     const saved = draft.questions[i]

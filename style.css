@@ -624,7 +624,9 @@ body[data-view=lab] select[data-change=vform] { width:100%; max-width:100% }
   .handout .book-index a { color:#202d29; text-decoration:none }
   .handout .book-index .contents { columns:2; line-height:1.85 }
   .handout .book-index h2 { font-size:14pt; color:#175144 }
-  .handout .subtopic { break-inside:avoid; margin-top:.7rem }
+  .handout .subtopic { margin-top:.7rem; border-top:1px solid #c5d5cd; padding-top:.35rem }
+  .handout .subtopic h3 { break-after:avoid }
+  .handout p { orphans:2; widows:2 }
   .handout article h2, .handout .subtopic h3 { color:#175144; margin:.4rem 0 }
   .handout .model, .handout .line, .handout details, .handout .mission { padding:.28rem .5rem; margin:.25rem 0 }
   .handout details.card:has(.item) { display:none }

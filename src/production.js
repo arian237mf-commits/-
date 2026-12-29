@@ -23,7 +23,9 @@ function markedKey(s) {
   return {words,required,text:words.map(x=>x.join('')).join(' ')}
 }
 function writingIssue(q,v) {
-  const words=spellWords(v)
+  // The fatḥatan of a final support alif may be typed on either side of it.
+  // Normalise only this pair, keeping duplicate/incompatible marks for rejection.
+  const words=spellWords(v).map(w=>w.replace(/([^\p{M}][ّ]?)اً$/u,'$1ًا').normalize('NFC'))
   const entries=q.writing.keys
   if (q.writing.goal==='iraqi') return entries.some(k=>answerKey(k.text)===answerKey(v))?'':'پیام را با عبارت بغدادی خواسته‌شده بنویس. حرکت‌گذاری لازم نیست.'
   let mismatch=0, issue=''
@@ -67,6 +69,8 @@ function writing(c,cue,key,why,goal='form',skill='W') {
 function newCase(kind,id,test=false,round=0) {
   const g=kind==='gram', item=g?lessonCases.get(id):miniCases.get(id)
   const iraqi=g ? ['36','37','38','39'].includes(id) : ['iraqneg','iraqlink','iraqtime'].includes(id) || id==='register'&&!test
+  if(test && !g && round%2===1)
+    return writing('assess:syntax:'+id+':1',...syntaxExams.get(id),iraqi?'iraqi':'form',iraqi?'W':'G')
   if(test && g && round%2===1) return writing('assess:gram:'+id+':1',...alternateExams.get(id),iraqi?'iraqi':'form')
   return writing((test?'assess':'compose')+':'+kind+':'+id,test?item.test:item.cue,test?item.key:item.answer,
     g?(test?item.reason:item.feedback):topicData(kind,id).note,iraqi?'iraqi':'form',!g&&!iraqi?'G':'W')
@@ -75,9 +79,12 @@ function scenarioModel(g) {
   const x=lessonCases.get(g.id)
   return '<h3>'+esc(x.problem)+'</h3><div class="model">'+ar(x.model,'focus-word')+'</div><p>'+esc(x.why)+'</p>'
 }
+function modelAnswers(q) {
+  return q.writing ? [...new Set(q.writing.keys.map(k=>k.text))].map(a=>ar(a)).join(' / ') : ar(q.a)
+}
 function selfCheck(q) {
-  return '<div class="line">'+q.ask+'<details><summary>پاسخ و دلیل</summary>'+ar(q.a)+
-    (q.also||[]).map(a=>' / '+ar(a)).join('')+'<p>'+esc(q.why)+'</p></details></div>'
+  return '<div class="line">'+q.ask+'<details><summary>پاسخ و دلیل</summary>'+modelAnswers(q)+
+    '<p>'+esc(q.why)+'</p></details></div>'
 }
 function goalQuestion(id) {
   if(id==='meaning') return writing('g:24:2','فصیح، در دو کلمه بگو «پرسشی دارم». از سؤال استفاده کن. عندي، لدي یا لي پذیرفته‌اند.',
@@ -87,6 +94,7 @@ function goalQuestion(id) {
 }
 function skillCard(c) {
   const [,kind,id]=c.split(':')
+  if(kind==='clinic') return clinicQuestion(id)
   if(kind==='marks') return labQuestion(id)
   if(kind==='target') return goalQuestion(id)
   if(kind==='past') return pastProduction(+id)
@@ -95,14 +103,14 @@ function skillCard(c) {
 }
 function parsingContrast(id) {
   const pair=parsingContrasts[id]
-  if (!pair) return ''
+  if (!pair) return syntaxWitness(id)
   return '<h3>اگر ساخت را تغییر بدهم چه می‌شود؟</h3>'+ar(pair[0],'focus-word')+
     '<p>قبل از خواندن تحلیل، عامل و نقش را پیدا کن و تفاوت معنی را به فارسی توضیح بده.</p>'+
-    '<details><summary>مقایسه با تحلیل</summary><p>'+esc(pair[1])+'</p></details>'
+    '<details><summary>مقایسه با تحلیل</summary><p>'+esc(pair[1])+'</p></details>'+syntaxWitness(id)
 }
 function miniWorkshop(item, round) {
   const steps=contrastSteps(item,round,'syntax')
-  steps[2].html+=parsingContrast(item.id)
+  steps[2].html+=parsingContrast(item.id)+linkedLessons('syntax:'+item.id)
   // Only the unfamiliar example is used for comprehension. Both then become worked examples.
   const apply=steps.find(s=>s.q?.c.endsWith(':apply'))
   return [steps[0],steps[1],steps[2],{...apply,title:'تمرین هدایت‌شده در بافت دیگر'},
@@ -124,7 +132,7 @@ function guidedWorkshop(g,round) {
   }
   if (g.id==='24') output.push({title:'اعراب در یک ساخت مشخص',q:goalQuestion('case')})
   output.push({title:'در موقعیتی دیگر بنویس',q:newCase('gram',g.id)}, old.at(-1))
-  output.at(-1).html += bridgeButtons(g.id)
+  output.at(-1).html += clinicButtons(g.id) + bridgeButtons(g.id)
   return pace(output)
 }
 function pace(steps) {
