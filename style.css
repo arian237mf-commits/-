@@ -596,3 +596,42 @@ body:has(.spread) { --main:var(--mint); --deep:var(--success) }
   body:not(.running):has(#clipBar:not([hidden])) main { padding-bottom:10rem }
 }
 #clipBar:not([hidden]) + #toast { z-index:51; bottom:10rem; pointer-events:none }
+.clock-form input, .clock-form button.line { display:block; width:100%; margin:.5rem 0 }
+.handout .subtopic { border-top:1px solid var(--line); margin-top:1.5rem }
+body[data-view=gram] .item small .chip { font-size:inherit; white-space:normal }
+body[data-view=lab] select[data-change=vform] { width:100%; max-width:100% }
+@media print {
+  body:has(.handout) { background:white; color:black; --ink:black; --main:black; --card:white; --bg:white }
+  body:has(.handout) > :not(main), main:has(.handout) > :not(.handout,h1), .handout :is(button,.item,summary) { display:none !important }
+  .handout .bab-card button { display:inline !important; color:black; background:none; border:none; padding:0 }
+  .handout .card { border:none; box-shadow:none; padding:0 }
+  .handout article + article { break-before:page }
+  .handout .tablewrap { overflow:visible }
+  .handout table { font-size:10pt; min-width:0 }
+  .handout :is(.model,.line,tr) { break-inside:avoid }
+  .handout :is(h2,h3) { break-after:avoid }
+}
+.handout article { scroll-margin-block-start:5rem }
+.contents { columns:2; column-gap:1.75rem }
+.contents section { break-inside:avoid }
+.contents a { display:block }
+.book-index h2 { margin:.6rem 0 0 }
+@media print {
+  body:has(.handout) main { padding:0; margin:0; max-width:none; font-size:10pt; line-height:1.7 }
+  .handout, .handout article { color:#202d29; --accent:#175144 }
+  .handout .book-index { break-after:page; padding:2rem 1rem }
+  .handout .book-index h1 { font-size:26pt; color:#175144; border-bottom:2px solid #a87d45 }
+  .handout .book-index a { color:#202d29; text-decoration:none }
+  .handout .book-index .contents { columns:2; line-height:1.85 }
+  .handout .book-index h2 { font-size:14pt; color:#175144 }
+  .handout .subtopic { break-inside:avoid; margin-top:.7rem }
+  .handout article h2, .handout .subtopic h3 { color:#175144; margin:.4rem 0 }
+  .handout .model, .handout .line, .handout details, .handout .mission { padding:.28rem .5rem; margin:.25rem 0 }
+  .handout details.card:has(.item) { display:none }
+  .handout .line details { border-inline-start:2px solid #a87d45 }
+  .handout p { margin:.24rem 0 }
+  .handout .ar, .handout .tablewrap td { font-size:13pt; line-height:1.9 }
+  .handout .tablewrap td { padding:.2rem }
+  .handout .model .focus-word { font-size:16pt }
+  .handout .references { break-before:page }
+}

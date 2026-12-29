@@ -348,27 +348,51 @@ UNIT.bridge = {
 }
 const labBridge = () => btn('شش تمرین مقایسه‌ای', 'open', ['bridge', 'now'], 'primary') +  '<p>هر ردیف یک مفهوم است در گفتار بغداد، فصیح امروز، قرآن و ریشه.</p>' + C.bridge.map(x => { const [s, a] = x[4].split(':'); return '<section class="card four"><h2>' + esc(x[0]) + '</h2><div class="quad"><div><small>بغدادی</small>' + ar(x[2]) + '</div><div><small>فصیح</small>' + ar(x[1]) + '</div><div><small>قرآن • ' + SURA[s - 1] + ' ' + fa(a) + '</small>' + ar(x[3]) + '</div><div><small>ریشه</small>' + ar(rootLetters(x[5])) + '</div></div><p>' + esc(x[6]) + '</p>' + btn('آیه', 'go', ['quran', x[4]], 'quiet') + (roots().get(x[5]) ? btn('خانوادهٔ ریشه', 'go', ['lab', 'root/' + x[5]], 'quiet') : '') + '</section>' }).join('')
 
-/* ---------- sentence builder: sound verbs only, so every form is regular ---------- */
+// Each verb has a small set of compatible direct objects. All start with the article.
 const SAND = {
-  verb: [['كتب', 'َ', 'ُ', 'نوشتن'], ['درس', 'َ', 'ُ', 'درس خواندن'], ['فهم', 'ِ', 'َ', 'فهمیدن'], ['فتح', 'َ', 'َ', 'باز کردن'], ['شرح', 'َ', 'َ', 'توضیح دادن']],
-  who: [['أَنَا', 'من', 'أَ', '', 'ْتُ'], ['أَنْتَ', 'تو (مرد)', 'تَ', '', 'ْتَ'], ['أَنْتِ', 'تو (زن)', 'تَ', 'ي', 'ْتِ'], ['نَحْنُ', 'ما', 'نَ', '', 'ْنَا'], ['الطَّالِبُ', 'دانشجو (مرد)', 'يَ', '', 'َ'], ['الطَّالِبَةُ', 'دانشجو (زن)', 'تَ', '', 'َتْ'], ['الطُّلَّابُ', 'دانشجوها', 'يَ', 'و', 'ُوا']],
-  time: [['past', 'گذشته'], ['now', 'حال'], ['fut', 'آینده'], ['lam', 'نفی گذشته (لَمْ)'], ['la', 'نفی حال (لَا)'], ['lan', 'نفی آینده (لَنْ)']],
-  obj: [['الدَّرْسَ', 'درس را'], ['الْكِتَابَ', 'کتاب را'], ['الرِّسَالَةَ', 'نامه را']]
+  verb: [
+    ['كتب','نوشتن','الرِّسَالَةَ|نامه','الدَّرْسَ|درس','الْكِتَابَ|کتاب'],
+    ['درس','درس خواندن','الدَّرْسَ|درس','اللُّغَةَ|زبان'],
+    ['فهم','فهمیدن','السُّؤَالَ|پرسش','الدَّرْسَ|درس','الرِّسَالَةَ|نامه'],
+    ['فتح','باز کردن','الْبَابَ|در','الْكِتَابَ|کتاب','النَّافِذَةَ|پنجره'],
+    ['شرح','توضیح دادن','الْفِكْرَةَ|ایده','الدَّرْسَ|درس'],
+    ['قول','گفتن','الْحَقَّ|حقیقت','الْجَوَابَ|پاسخ'],
+    ['بيع','فروختن','الْكِتَابَ|کتاب','الْبَيْتَ|خانه'],
+    ['وصف','توصیف کردن','الطَّرِيقَ|راه','الْمَكَانَ|مکان'],
+    ['وزن','وزن کردن','التُّفَّاحَ|سیب','الْحَقِيبَةَ|کیف'],
+    ['رمي','پرتاب کردن','الْكُرَةَ|توپ','الْحَجَرَ|سنگ'],
+    ['دعو','دعوت کردن','الْمُعَلِّمَ|معلم','الْجَارَ|همسایه'],
+    ['بني','ساختن','الْبَيْتَ|خانه','الْمَدْرَسَةَ|مدرسه'],
+    ['طوي','تا کردن','الْوَرَقَةَ|کاغذ','الثَّوْبَ|لباس'],
+    ['أخذ','گرفتن','الْقَلَمَ|قلم','الْمِفْتَاحَ|کلید'],
+    ['ردد','برگرداندن','الْكِتَابَ|کتاب','الْمَالَ|پول']
+  ],
+  who: [['أَنَا','1S'],['أَنْتَ','2MS'],['أَنْتِ','2FS'],['نَحْنُ','1P'],['الطَّالِبُ','3MS'],['الطَّالِبَةُ','3FS'],['الطُّلَّابُ','3MP'],['الطَّالِبَاتُ','3FP'],['الطَّالِبَانِ','3MD'],['الطَّالِبَتَانِ','3FD']],
+  time: [['past','گذشته',''],['present','حال',''],['present','آینده','سَ'],['jus','نفی گذشته','لَمْ '],['present','نفی حال','لَا '],['subj','نفی آینده','لَنْ ']]
 }
-let sand = { verb: 0, who: 0, time: 0, obj: 0 }
-function buildSentence({ verb, who, time, obj }) {
-  const [r, p, q] = SAND.verb[verb], w = SAND.who[who], t = SAND.time[time][0], o = SAND.obj[obj][0], [a, b, c] = r
-  const mood = t === 'lam' ? 'ْ' : t === 'lan' ? 'َ' : 'ُ', nun = 'now fut la'.includes(t)
-  const end = w[3] === 'و' ? 'ُو' + (nun ? 'نَ' : 'ا') : w[3] === 'ي' ? 'ِي' + (nun ? 'نَ' : '') : mood
-  const v = t === 'past' ? a + 'َ' + b + p + c + w[4] : { now: '', fut: 'سَ', lam: 'لَمْ ', la: 'لَا ', lan: 'لَنْ ' }[t] + w[2] + a + 'ْ' + b + q + c + end
-  // A jussive sukun meets the article, so it is read with a helping kasra.
-  const joined = t === 'lam' && !w[3] ? v.slice(0, -1) + 'ِ' : t === 'past' && w[4] === 'َتْ' ? v.slice(0, -1) + 'ِ' : v
-  const liaison = joined !== v ? '؛ کسرهٔ آخر برای وصل به ال است' : ''
-  const pro = who < 4, why = { past: 'فعل گذشته', now: 'فعل حال، مرفوع', fut: 'سَـ + فعل حال مرفوع: آینده', lam: 'لَمْ فعل حال را مجزوم و معنایش را گذشته می‌کند', la: 'لَا + فعل حال مرفوع', lan: 'لَنْ فعل حال را منصوب می‌کند' }[t]
-  return { text: (pro ? '' : w[0] + ' ') + joined + ' ' + o, parts: [...(pro ? [] : [[w[0], 'مبتدا، مرفوع؛ خبرش جملهٔ فعلی است']]), [joined, why + liaison + (w[3] ? (nun ? '؛ نون نشانهٔ رفع است' : t === 'past' ? '' : '؛ نون افتاده است') : '') + (pro ? '؛ فاعل در خود فعل است' : '')], [o, 'مفعول، منصوب']] }
+let sand = {verb:0,who:0,time:0,obj:0}
+const sandObjects = i => SAND.verb[i].slice(2).map(s=>s.split('|'))
+function buildSentence({verb,who,time,obj}) {
+  const r=SAND.verb[verb][0], [noun,p]=SAND.who[who], [t,label,particle]=SAND.time[time]
+  const object=sandObjects(verb)[obj][0], pro=who<4
+  const word=inflect(r,1,t,p)
+  const joined=word.replace(/ْ$/,'ِ')
+  let explanation=label + ' • ' + (t in TENSE ? WEAK[r]?.rule || TENSE[t] : moodWhy(r,1,t,p))
+  if (joined!==word) explanation+=' • صورت جدا '+word+' است. کسره برای وصل به ال می‌آید.'
+  if (pro) explanation+=' • فاعل را از خود فعل بشناس.'
+  const parts=pro ? [] : [[noun,'مبتدای مرفوع، جملهٔ فعلی پس از آن خبر است.']]
+  parts.push([particle+joined,explanation],[object,'مفعول مستقیم، منصوب'])
+  return {text:parts.map(x=>x[0]).join(' '),parts}
 }
 const labSand = () => {
-  const s = buildSentence(sand), sel = (k, t, f) => '<label>' + t + '<select data-change="sand" data-k="' + k + '">' + SAND[k].map((x, i) => '<option value="' + i + '" ' + (i === sand[k] ? 'selected' : '') + '>' + f(x) + '</option>').join('') + '</select></label>'
-  return '<p>یک جزء را عوض کن و ببین چه چیزهایی در جمله تغییر می‌کند.</p><div class="sandbox">' + sel('who', 'چه کسی', x => x[1]) + sel('verb', 'فعل', x => x[3]) + sel('time', 'زمان و نفی', x => x[1]) + sel('obj', 'چه چیزی', x => x[1]) + '</div><section class="hero center">' + ar(s.text) + translit(s.text) + '</section><table>' + s.parts.map(x => '<tr><td class="ar">' + esc(x[0]) + '</td><td>' + esc(x[1]) + '</td></tr>').join('') + '</table><p><small>در متن فصیح اگر فعل پیش از فاعل بیاید مفرد می‌ماند: كَتَبَ الطُّلَّابُ. اینجا فاعل را جلو آورده‌ایم.</small></p>'
+  const s=buildSentence(sand)
+  const sel=(k,title,labels)=>'<label>'+title+'<select data-change="sand" data-k="'+k+'">'+labels.map((x,i)=>
+    '<option value="'+i+'" '+(i===sand[k]?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'
+  return '<p>بین نفی گذشته و نفی آینده جابه‌جا شو. آخر فعل و اگر معتل است، حرف علّه را بررسی کن.</p><div class="sandbox">' +
+    sel('who','چه کسی',SAND.who.map(([n,p])=>n+' • '+PERSON[p])) + sel('verb','فعل',SAND.verb.map(v=>v[1])) +
+    sel('time','زمان و نفی',SAND.time.map(v=>v[1])) + sel('obj','چه چیزی',sandObjects(sand.verb).map(v=>v[1])) +
+    '</div><section class="hero center">'+ar(s.text)+translit(s.text)+'</section><table>'+s.parts.map(x=>'<tr><td class="ar">'+esc(x[0])+'</td><td>'+esc(x[1])+'</td></tr>').join('')+
+    '</table><p><small>در ترتیب فعل و سپس فاعل جمع، معمولاً فعل مفرد می‌آید. اینجا اسم پیش از فعل آمده و فعل با آن مطابق است.</small></p>' +
+    btn('جدول و تمرین همین فعل','openVerb',[SAND.verb[sand.verb][0],1]) + btn('جزوهٔ حالت‌های مضارع','go',['gram','g26'],'quiet')
 }
-changes.sand = (v, e) => { sand[e.dataset.k] = +v; draw() }
+changes.sand = (v,e) => { if (e.dataset.k==='verb') sand.obj=0; sand[e.dataset.k]=+v; draw() }

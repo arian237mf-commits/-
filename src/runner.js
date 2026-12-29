@@ -68,7 +68,7 @@ function runView() {
     return bar + `<section class="step">${stepHeading(s)}<div class="ask">${s.q.ask}</div>
       <div class="note good">پاسخ ثبت شد • ${STATUS[run.results[run.i]]}
       <div class="answer">${ar(s.q.a)}</div>${esc(s.q.why)}${s.q.after || ''}${answerVoice(s.q)}</div>
-      ${btn('ادامه', 'step', [1], 'primary')}</section>`
+      ${grammarNext()}</section>`
   }
   return bar + `<section class="step" id="qbox">${stepHeading(s)}${questionHtml(s.q, run.key + run.i)}</section>`
 }
@@ -152,7 +152,7 @@ actions.hint = () => {
 }
 // Keep word boundaries in production. Punctuation and Arabic/Persian keyboard differences are optional.
 const answerKey = s => String(s).trim().split(/\s+/).map(norm).filter(Boolean).join(' ')
-const correct = (q, v) => [q.a, ...(q.also || [])].some(a => (q.strict ? strict(a) === strict(v) : q.opts ? a === v : answerKey(a) === answerKey(v)))
+const correct = (q, v) => [q.a, ...(q.also || [])].some(a => (q.checkMarks ? verbSpelling(a,v) : q.strict ? strict(a) === strict(v) : q.opts ? a === v : answerKey(a) === answerKey(v)))
 actions.answer = v => {
   const q = current()
   if (run.state === 'closed' || run.results[run.i]) return
@@ -183,7 +183,7 @@ actions.answer = v => {
   }
   run.state = 'closed'
   $('#qbox').querySelectorAll('.opts,form,.kb,.foot').forEach(n => n.remove())
-  $('#fb').innerHTML = `<div class="note good">${icon('check')} <b>${STATUS[status]}</b><div class="answer">${ar(q.a)}</div>${q.why ? esc(q.why) : ''}${q.after || ''}${answerVoice(q)}</div>${btn('ادامه', 'step', [1], 'primary')}`
+  $('#fb').innerHTML = `<div class="note good">${icon('check')} <b>${STATUS[status]}</b><div class="answer">${ar(q.a)}</div>${q.why ? esc(q.why) : ''}${q.after || ''}${answerVoice(q)}</div>${grammarNext()}`
   $('#fb .primary').focus()
 }
 const CAUSES = { meaning: 'معنا را نمی‌دانستم', form: 'شکل واژه', rule: 'قاعدهٔ جمله', sound: 'صدا را اشتباه شنیدم', context: 'موقعیت', persian: 'فارسی گولم زد' }

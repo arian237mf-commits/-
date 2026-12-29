@@ -124,7 +124,7 @@ function grammarWorkshop(g, round) {
     '"><textarea aria-label="جملهٔ من و دلیل انتخابم" placeholder="جمله‌ات و دلیل انتخابت را بنویس" name="v" required></textarea><button>ثبت در دفتر</button></form>' +
     '<details><summary>نمونه برای خودسنجی</summary>' + model + '<p>' + esc(w.cue) + '</p>' +
     '<p>در جملهٔ خودت کدام واژه را عوض کردی؟ آیا لازم بود شکل واژهٔ دیگری هم عوض شود؟</p></details>' })
-  return steps
+  return grammarParts(steps,g)
 }
 
 function listeningIntro(x, level) {
@@ -244,5 +244,6 @@ function stepHeading(step) {
   const kind = icons[skill] || run.kind
   return '<div class="lesson-title"><span class="dot">' + icon(kind) +
     '</span><div>' + (skill ? '<small>' + SKILLS[skill] + '</small>' : '') +
+    (step.part ? '<small>بخش ' + fa(step.part) + ' از ' + fa(run.steps.at(-1).part) + '</small>' : '') +
     '<h1>' + step.title + '</h1></div></div>'
 }

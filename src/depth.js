@@ -128,6 +128,7 @@ function contrastSteps(item, round, kind) {
     } })
     steps.push({ title: 'شاهد در بافت', html: evidence(item) })
   }
+  if (kind === 'syntax' && /^form\d+$/.test(item.id)) steps[2].html += babCard(+item.id.slice(4),false)
   const sentence = selected.parts.join('')
   steps.push({ title: 'بازسازی نمونه', q: { c: prefix + 'build', k: 'W',
     ask: '<p>با همان ترتیب نمونه بساز. ' + esc(selected.fa) + '</p>', tiles: sentence.split(' '),

@@ -59,3 +59,32 @@ if (ok / total < 0.97) process.exit(1)
 // Keep raw agreement independent of commentary. Flag new or stale review locations.
 const course = JSON.parse(rd('data/course.js').slice('window.COURSE='.length))
 assert.deepEqual(unmatched.sort(), Object.keys(course.verbNotes).sort())
+
+// Separate fixtures: the corpus test above tries every vowel pair, and does not
+// test the dictionary vowel choices or the irregular paradigms.
+for (const [r,form,t,p,expected] of [
+  ['حمل',1,'present','3MS','يَحْمِلُ'], ['كتب',1,'subj','2FS','تَكْتُبِي'],
+  ['كتب',1,'jus','3MD','يَكْتُبَا'], ['كتب',1,'subj','3FP','يَكْتُبْنَ'],
+  ['كتب',1,'jus','3MP','يَكْتُبُوا'], ['خرج',4,'imperative','2MS','أَخْرِجْ'],
+  ['علم',2,'present','3MS','يُعَلِّمُ'], ['علم',5,'past','1S','تَعَلَّمْتُ'],
+  ['جمع',8,'present','1P','نَجْتَمِعُ'], ['غفر',10,'imperative','2MP','اِسْتَغْفِرُوا'],
+  ['حمر',9,'past','1S','اِحْمَرَرْتُ'], ['حمر',9,'subj','3MS','يَحْمَرَّ'],
+  ['حمر',9,'jus','3MS','يَحْمَرِرْ'], ['حمر',9,'present','3FP','يَحْمَرِرْنَ'],
+  ['وقي',1,'imperative','2MS','قِ'], ['وقي',1,'imperative','2MP','قُوا'],
+  ['وفي',1,'jus','3MS','يَفِ'], ['طوي',1,'imperative','2MS','اِطْوِ'],
+  ['نوم',1,'past','1S','نِمْتُ'], ['نوم',1,'jus','1S','أَنَمْ'],
+  ['قول',1,'jus','3MS','يَقُلْ'], ['قول',1,'jus','3MP','يَقُولُوا'],
+  ['كون',1,'jus','1S','أَكُنْ'], ['كون',1,'subj','3FP','يَكُنَّ'],
+  ['بيع',1,'jus','3MS','يَبِعْ'], ['بيع',1,'subj','3MS','يَبِيعَ'],
+  ['دعو',1,'subj','3MS','يَدْعُوَ'], ['دعو',1,'jus','3MP','يَدْعُوا'],
+  ['دعو',1,'jus','3FP','يَدْعُونَ'], ['دعو',1,'jus','3MS','يَدْعُ'],
+  ['سعي',1,'subj','3MS','يَسْعَى'], ['سعي',1,'jus','3MP','يَسْعَوْا'],
+  ['سعي',1,'jus','3MS','يَسْعَ'], ['سعي',1,'jus','2FS','تَسْعَيْ'],
+  ['رمي',1,'jus','3MS','يَرْمِ'], ['رمي',1,'subj','3MS','يَرْمِيَ'],
+  ['بني',1,'imperative','2FS','اِبْنِي'], ['مشي',1,'past','3MP','مَشَوْا'],
+  ['سير',1,'imperative','2FP','سِرْنَ'], ['وزن',1,'jus','1S','أَزِنْ'],
+  ['وصف',1,'imperative','2MS','صِفْ'], ['وصل',1,'present','3MS','يَصِلُ'],
+  ['ردد',1,'past','1S','رَدَدْتُ'], ['مدد',1,'jus','3MS','يَمْدُدْ'],
+  ['أكل',1,'jus','1S','آكُلْ'], ['أخذ',1,'imperative','2FS','خُذِي']
+]) assert.equal(inflect(r,form,t,p).normalize(), expected.normalize(), [r,form,t,p].join(' '))
+console.log('Lexical and mood fixtures passed')

@@ -90,25 +90,20 @@ function labEty(r) {
 }
 let vform = 1
 function labVerb(r = 'كتب') {
-  const v = verbOf(r)
   const weak = !isSound(r)
-  const pattern = WEAK[r]
-  const lesson = r => Object.keys(TENSE).map(t => btn('تمرین ' + TENSE[t], 'open', ['verb', r + '-' + t], 'quiet')).join('')
-  const irregular = pattern ? '<p class="note">' + esc(pattern.rule) + '</p>' + conjTable(r, 1) + lesson(r) : ''
   const att = new Map()
-  if (weak || !v) QURAN.suras.forEach((S, s) => S.forEach((A, a) => { for (let i = 0; i < A[3].length; i += 3) if (QURAN.roots[A[3][i]] === r) { const t = QURAN.tags[A[3][i + 2]]; if (t[0] === 'V') { const [m, , suf] = t.split('~'); const k = explainTag(m + '~~'); if (!att.has(k) || !suf) att.set(k, ayahWords(s + 1, a + 1)[i / 3]) } } }))
-  return `<form data-do="pickVerb" class="row"><input name="q" class="grow ar" dir="rtl" value="${esc(r)}" placeholder="سه حرف ریشه" required><button class="primary">صرف کن</button></form><div class="row">${VERBS.map(x => btn(x[3], 'go', ['lab', 'verb/' + x[0]], 'chip')).join('')}</div>
-  <h2>معتل‌های پرکاربرد</h2><div class="row">${Object.keys(WEAK).map(root => btn(ar(inflect(root, 1, 'past', '3MS')) + ' ' + verbMeaning(root), 'go', ['lab', 'verb/' + root], 'chip')).join('')}</div>
-  <h2>${ar(rootLetters(r))}</h2>
-  <div class="row">${sensesForRoot(r)}${weak ? '' : btn('درس باب ' + fa(vform), 'open', ['syntax', 'form' + vform])}</div>
-  ${irregular || (weak ? '<p class="note">این ریشه حرف عله، همزه یا تکرار دارد و الگوی منظم نمی‌سازد. به جای ساختن شکلِ نامطمئن، شکل‌های واقعی آن را از قرآن می‌آورم.</p>' : `<label>باب <select data-change="vform">${[1, 2, 3, 4, 5, 6, 7, 8, 10].map(f => `<option value="${f}" ${f === vform ? 'selected' : ''}>${fa(f)} • ${BAB[f]}</option>`).join('')}</select></label><p><small>${vform > 1 ? 'این جدول الگوی باب را نشان می‌دهد. همهٔ ریشه‌ها در همهٔ باب‌ها به‌کار نمی‌روند؛ وجود واژه را در فرهنگ لغت بررسی کن.' : v ? 'معنا: ' + v[3] : 'حرکت حرف دوم در باب ۱ قاعدهٔ قطعی ندارد؛ برای این ریشه فرض َ / ُ گذاشته شده است.'}</small></p>${conjTable(r, vform)}${v && vform === 1 ? lesson(r) : ''}`)}
+  if (weak || !verbOf(r)) QURAN.suras.forEach((S, s) => S.forEach((A, a) => { for (let i = 0; i < A[3].length; i += 3) if (QURAN.roots[A[3][i]] === r) { const t = QURAN.tags[A[3][i + 2]]; if (t[0] === 'V') { const [m, , suf] = t.split('~'); const k = explainTag(m + '~~'); if (!att.has(k) || !suf) att.set(k, ayahWords(s + 1, a + 1)[i / 3]) } } }))
+  return `<form data-do="pickVerb" class="row"><input name="q" class="grow ar" dir="rtl" aria-label="ریشه یا صورت فعل" value="${esc(r)}" placeholder="ریشه، ماضی، مضارع یا امر" required><button class="primary">صرف کن</button></form>
+  <small>ریشه یا صورت مفرد مذکر را جست‌وجو کن، مثلاً قول، قال، يقول یا قُل. برای تفاوت باب‌ها از فهرست استفاده کن.</small>
+  ${bankIndex(r)}
+  <h2>${ar(rootLetters(r))}</h2><div class="row">${sensesForRoot(r)}</div>
+  ${verbPicker(r)}
   ${att.size ? '<h2>شکل‌های موجود در قرآن</h2><table>' + [...att].slice(0, 40).map(([k, w]) => `<tr><td>${esc(k)}</td><td class="ar">${esc(w)}</td></tr>`).join('') + '</table>' : ''}`
 }
 changes.vform = v => { vform = +v; draw() }
 actions.pickVerb = f => {
-  const r = strip(f.get('q')).replace(/ک/g, 'ك').replace(/ی/g, 'ي').replace(/\s/g, '')
-  const root = Object.keys(WEAK).find(k => strip(inflect(k, 1, 'past', '3MS')) === r) || r
-  if (/^[ء-غف-ي]{3}$/.test(root)) go('lab', 'verb/' + root)
+  const result = findVerb(f.get('q'))
+  if (result) actions.openVerb(...result)
   else toast('سه حرف ریشه را بنویس.')
 }
 const labTraps = () => '<p>واژه‌هایی که فارسی‌زبان گمان می‌کند می‌شناسد.</p>' + C.lex.filter(x => x.trap && x.trap !== '—').map(x => `<div class="line">${btn(rootLetters(x.root), 'go', ['lab', 'ety/' + x.root], 'chip')} ${esc(x.trap)}</div>`).join('') + (() => { const n = state.log.filter(e => e.why === 'persian'); return n.length ? '<h2>جاهایی که خودت علامت زدی «فارسی گولم زد»</h2>' + n.slice(-20).map(e => `<div class="line">${ar(e.a)} <small>پاسخ تو: ${esc(e.g)}</small></div>`).join('') : '' })()

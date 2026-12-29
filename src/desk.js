@@ -133,18 +133,23 @@ views.path = key => {
 }
 changes.mapTopic = id => go('path', id)
 
-const clockTimes = [[2,25], [7,10], [4,45], [12,5], [9,30], [5,55], [11,20], [1,40]]
 const clockHours = ['','الواحدة','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة','الحادية عشرة','الثانية عشرة']
-const clockMinutes = {
-  5: 'خمس دقائق', 10: 'عشر دقائق', 20: 'عشرون دقيقة', 25: 'خمس وعشرون دقيقة',
-  30: 'النصف', 40: 'أربعون دقيقة', 45: 'خمس وأربعون دقيقة', 55: 'خمس وخمسون دقيقة'
+const clockTimes = Array.from({length: 144}, (_, i) => [1 + (i * 5 + Math.floor(i / 12) + 3) % 12, (i * 7 + 9) % 12 * 5])
+const elapsed = ['', 'وخمس دقائق', 'وعشر دقائق', 'وخمس عشرة دقيقة', 'وعشرون دقيقة', 'وخمس وعشرون دقيقة', 'وثلاثون دقيقة', 'وخمس وثلاثون دقيقة', 'وأربعون دقيقة', 'وخمس وأربعون دقيقة', 'وخمسون دقيقة', 'وخمس وخمسون دقيقة']
+const fractions = {0:'تمامًا', 15:'والربع', 20:'والثلث', 30:'والنصف', 35:'إلا خمسًا وعشرين دقيقة', 40:'إلا ثلثًا', 45:'إلا ربعًا', 50:'إلا عشر دقائق', 55:'إلا خمس دقائق'}
+function clockPhrases(h, m) {
+  const hour = 'الساعة ' + clockHours[h]
+  const relative = (m > 30 ? 'الساعة ' + clockHours[h % 12 + 1] : hour) + ' ' + (fractions[m] || elapsed[m / 5])
+  return [...new Set([relative, (hour + ' ' + elapsed[m / 5]).trim()])]
 }
-let clockQuestion = 0
+let clockQuestion = 0, clockMode = 'write'
+const clockKey = s => norm(s).replace(/^الساعة/, '')
 views.clock = () => {
   const [hours, minutes] = clockTimes[clockQuestion]
-  const choices = values => '<option value="" selected disabled>انتخاب کن</option>' +
-    values.map(n => `<option value="${n}">${fa(n)}</option>`).join('')
-  return `${btn('بازگشت به تمرین‌ها', 'go', ['practice'], 'quiet')}<h1>خواندن ساعت</h1>
+  const choices = mix([[hours, minutes], [hours % 12 + 1, minutes], [hours, (minutes + 30) % 60], [hours, minutes ? (minutes + 55) % 60 : 5]], 'clock' + clockQuestion)
+  const write = clockMode === 'write'
+  return `${btn('بازگشت به تمرین‌ها', 'go', ['practice'], 'quiet')}<h1>قرار به وقت عربی</h1>
+    <div class="row">${['write','choose'].map((m,i)=>btn(['پاسخ کتبی','تشخیص عبارت'][i], 'clockMode', [m], m===clockMode?'primary':'quiet')).join('')}</div>
     <div class="card clock-practice">
       <div class="clock-dial" role="img" aria-label="ساعت عقربه‌ای برای تمرین">
         ${artImage(['TIME02','TIME01'])}
@@ -154,30 +159,40 @@ views.clock = () => {
           <circle cx="256" cy="256" r="8"/>
         </svg>
       </div>
-      <form class="clock-form" data-do="readClock">
-        <h2>ساعت چند است؟</h2>
-        <div class="row"><label>ساعت <select name="hours" required>${choices(Array.from({ length: 12 }, (_, i) => i + 1))}</select></label>
-        <label>دقیقه <select name="minutes" required>${choices(Array.from({ length: 12 }, (_, i) => i * 5))}</select></label></div>
-        <button class="primary">بررسی پاسخ</button>
+
+      <div class="clock-form">
+        <h2>${ar('كَمِ السَّاعَةُ الآنَ؟')}</h2>
+        ${write ? `<form data-do="readClock"><label>زمان روی ساعت را با حروف عربی بنویس. حرکت‌گذاری اختیاری است.
+        <input class="ar" name="time" placeholder="الساعة …" autocomplete="off" required></label><button class="primary">بررسی پاسخ</button></form>`
+        : choices.map(([h,m])=>btn(ar(clockPhrases(h,m)[0]),'clockPick',[h,m],'line')).join('')}
+        <div id="clock-feedback" aria-live="polite"></div>
         ${btn('ساعت بعدی', 'nextClock', [], 'quiet')}
-        <p id="clock-feedback" aria-live="polite"></p>
-        <details><summary>راهنما</summary><p>عقربهٔ کوتاه ساعت را نشان می‌دهد. هر فاصلهٔ شماره‌دارِ عقربهٔ بلند پنج دقیقه است.</p></details>
-      </form>
-    </div>`
+        <details><summary>راهنمای بیان زمان در فصیح</summary><p>ساعت مؤنث است. برای یک می‌گوییم ${ar('الواحدة')} و از دو به بعد عدد ترتیبی مؤنث می‌آید، مثل ${ar('الثانية، الحادية عشرة')}. با «و» زمان گذشته از ساعت را اضافه کن. با «إلّا» از ساعت بعد کم کن.</p>
+        <p>${ar('الثالثة والربع')} یعنی سه و ربع، ولی ${ar('الثالثة إلا ربعًا')} یعنی یک ربع به سه. در دومی «ربعًا» منصوب است. به تفاوت جمع و مفرد در ${ar('خمس دقائق')} و ${ar('عشرون دقيقة')} هم دقت کن.</p></details>
+      </div>
+    </div>
+    <details class="card"><summary>از گفتار عراقی تا فصیح</summary>${say('d5_1_1','گوش کن')}<p>زمانی را که می‌شنوی به فصیح بگو.</p>${recorder('', 'گفتن ساعت')}<details><summary>مقایسه کن</summary>${ar('ثلاثة ونص وخمسة')} در این گفت‌وگو یعنی سه و سی‌وپنج دقیقه. در فصیح می‌توان گفت ${ar(clockPhrases(3,35)[1])}.</details></details>`
 }
-actions.readClock = form => {
-  const [h, m] = clockTimes[clockQuestion]
-  const ok = +form.get('hours') === h && +form.get('minutes') === m
+actions.clockMode = mode => { clockMode = mode; draw() }
+actions.clockPick = (h,m) => checkClock(clockPhrases(h,m)[0])
+actions.readClock = form => checkClock(form.get('time'))
+function checkClock(value) {
+  const [h,m] = clockTimes[clockQuestion], forms = clockPhrases(h,m)
+  const accepted = forms.map(clockKey)
+  if ([15,20,30].includes(m)) accepted.push(accepted[0].replace('وال','و'))
+  const ok = accepted.includes(clockKey(value))
+  const hint = m > 30 ? 'بعد از «إلّا» مقدار باقی‌مانده را می‌گوییم. نام ساعت را یک واحد جلو ببر.' :
+    m ? 'دقیقه‌ها را با «و» به نام ساعت اضافه کن.' : 'برای ساعت کامل می‌توانی «تمامًا» بگذاری.'
   const feedback = $('#clock-feedback')
   feedback.className = ok ? 'note good' : 'note bad'
-  feedback.innerHTML = ok
-    ? 'درست است. ' + ar('الساعة ' + clockHours[h] + ' و' + clockMinutes[m])
-    : 'یک بار دیگر جای عقربهٔ کوتاه و بلند را بررسی کن.'
+  feedback.innerHTML = (ok ? 'درست است.' : 'با این نمونه مقایسه کن. ' + hint) +
+    forms.map(s=>ar(s,'focus-word')).join('') + '<p>حالا زمان قرار را در جمله بگو.</p>' +
+    ar('مَوْعِدُنا في ' + forms[0] + '.') + recorder('', 'زمان قرار')
 }
 actions.nextClock = () => {
   clockQuestion = (clockQuestion + 1) % clockTimes.length
   draw()
-  $('#app .clock-form select').focus()
+  $('#app .clock-form input, #app .clock-form button').focus()
 }
 
 const writingLetters = C.letters.slice(1).concat(C.letters[0])
