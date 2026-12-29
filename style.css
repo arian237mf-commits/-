@@ -635,3 +635,5 @@ body[data-view=lab] select[data-change=vform] { width:100%; max-width:100% }
   .handout .model .focus-word { font-size:16pt }
   .handout .references { break-before:page }
 }
+.mark-pad { gap:.3rem; padding:.45rem 0 }
+.mark-pad .chip { font-size:.94rem; min-height:2.6rem; padding:.3rem .6rem }

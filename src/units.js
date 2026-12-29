@@ -126,12 +126,14 @@ const UNIT = {
     }
   },
   gram: {
+    layout: 3,
     track: 'form', min: 7, owns: c => /^g:/.test(c),
     ids: () => C.gram.map(g => g.id),
     info: id => ({ title: 'ساختار • ' + C.gram.find(g => g.id === id).title }),
-    steps(id, round, legacy = false) {
+    steps(id, round=0, legacy = false, unused, layout) {
       const g = C.gram.find(x => x.id === id)
-      if (!legacy) return grammarWorkshop(g, round)
+      if (!legacy) return guidedWorkshop(g, round)
+      if (layout===2) return grammarWorkshop(g,round)
       return [{ title: g.title, html: `<small class="tag">${g.ch === 'بغدادی' ? 'گفتار بغدادی' : 'فصیح'} • ${g.level}</small><p>${esc(g.text)}</p>` + g.tab.map(gramTable).join('') + g.ex.map(e => `<div class="line">${ar(e[0])}${translit(e[0])}<span>${esc(e[1])}</span>${e[2] ? '<small>' + esc(e[2]) + ' • قرآن</small>' : ''}</div>`).join('') },
         ...g.q.slice(0, -1).map((q, i) => ({ title: 'تمرین ' + fa(i + 1), q: askGram(g, i, round) })),
         { title: 'خودت توضیح بده', html: `<p>بدون نگاه کردن، قاعدهٔ «${esc(g.title)}» را در دو جمله برای خودت توضیح بده و یک مثال تازه بساز.</p><form data-do="teachBack"><input type="hidden" name="t" value="${esc(g.title)}"><textarea name="v" required></textarea><button>ثبت در دفتر</button></form><details><summary>مقایسه با توضیح درس</summary><p>${esc(g.text)}</p></details>` }]
@@ -282,11 +284,18 @@ function askQuran(s, a, i) {
   return { c: `q:${s}:${a}:${i}`, k: 'R', ask: `<div class="ar q">${w.map((x, j) => (j === i ? '<mark>' + esc(x) + '</mark>' : esc(x))).join(' ')}</div>`, a: q.w[a - 1][i], opts: distract(q.w[a - 1][i], C.suras.flatMap(x => x.w.flat()), 3, s + ':' + a + ':' + i) }
 }
 const plain = w => String(w).replace(/[،.؟!:؛«»]/g, '')
-function askGram(g, i, round) {
+function askGram(g, i, round, historical=false) {
+  if (!historical && g.q[i].k==='W' && !g.q[i].t) return courseWriting(g,i,g.q[i])
   const q = g.q[i], c = 'g:' + g.id + ':' + i, k = q.k
   if (q.t === 'transfer') {
     const sample = '<div class="model"><small>مثال پایه</small>' + ar(g.work.model, 'focus-word') + esc(g.work.meaning) + '</div>'
     return { c, k, ask: sample + '<p>' + esc(q.ask) + '</p>', a: q.a, opts: q.opts, optAr: g.id !== '33', why: q.why }
+  }
+  if (q.t === 'ending' && !historical) {
+    const [context,key,why]=endingTasks[g.id+':'+i]
+    const task=writing(c,'فقط کلمهٔ مشخص‌شده را با علامت پایانی در حالت وصل بنویس.',key,why,'form',k)
+    task.ask=ar(context,'focus-word').replace(/\[([^\]]+)\]/,'<mark>$1</mark>')+task.ask
+    return task
   }
   if (q.t === 'ending') {
     const sentence = esc(q.before) + '<mark>' + esc(q.stem) + '</mark>' + esc(q.after)
@@ -373,6 +382,7 @@ function askCard(id) {
   }
   if (p[0] === 'p') return askPair(C.pairs.find(x => x.k === p[1]))
   if (p[0] === 'q') return p[3] === 'order' ? UNIT.sura.steps(p[1]).map(s => s.q).find(q => q?.c === c) : p[3] === 'mem' ? askMemory(+p[1], +p[2]) : askQuran(+p[1], +p[2], +p[3])
+  if (p[0] === 'compose') return skillCard(c)
   if (p[0] === 'g') return askGram(C.gram.find(g => g.id === p[1]), +p[2])
   if (p[0] === 'study') return askStudy(C.research.find(x => x.id === p[1]), +p[2])
   if (p[0] === 'r') return askRoot(C.lex.find(x => x.root === p[1]), +p[2])

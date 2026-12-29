@@ -50,7 +50,7 @@ with sync_playwright() as pw:
             }
           }
           for(const g of C.gram) {
-            const steps=grammarWorkshop(g,0), counts={}
+            const steps=UNIT.gram.steps(g.id,0), counts={}
             for(const s of steps.filter(s=>s.q)) counts[s.part]=(counts[s.part]||0)+1
             check(steps.at(-1).part>=2 && Math.max(...Object.values(counts))<=3,g.title)
           }
@@ -73,7 +73,7 @@ with sync_playwright() as pw:
               const key=['v',r,f,t].join('.'), all=new Set()
               for(let i=0;i<3;i++) {
                 const qs=UNIT.focus.steps(key,i).filter(s=>s.q).map(s=>s.q)
-                check(qs.length===5 && (!(t in TENSE) || qs.some(q=>!q.opts)),key)
+                check(qs.length===5 && (t in TENSE ? qs.some(q=>!q.opts) : qs.every(q=>q.writing&&!q.opts)),key)
                 for(const q of qs) {
                   check(q.a && askCard(q.c+'#'+q.k)?.a===q.a && !q.ask.includes('undefined'),q.c)
                   check(!q.opts || (q.opts.length && !q.opts.includes(q.a)),q.c)

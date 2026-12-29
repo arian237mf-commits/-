@@ -9,7 +9,7 @@ const series = {
 const followUp = (kind, id) => series[kind]?.rows.find(x => x.id === id)
 for (const [kind, group] of Object.entries(series)) {
   UNIT[kind] = {
-    track: group.track, min: 6,
+    layout: kind==='syntax'?3:2, track: group.track, min: 6,
     owns: c => c.startsWith(kind + ':'),
     ids: () => group.rows.map(x => x.id),
     available: id => {
@@ -22,7 +22,7 @@ for (const [kind, group] of Object.entries(series)) {
       return did('gram:' + item.parent) && (!before || did('syntax:' + before.id))
     },
     info: id => ({ title: group.name + ' • ' + followUp(kind, id).title }),
-    steps: (id, round = 0) => group.steps(followUp(kind, id), round, kind)
+    steps: (id, round = 0, legacy=false) => kind==='syntax' && !legacy ? miniWorkshop(followUp(kind,id),round) : group.steps(followUp(kind, id), round, kind)
   }
 }
 
@@ -146,7 +146,7 @@ function reconstructFollowUp(kind, id, part) {
   if (!item) return null
   const c = [kind, id, part].join(':')
   const round = state.done[kind + ':' + id]?.length || 0
-  return UNIT[kind].steps(id, round).find(s => s.q?.c === c)?.q
+  return UNIT[kind].steps(id, round, true).find(s => s.q?.c === c)?.q
 }
 
 // The same links are used from a completed lesson, its source material and the lab.

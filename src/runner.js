@@ -28,7 +28,7 @@ function openRun(kind, id, step) {
   const legacy = layout == null || layout < (UNIT[kind].layout || 2)
   // Preserve the question slots in drafts made before the DLI recovery.
   const oldLines = kind === 'speak' && !!prior && !prior.restoredLines
-  const steps = UNIT[kind].steps(id, round, legacy, oldLines)
+  const steps = UNIT[kind].steps(id, round, legacy, oldLines, layout)
   let i = clamp(step ?? (course ? state.pos[key] : 0) ?? 0, 0, steps.length - 1)
   const draft = { layout, results: prior?.results || {}, hints: prior?.hints || {}, errors: prior?.errors || {}, flagged: prior?.flagged || {}, round }
   if (kind === 'speak' && !oldLines) draft.restoredLines = true
@@ -77,9 +77,11 @@ function questionHtml(q, seed) {
   if (q.audio) body += `<div class="row">${btn('▶ شنیدن', 'hear', [q.audio, state.set.rate], 'say')}${btn('آهسته', 'hear', [q.audio, 0.7], 'quiet')}</div>`
   if (q.opts) body += '<div class="opts">' + mix([q.a, ...q.opts], seed).map(o => btn(esc(o), 'answer', [o], /[\u0600-\u06ff]/.test(o) && q.arabicOpts !== false && q.optAr ? 'opt ar' : 'opt')).join('') + '</div>'
   else if (q.tiles) body += `<div class="slots ar" id="slots" dir="rtl"></div><div class="opts">${mix(q.tiles.map((t, i) => [t, i]), seed).map(([t, i]) => btn(esc(t), 'tile', [t, i], 'opt ar')).join('')}</div>${btn('برگرداندن واژه', 'undoTile', [], 'quiet')} ${btn('پاک کردن', 'untile', [], 'quiet')} ${btn('بررسی', 'answerTiles', [], 'primary')}`
-  else body += `<form data-do="answerForm" class="row"><input name="v" aria-label="پاسخ عربی" class="grow ar" dir="rtl" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="پاسخت را به عربی بنویس" required><button class="primary">بررسی</button></form>${keyboard()}`
+  else body += `<form data-do="answerForm" class="row"><input name="v" aria-label="پاسخ عربی" class="grow ar" dir="rtl" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="پاسخت را به عربی بنویس" required><button class="primary">بررسی</button></form>${q.writing && q.writing.goal!=='iraqi' ? markPad() : ''}${keyboard()}`
   return `<div class="ask">${q.ask}</div>${body}<div id="fb" aria-live="polite"></div><div class="foot">${q.exam ? '' : btn('راهنما', 'hint', [], 'quiet')}${btn(q.exam ? 'نمی‌دانم' : 'رد کردن', 'skipQ', ['skipped'], 'quiet')}${btn('سؤال اشکال دارد', 'skipQ', ['flawed'], 'quiet')}</div>`
 }
+const markPad = () => '<div class="row mark-pad" aria-label="علامت‌های عربی">' +
+  [...'ًٌٍَُِّْ'].map((m,i)=>btn('◌'+m+' '+['فتحه','کسره','ضمه','سکون','تشدید','تنوین فتح','تنوین کسر','تنوین ضم'][i], 'key',[m],'chip')).join('')+'</div>'
 const keyboard = () => `<details class="kb"><summary>صفحه‌کلید عربی</summary><div>${[...'ابتثجحخدذرزسشصضطظعغفقكلمنهويءأإآؤئىةگچ'].map(c => btn(c, 'key', [c], 'ar')).join('')}${btn('فاصله', 'key', [' '])}${btn('حذف', 'key', [''])}</div></details>`
 const current = () => run.steps[run.i].q
 
@@ -129,7 +131,9 @@ actions.hear = async (id, rate) => {
   if (await play(id, { rate }) && run === active && run.i === index) run.heard = true
 }
 actions.key = c => {
-  const i = $('[name=v]'), a = i.selectionStart, b = i.selectionEnd
+  const i = $('[name=v]')
+  if (!i) return
+  const a = i.selectionStart, b = i.selectionEnd
   i.setRangeText(c, c || a !== b ? a : Math.max(0, a - 1), b, 'end'); i.focus()
 }
 actions.tile = (t, i, b) => { run.picked.push([t, b]); b.disabled = true; $('#slots').textContent = run.picked.map(x => x[0]).join(' ') }
@@ -152,7 +156,7 @@ actions.hint = () => {
 }
 // Keep word boundaries in production. Punctuation and Arabic/Persian keyboard differences are optional.
 const answerKey = s => String(s).trim().split(/\s+/).map(norm).filter(Boolean).join(' ')
-const correct = (q, v) => [q.a, ...(q.also || [])].some(a => (q.checkMarks ? verbSpelling(a,v) : q.strict ? strict(a) === strict(v) : q.opts ? a === v : answerKey(a) === answerKey(v)))
+const correct = (q, v) => q.writing ? !writingIssue(q,v) : [q.a, ...(q.also || [])].some(a => (q.checkMarks ? verbSpelling(a,v) : q.strict ? strict(a) === strict(v) : q.opts ? a === v : answerKey(a) === answerKey(v)))
 actions.answer = v => {
   const q = current()
   if (run.state === 'closed' || run.results[run.i]) return
@@ -176,13 +180,13 @@ actions.answer = v => {
     if (!q.opts) {
       const left = answerKey(v).split(' '), right = answerKey(q.a).split(' ')
       const index = right.findIndex((word, i) => left[i] !== word)
-      const msg = index < 0 ? 'در انتهای پاسخ واژهٔ اضافه هست.' : 'واژهٔ ' + fa(index + 1) + ' را دوباره بررسی کن.'
+      const msg = q.writing ? writingIssue(q,v) : index < 0 ? 'در انتهای پاسخ واژهٔ اضافه هست.' : 'واژهٔ ' + fa(index + 1) + ' را دوباره بررسی کن.'
       $('#fb').insertAdjacentHTML('afterbegin', '<p>' + msg + '</p>')
     }
     return
   }
   run.state = 'closed'
-  $('#qbox').querySelectorAll('.opts,form,.kb,.foot').forEach(n => n.remove())
+  $('#qbox').querySelectorAll('.opts,form,.kb,.foot,.mark-pad').forEach(n => n.remove())
   $('#fb').innerHTML = `<div class="note good">${icon('check')} <b>${STATUS[status]}</b><div class="answer">${ar(q.a)}</div>${q.why ? esc(q.why) : ''}${q.after || ''}${answerVoice(q)}</div>${grammarNext()}`
   $('#fb .primary').focus()
 }

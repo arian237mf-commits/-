@@ -48,9 +48,25 @@ function checkQuestions(t, round, review = false) {
   let units = t.units
   if (t.final) {
     const groups = C.route.filter(x => x.level === t.level).map(x => mix(x.units, seed + x.id))
-    units = Array.from({ length: 10 }, (_, i) => mix(groups.map(g => g[i]).filter(Boolean), seed + i)).flat().slice(0, 20)
+    const candidates = Array.from({ length: Math.max(...groups.map(g=>g.length)) }, (_, i) => mix(groups.map(g => g[i]).filter(Boolean), seed + i)).flat()
+    units = candidates.slice(0,20)
+    if (!review) {
+      // Reserve a distinct source for each skill, keeping the topic spread where possible.
+      const reserved = new Map()
+      for (const skill of ['L','R','G','W']) {
+        const unit = candidates.find(u=>!reserved.has(u) && independentPool(...u,round).some(s=>s.q.k===skill))
+        if (!unit) continue
+        if (!units.includes(unit)) {
+          const index = units.findLastIndex(u=>!reserved.has(u))
+          units[index]=unit
+        }
+        reserved.set(unit,skill)
+      }
+      units=units.map(u=>[...u,reserved.get(u)])
+    }
   }
-  const pools = units.map(([kind, id]) => {
+  const pools = units.map(([kind, id, skill]) => {
+    if (!review) return mix(independentPool(kind,id,round).filter(s=>!skill||s.q.k===skill),seed + kind + id)
     const steps = UNIT[kind].steps(id, round + 1)
     return mix(steps.filter(s => s.q && !s.q.guided && (review || !s.practiceOnly)), seed + kind + id)
   })
@@ -58,16 +74,17 @@ function checkQuestions(t, round, review = false) {
   // so a saved test can be rebuilt even after the learner practises other cards.
   const skillCount = pool => new Set(pool.map(step => step.q.k)).size
   pools.sort((a, b) => skillCount(a) - skillCount(b))
-  const selected = [], used = new Set(), counts = {}
+  const selected = [], used = new Set(), prompts = new Set(), counts = {}
   const limit = t.final ? 20 : review ? units.length : 10
   while (selected.length < limit) {
     const before = selected.length
     for (const pool of pools) {
-      const available = pool.filter(s => !used.has(s.q.c + '#' + s.q.k))
+      const available = pool.filter(s => !used.has(s.q.c + '#' + s.q.k) && (review || !prompts.has(s.q.ask)))
       const step = available.sort((a, b) => (counts[a.q.k] || 0) - (counts[b.q.k] || 0))[0]
       if (!step) continue
       const q = step.q
       used.add(q.c + '#' + q.k)
+      prompts.add(q.ask)
       counts[q.k] = (counts[q.k] || 0) + 1
       selected.push(review ? step : examStep(q, step.title))
       if (selected.length === limit) break

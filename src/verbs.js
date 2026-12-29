@@ -226,6 +226,7 @@ function askVerb(id) {
   const meaning = +form === 1 ? verbMeaning(r) : babInfo[form].meanings[r]
   const ask = `<p>${drillTenses[tense]}، «${PERSON[p]}» از ${meaning} • باب ${fa(form)}</p>${ar(rootLetters(r))}`
   if (tense==='subj' || tense==='jus') {
+    if(mode==='write') return moodWriting(id,r,+form,tense,p,f(p))
     const pool = ['present','subj','jus'].map(t=>inflect(r,+form,t,p))
     const near = distract(f(p),pool,2,id)
     return { c:'m:'+id, k:'G', ask, a:f(p), optAr:true,

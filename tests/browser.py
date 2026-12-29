@@ -211,7 +211,7 @@ with sync_playwright() as p:
           openRun(kind,'now')
           if (kind === 'exam') {
             for (const group of Object.keys(series)) {
-              if (!run.steps.some(s => s.q?.c.startsWith(group + ':'))) throw Error('Missing exam group ' + group)
+              if (!run.steps.some(s => s.q?.c.startsWith('assess:' + group + ':'))) throw Error('Missing exam group ' + group)
             }
           }
           validateBackup(JSON.parse(localStorage.getItem(KEY)))
@@ -246,12 +246,12 @@ with sync_playwright() as p:
         delete state.attempts[key]
         delete state.pos[key]
         openRun(kind, id)
-        check(state.attempts[key].layout === 2 && run.i === 0, 'Missing new layout')
+        check(state.attempts[key].layout === (kind==='gram'?3:2) && run.i === 0, 'Missing new layout')
         actions.leave()
       }
       for (const [kind, id] of [['read', '6'], ['read', '14'], ['gram', '13']]) {
         const key = kind + ':' + id
-        const steps = UNIT[kind].steps(id, 0)
+        const steps = UNIT[kind].steps(id, 0, kind==='gram', false, 2)
         const changed = steps.findIndex(s => s.q?.revised)
         const same = steps.findIndex(s => s.q && !s.q.revised)
         state.attempts[key] = {layout: 2, results: {[changed]: 'solo', [same]: 'solo'}, hints: {[changed]: true}, round: 0}
@@ -622,7 +622,7 @@ with sync_playwright() as p:
       check(!correct({a:'في البيت'},'فيالبيت'), 'Lost word boundaries')
       const grammar = C.gram.find(g => g.id === '17')
       const ending = askGram(grammar, grammar.q.findIndex(q => q.t === 'ending'))
-      check(!correct(ending, ending.opts[0]) && correct(ending, ending.a), 'Ignored case ending')
+      check(!ending.opts && !correct(ending, strip(ending.a)) && correct(ending, ending.a), 'Ignored case ending')
       state = fresh(); state.set.gates = false
       state.done['speak:1.1'] = [Date.now()]
       check(!recallTurns().length, 'Same-day recall')

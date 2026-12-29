@@ -432,7 +432,7 @@ function validateBackup(raw) {
     }
     const layout = UNIT[kind].layout || 2
     check(draft.layout == null || draft.layout === 2 || draft.layout === layout)
-    const steps = UNIT[kind].steps(id, draft.round ?? 0, draft.layout == null || draft.layout < layout)
+    const steps = UNIT[kind].steps(id, draft.round ?? 0, draft.layout == null || draft.layout < layout, false, draft.layout)
     check(s.pos[key] < steps.length && Object.keys(draft.results).every(i => steps[i]?.q))
     if (draft.round != null) check(countValue(draft.round))
     for (const flags of [draft.hints, draft.errors, draft.flagged]) {
@@ -452,7 +452,7 @@ function validateBackup(raw) {
         check(typeof q.c === 'string' && typeof q.a === 'string' && Object.hasOwn(SKILLS, q.k) && countValue(q.round))
         if (q.c.startsWith('p:')) check(countValue(q.index) && [0, 1].includes(q.turn))
       }
-      const placement = topic ? checkpointSteps(topic, draft.round, draft) : kind === 'place' ? UNIT.place.steps().filter(step => step.q) : null
+      const placement = topic ? checkpointSteps(topic, draft.round, draft) : kind === 'place' ? UNIT.place.steps(null,0,false,false,2,draft).filter(step => step.q) : null
       if (placement) check(draft.questions.length === placement.length)
       if (draft.examId != null) check(kind === 'exam' && draft.responses.length === draft.questions.length)
       draft.questions.forEach((q, i) => {

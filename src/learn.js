@@ -24,9 +24,9 @@ const PLACE = [
   }) }]
 UNIT.place = {
   ids: () => [], info: () => ({ title: 'تعیین سطح' }),
-  steps() {
+  steps(_id,_round,_legacy,_old,_layout,draft=state.quizzes.place) {
     const out = [{ title: 'از کجا شروع کنیم؟', html: '<p>چهارده پرسش کوتاه. اگر خارج شوی، پاسخ‌ها ذخیره می‌شوند و از همان سؤال ادامه می‌دهی. حدس نزن؛ اگر بلد نیستی «نمی‌دانم» بزن. درس‌های بخشی که همه را درست جواب بدهی کنار گذاشته می‌شود و هر وقت خواستی باز هم در نقشه هست.</p>' }]
-    PLACE.forEach((p, n) => p.qs().forEach(q => { const s = examStep(q, p.name); s.q.part = n; out.push(s) }))
+    PLACE.forEach((p, n) => (draft?.questions?.[3]?.c.startsWith('g:') ? p.qs() : diagnostic(n)).forEach(q => { const s = examStep(q, p.name); s.q.part = n; out.push(s) }))
     out.push({ title: 'نتیجه', html: () => {
       const pass = PLACE.map((p, n) => { const r = run.exam.filter(x => x.q.part === n); return r.length === run.steps.filter(s => s.q?.part === n).length && r.every(x => x.ok) })
       if (!pass[1]) pass[2] = false
@@ -41,7 +41,7 @@ actions.applyPlace = () => { run.pass.forEach((ok, n) => ok && PLACE[n].units().
 UNIT.exam = {
   ids: () => [], info: () => ({ title: 'آزمون هفتگی' }),
   steps() {
-    const doneG = C.gram.filter(g => did('gram:' + g.id)), doneD = C.dlg.filter(d => did('speak:' + d.id)), V = allVocab().filter(x => doneD.includes(x.d))
+    const doneG = C.gram.filter(g => did('gram:' + g.id)), doneD = C.dlg.filter(d => did('speak:' + d.id))
     const saved = state.quizzes.exam
     const out = saved ? saved.questions.map(restoreQuestion) : UNIT.transfer.steps().filter(s => s.q).map(s => examStep(s.q, s.title))
     if (!saved) {
@@ -49,8 +49,7 @@ UNIT.exam = {
         const completed = group.rows.filter(x => state.done[kind + ':' + x.id])
         if (!completed.length) continue
         const item = shuffle(completed)[0]
-        const part = { duet: '1', exchange: 'reply', syntax: 'apply', sense: 'apply' }[kind]
-        out.push(examStep(reconstructFollowUp(kind, item.id, part), group.name))
+        out.push(examStep(sourceTask(kind,item.id,state.exams.length),group.name))
       }
       const tested = new Set(state.log.map(e => e.c))
       for (const event of state.log) {
@@ -66,8 +65,8 @@ UNIT.exam = {
         }
       }
       shuffle(C.listen.filter(x => !state.done['listen:' + x.id] && !tested.has('h:' + x.id + ':q'))).sort((a, b) => a.level - b.level).slice(0, 6).slice(0, doneD.length > 1 ? 3 : 0).forEach(x => out.push(examStep({ ...askHeard(x, 'q'), extra: { unseen: true } }, 'صدای تازه')))
-      shuffle(doneG.flatMap(g => g.q.map((_, i) => [g, i]))).slice(0, 5).forEach(([g, i]) => out.push(examStep(attempt(() => askGram(g, i)), 'دستور')))
-      shuffle(V).slice(0, 4).forEach((x, i) => out.push(examStep(askVocab(x, i % 2 ? 'W' : 'R'), 'بغدادی')))
+      shuffle(doneG).slice(0, 5).forEach(g => out.push(examStep(newCase('gram',g.id,true,state.exams.length),'تولید دستوری')))
+      shuffle(doneD.flatMap(d=>[0,1,2,3].map(i=>sourceTask('speak',d.id,i)))).slice(0, 4).forEach(q => out.push(examStep(q,'بغدادی')))
     }
     const qs = out.filter(Boolean)
     if (qs.length < 6) return [{ title: 'هنوز زود است', html: '<p>بعد از چند درس، اینجا هر هفته با متن و صدایی که ندیده‌ای سنجیده می‌شوی.</p>' }]
@@ -82,6 +81,7 @@ UNIT.exam = {
 // Store identifiers and plain answers only. Always rebuild markup from the course.
 function restoreQuestion({ c, k, a, index, turn, round }) {
   const [type, id, n, pos] = c.split(':')
+  if(type==='assess') return examStep(sourceTask(id,n,+pos||0),'سنجش مستقل')
   if (Object.hasOwn(series, type)) return examStep(reconstructFollowUp(type, id, n), series[type].name)
   if (type === 'x' && C.suras.some(s => s.w.some(words => words.includes(a)))) {
     return examStep(transferStep(+id, +n, +pos, a).q, 'واژهٔ آشنا، آیهٔ تازه')
@@ -93,7 +93,7 @@ function restoreQuestion({ c, k, a, index, turn, round }) {
     return examStep({ c, k: 'G', ask: '<p>امرِ «تَفْتَحُ»</p>', a, optAr: true,
       opts: ['تَفْتَحْ', 'فَتَحَ'], why: 'پیشوند افتاد و همزهٔ وصل آمد.' }, 'دستور')
   }
-  if (type === 'g') return examStep(askGram(C.gram.find(g => g.id === id), +n, round), 'دستور')
+  if (type === 'g') return examStep(askGram(C.gram.find(g => g.id === id), +n, round,true), 'دستور')
   if (type === 'v') return examStep(askVocab(allVocab().find(v => v.id === c), k, round), 'بغدادی')
   if (type === 'h') return examStep({ ...askHeard(C.listen.find(x => x.id === id), 'q'), extra: { unseen: true } }, 'صدای تازه')
   throw Error('Unknown exam question')
@@ -133,6 +133,12 @@ const examDue = () => !!state.quizzes.exam || (state.log.length > 60 &&
 /* ---------- error map: groups mistakes by what they have in common, then builds a repair session ---------- */
 function family(c) {
   const p = c.split(':')
+  if (p[0] === 'assess') return null
+  if (p[0] === 'compose') {
+    if(p[1]==='marks') return [markingLabs[+p[2].split('.')[0]][0],c.split('.')[0]]
+    if(p[1]==='bridge') return ['سه مسیر • '+registerPaths[+p[2].split('.')[0]].name,c.split('.').slice(0,1).join('')]
+    return family((p[1]==='syntax'?'syntax:':'g:')+(p[1]==='past'?'9':p[1]==='target'?'24':p[2]))
+  }
   if (p[0] === 'recital') return ['تجوید در بافت', 'recital']
   if (Object.hasOwn(series, p[0])) {
     const item = followUp(p[0], p[1])

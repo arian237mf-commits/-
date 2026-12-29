@@ -21,16 +21,19 @@ function babCard(f, controls = true) {
       return controls ? btn(label,'openVerb',[r,f],'chip') : '<span>' + label + '</span>'
     }).join('') + '</div></div>'
 }
-function conjugationSteps(r, f, t, round) {
+function conjugationSteps(r, f, t, round, legacy=false) {
   const persons = t === 'imperative' ? COMMANDS : PERSONS
   const order = mix(persons, r + f + t)
   const title = drillTenses[t] + ' • ' + (f === 1 ? verbMeaning(r) : babInfo[f].meanings[r])
+  const other = (f===1 ? bankRoots : Object.keys(babInfo[f].meanings)).find(x=>x!==r && WEAK[x]?.group===WEAK[r]?.group)
+  const demo = other ? '<p>نمونه با فعلی دیگر • '+(f===1?verbMeaning(other):babInfo[f].meanings[other])+'</p><div class="tablewrap">'+conjTable(other,f,[t])+'</div>' :
+    '<p>به الگوی ساخت و شناسه دقت کن. جدول کامل این فعل را در پایان می‌بینی.</p>'
   return [{ title, html: '<p>' + babTitle(f) + '</p><p>' + (t in TENSE ? WEAK[r]?.rule || babInfo[f].note :
       moodWhy(r,f,t,'3MS') + ' در مثنی، جمع مذکر و مخاطب زن مفرد، نونِ رفع می‌افتد. نون نسوه باقی می‌ماند.') +
-    '</p><div class="tablewrap">' + conjTable(r, f, [t]) + '</div>' },
+    '</p>' + demo },
     ...Array.from({ length: 5 }, (_, i) => {
       const p = order[(round * 5 + i) % order.length]
-      const write = (i + round) % 2 === 1 && t in TENSE
+      const write = (i + round) % 2 === 1 && (!legacy || t in TENSE) || (!legacy && !(t in TENSE))
       return { title: write ? 'بدون جدول بنویس' : 'شناسه را تشخیص بده',
         q: askVerb([r,f,t,p].join(':') + (write ? ':write' : '')) }
     }),
@@ -110,16 +113,18 @@ function reviewButtons(arg) {
     'مرور ترکیبی' + (groups.length>1?' '+fa(i+1):'') + ' • ' + fa(group.length) + ' پرسش')).join('') + '</div>'
 }
 UNIT.focus = {
-  track:'form', min:4, ids:()=>[], owns:()=>false,
+  layout:3, track:'form', min:4, ids:()=>[], owns:()=>false,
   info(id) {
     const [mode,x,f,t] = id.split('.')
-    return {title:mode==='v' ? drillTenses[t] + ' • ' + inflect(x,+f,'past','3MS') : 'مرور دستور • نوبت ' + fa(+f+1)}
+    return {title:mode==='e'?markingLabs[+x][0]:mode==='b'?registerPaths[+x].name:mode==='v' ? drillTenses[t] + ' • ' + inflect(x,+f,'past','3MS') : 'مرور دستور • نوبت ' + fa(+f+1)}
   },
-  steps(id,round=0) {
+  steps(id,round=0,legacy=false) {
     const [mode,x,f,t] = id.split('.')
-    if (mode==='v') return conjugationSteps(x,+f,t,round)
+    if (mode==='v') return conjugationSteps(x,+f,t,round,legacy)
+    if (mode==='e') return labSteps(+x)
+    if (mode==='b') return bridgeSteps(+x)
     return mix(reviewGroups(x)[+f],id+round).map(([k,key])=>{
-      const questions = UNIT[k].steps(key,round).filter(s=>s.q)
+      const questions = UNIT[k].steps(key,round,legacy,false,legacy?2:3).filter(s=>s.q)
       const n = (round + (k==='syntax'?4:0)) % questions.length
       return {title:'مرور • ' + topicData(k,key).title,q:questions[n].q}
     })
@@ -130,6 +135,8 @@ function grammarReturn(key) {
   if (k==='syntax'||k==='gram') return btn('جزوه و تمرین‌های همین مبحث','go',['gram','g'+topicParent(k,id)],'quiet')
   if (k!=='focus') return ''
   const [mode,x,f] = id.split('.')
+  if(mode==='e') return btn('مرور حرکت‌ها','go',['gram'])
+  if(mode==='b') return btn('مهارت‌های مشترک','go',['gram'])
   return mode==='v' ? btn('بازگشت به جدول','openVerb',[x,+f]) : btn('بازگشت به مرور','go',['gram',x])
 }
 function topicExtras(g) {
@@ -153,26 +160,34 @@ function topicSheet(g) {
     esc(answer) + '</b><p>' + esc(why) + '</p></details></div>'
   return '<article id="topic-'+g.id+'" class="card"><small>' + g.level + ' • ' + g.ch + '</small><h2>' + esc(g.title) + '</h2><p class="mission">' + esc(w.goal) +
     '</p><div class="model">' + ar(w.model,'focus-word') + esc(w.meaning) + '</div><p>' + esc(w.cue) + '</p><p>' + esc(g.text) +
-    '</p>' + g.tab.map(gramTable).join('') + topicExtras(g) + '<h3>نمونه‌ها و تحلیل</h3>' +
+    '</p>' + scenarioModel(g) + bridgeButtons(g.id) + g.tab.map(gramTable).join('') + topicExtras(g) +
+    (g.id==='9'?pastBlocks.map((b,i)=>'<section><h3>'+esc(b[0])+'</h3>'+pastExplanation(b,i)+b.slice(4).map(t=>selfCheck(writing('',...t))).join('')+'</section>').join(''):'') + '<h3>نمونه‌ها و تحلیل</h3>' +
     g.ex.map(([text,faText,ref])=>'<div class="line">' + ar(text) + ' • ' + esc(faText) + (ref?' • '+esc(ref):'') + '</div>').join('') +
     '<p>فصیح • ' + ar(w.standard) + '</p><p>' + esc(w.analysis) + '</p><p>عراقی • ' + ar(w.iraqi) + '</p><p>' + esc(w.note) + '</p>' +
-    '<h3>خودآزمایی</h3>' + g.q.flatMap((q,i)=>{
+    '<h3>تمرین نوشتاری</h3>' + selfCheck(newCase('gram',g.id)) + (g.id==='24'?selfCheck(goalQuestion('case')):'') + '<h3>خودآزمایی</h3>' + g.q.flatMap((q,i)=>{
       if (!['parse','ending','fix','transfer','build'].includes(q.t) && q.k!=='W') return []
       const item = askGram(g,i,0)
       return [solution(item.ask,item.a,item.why)]
     }).join('') + '<p>' + esc(w.task) + '</p>' + unitRow('gram',g.id,'کارگاه مرحله‌ای') + linkedLessons('gram:'+g.id) +
     C.syntax.filter(s=>s.parent===g.id).map(s=>'<section class="subtopic"><h3>'+s.level+' • '+esc(s.title)+'</h3>' +
-      s.models.map(modelCard).join('') + '<p>'+esc(s.note)+'</p>' + solution(esc(s.ask),s.answer,s.why) +
+      s.models.map(modelCard).join('') + '<p>'+esc(s.note)+'</p>' + parsingContrast(s.id) + solution(esc(s.ask),s.answer,s.why) + selfCheck(newCase('syntax',s.id)) +
       '<p><b>نوبت تو</b> • '+esc(s.task)+'</p>' + unitRow('syntax',s.id,'تمرین با بازخورد') + '</section>').join('') + '</article>'
 }
 const grammarSources = () => '<details class="card"><summary>منابع و حدود پوشش</summary><p>توضیحات و تمرین‌ها تألیفی‌اند. این منابع برای مقایسهٔ سرفصل‌ها و بررسی نمونه‌ها به کار رفته‌اند. تحلیل‌های نحوی همیشه یگانه نیستند.</p>' +
   [['https://ar.wikisource.org/wiki/الآجرومية_في_قواعد_علم_العربية','آجرومیه • اقسام کلام، اعراب، عوامل و توابع'],
+   ['https://ar.wikisource.org/wiki/ألفية_ابن_مالك','بخش‌های موجود از الفیهٔ ابن مالک • تفضیل، مقاربه و اسم فاعل'],
    ['https://corpus.quran.com/documentation/number.jsp','پیکرهٔ عربی قرآن • عدد و معدود'],
    ['https://corpus.quran.com/documentation/condition.jsp','پیکرهٔ عربی قرآن • شرط و جواب'],
    ['https://corpus.quran.com/documentation/verbkaana.jsp','پیکرهٔ عربی قرآن • نواسخ'],
    ['https://corpus.quran.com/documentation/mood.jsp','پیکرهٔ عربی قرآن، دانشگاه لیدز • نصب و جزم'],
    ['https://corpus.quran.com/documentation/verbforms.jsp','پیکرهٔ عربی قرآن • وزن‌ها و شواهد'],
    ['https://www.learnarabiconline.com/verb-conjugation/','Learn Arabic Online • صرف و ضمایر'],
+   ['https://corpus.quran.com/documentation/verb.jsp','پیکرهٔ عربی قرآن • فعل و فاعل'],
+   ['https://corpus.quran.com/documentation/subordinate.jsp','پیکرهٔ عربی قرآن • جمله‌های وابسته'],
+   ['https://www.actfl.org/educator-resources/ncssfl-actfl-can-do-statements','ACTFL • کاربرد مهارت در چند موقعیت'],
+   ['https://www.teachingenglish.org.uk/professional-development/teachers/knowing-subject/articles/task-based-approach','شورای بریتانیا • آموزش تکلیف‌محور'],
+   ['https://ies.ed.gov/ncee/wwc/PracticeGuide/1','راهنمای IES • مثال حل‌شده، بازیابی و فاصله‌گذاری'],
+   ['https://rm.coe.int/common-european-framework-of-reference-for-languages-learning-teaching/16809ea0d4','چارچوب اروپایی • تولید، تعامل و میانجیگری'],
    ['https://en.wiktionary.org/wiki/Appendix:Arabic_verbs','مرجع تکمیلی برای مقایسهٔ جدول‌های معتل']].map(([u,n])=>'<p>'+link(u,n)+'</p>').join('') +
    '<p>جدول‌ها برای ماضی معلوم، مضارع در سه حالت و امرند. مجهول و اختلاف خوانش را در ریزدرس‌ها بررسی کن. نمونه‌های بغدادی از فصیح جدا هستند.</p></details>'
 function grammarHub(arg) {
@@ -181,7 +196,7 @@ function grammarHub(arg) {
     '<p>راهنمای مطالعه و خودآزمایی برای فارسی‌زبانان</p><p>اول نمونه را بخوان و با ترجمه مقایسه کن. پاسخ‌ها را بپوشان، یک مثال تازه بساز و بعد دلیل هر انتخاب را بررسی کن. سطح کنار هر تمرین نشان می‌دهد چه زمانی به آن برگردی.</p>' +
     '<div class="contents">'+chapterNames.map(ch=>'<section><h2>'+ch+'</h2>'+C.gram.filter(g=>g.ch===ch).map(g=>
       '<a href="#topic-'+g.id+'">'+esc(g.title)+'</a>').join('')+'</section>').join('')+'</div></section>' +
-    chapterNames.map(ch=>C.gram.filter(g=>g.ch===ch).map(topicSheet).join('')).join('') + '<section class="references"><h2>منابع مقایسه</h2>'+grammarSources()+'</section></div>'
+    chapterNames.map(ch=>C.gram.filter(g=>g.ch===ch).map(topicSheet).join('')).join('') + labNotes() + '<section class="references"><h2>منابع مقایسه</h2>'+grammarSources()+'</section></div>'
   const sheets = C.gram.filter(g=>arg==='g'+g.id || arg==='ch'+chapterNames.indexOf(g.ch))
   if (sheets.length) return '<div class="row">' + btn('همهٔ درس‌ها','go',['gram'],'quiet') + btn('چاپ جزوه یا ذخیرهٔ PDF','printGrammar') +
     '</div><h1>جزوهٔ ' + esc(sheets.length===1?sheets[0].title:sheets[0].ch) + '</h1>' +
@@ -191,8 +206,10 @@ function grammarHub(arg) {
   return btn('بازگشت به تمرین‌ها','go',['practice'],'quiet') + '<h1>دستور زبان</h1>' +
     '<p>هر بار یک نکته را بخوان و با یک جملهٔ تازه امتحانش کن. در کارگاه‌ها می‌توانی بعد از هر بخش توقف کنی. جای تو و پاسخ‌هایت ذخیره می‌شوند.</p>' +
     (next?'<div class="card"><small>گام بعد در دستور</small>'+unitRow(...next,topicData(...next).level)+'</div>':'') +
-    '<div class="row">'+btn('صرف فعل','openVerb',['كتب',1])+btn('معنی ده باب','go',['gram','g15'])+btn('معتل‌ها','go',['gram','g18'])+'</div>' +
-    '<h2>جزوهٔ فصل</h2><div class="row">' + btn('جزوهٔ کامل','go',['gram','all'],'primary') + chapterNames.map((ch,i)=>btn(ch,'go',['gram','ch'+i],'chip')).join('') + '</div>' +
+    '<details class="card"><summary>کدام حرکت را باید بنویسم؟</summary><p>در تمرین نوشتاری، زیر سؤال محل علامت‌های الزامی آمده است. حرکت را بعد از حرف بگذار. در «سؤالٌ» تنوین را روی لام بگذار. حرکت‌های دیگر اختیاری‌اند و اگر بنویسی بررسی می‌شوند. اگر درخواست با «عند» است، همان ساخت را بساز. در پرسش معنایی چند جواب مشخص پذیرفته می‌شود. در بغدادی اعراب پایانی لازم نیست.</p><p>در آزمون‌های دستور، مسئله و پاسخ جداست. توضیح آزاد را با ملاک‌های پایان تمرین خودت بسنج.</p></details>' +
+    '<div class="row">'+btn('کارگاه ماضی','open',['gram','9'])+btn('جزوهٔ ماضی','go',['gram','g9'])+btn('صرف فعل','openVerb',['كتب',1])+btn('معنی ده باب','go',['gram','g15'])+btn('معتل‌ها','go',['gram','g18'])+'</div>' +
+    '<h2>مرور حرکت‌ها در جمله</h2><div class="row">'+markingLabs.map(([name],i)=>focusButton('e.'+i,name)).join('')+'</div>'+
+    '<h2>از مکالمه تا تحلیل متن</h2><p>برای هر مهارت، اول پیام بغدادی و جملهٔ فصیح را بنویس. سپس از قرآن و نهج‌البلاغه شاهد بیاور.</p>' + bridgeButtons() + '<h2>جزوهٔ فصل</h2><div class="row">' + btn('جزوهٔ کامل','go',['gram','all'],'primary') + chapterNames.map((ch,i)=>btn(ch,'go',['gram','ch'+i],'chip')).join('') + '</div>' +
     '<h2>مسیر یادگیری</h2>' + stageTitles.map((title,i)=>{
       const level='L'+i, units=grammarUnits.filter(u=>topicData(...u).level===level)
       return '<details class="card" '+(arg===level||(!arg&&next&&topicData(...next).level===level)?'open':'')+'><summary>'+level+' • '+title+
