@@ -13,7 +13,7 @@ const checkpoints = STAGES().flatMap(([level, title, units]) => [
 const checkById = new Map(checkpoints.map(t => [t.id, t]))
 const topicOf = new Map(C.route.flatMap(t => t.units.map(u => [u.join(':'), t])))
 const passed = id => ['L0','L1'].includes(checkById.get(id)?.level) ? txPass(checkById.get(id)) : state.scores.some(s => s.topic === id && s.right * 5 >= s.total * 4)
-const nextCheck = () => checkpoints.find(t => !passed(t.id))
+const nextCheck = () => checkpoints.find(t => !studyCleared(t))
 const blockAfter = (topic, pending) => pending && checkpoints.indexOf(topic) > checkpoints.indexOf(pending)
 function prerequisite(key, kind, id) {
   if (!state.set.gates || did(key) || state.attempts[key] || state.quizzes[key]) return
@@ -27,7 +27,7 @@ function checkControls(t) {
   const scores = state.scores.filter(x => x.topic === t.id)
   const best = Math.max(0, ...scores.map(x => x.right / x.total))
   const status = ['L0','L1'].includes(t.level) ? (passed(t.id)?'قبول':txWritten(t)?'کتبی قبول • الزامات عملی باقی است':'حداقل ۸۰٪ در هر مهارت آزمون') : scores.length ? 'بهترین نمره ' + fa(best * 100, 1) + '٪ • ' + (passed(t.id) ? 'قبول' : 'نیاز به مرور') : 'حد قبولی ۸۰٪'
-  return (['L0','L1'].includes(t.level)?'<div class="row">'+txMissing(t)+txButton(t.level,'کارنامه و اجراها')+'</div>':'')+'<div class="check-panel"><small>' + (t.final ? 'پایان فصل' : 'پایان مبحث') + ' • ' + status + '</small><div class="row">' +
+  return (['L0','L1'].includes(t.level)?'<div class="row">'+txMissing(t)+(t.final?'':crossLink(t))+txButton(t.level,'کارنامه و اجراها')+'</div>':'')+'<div class="check-panel"><small>' + (t.final ? 'پایان فصل' : 'پایان مبحث') + ' • ' + status + '</small><div class="row">' +
     btn('مرور ' + (t.final ? 'فصل' : 'مبحث'), 'open', ['recap', t.id], 'quiet') +
     btn(draft ? 'ادامهٔ آزمون • ' + fa(draft.responses.length) + ' پاسخ' : 'آزمون ' + (t.final ? 'فصل' : 'مبحث'),
       'open', ['checkpoint', t.id], 'primary') + '</div></div>'
@@ -44,6 +44,7 @@ views.locked = id => {
 
 // One question per lesson first. Finals sample across topics before revisiting any topic.
 function checkQuestions(t, round, review = false, previous = false) {
+  if(t.final&&!review&&!previous&&['L0','L1'].includes(t.level))return fieldExam(t,round)
   const poolFor=t.level==='L0'&&!previous ? zeroPool : t.level==='L1' ? onePool : independentPool
   const seed = t.id + '/' + round + (review ? '/practice' : '/test')
   let units = t.units
@@ -100,6 +101,17 @@ function checkQuestions(t, round, review = false, previous = false) {
 // A saved test stores responses as a prefix. Match each answer to at most one
 // current question, then put replacements after the retained answers.
 function checkpointSteps(topic, round, draft) {
+  if(draft&&topic.final&&['L0','L1'].includes(topic.level)&&draft.questions?.length===20){
+    const items=draft.questions.map(q=>attempt(()=>restoreQuestion(q)))
+    const own=new Set(topic.units.map(u=>u.join(':')))
+    const valid=items.every((s,i)=>{
+      const old=draft.questions[i]
+      if(!s||s.q.c!==old.c||s.q.a!==old.a||s.q.k!==old.k)return false
+      const [tag,kind,ref]=old.c.split(':')
+      return tag==='assess'&&(kind==='field'?ref===topic.level:own.has(['l0','l1'].includes(kind)?ref.replace('.',':'):kind+':'+ref))
+    })
+    if(valid&&new Set(items.map(x=>x.q.c)).size===20)return items
+  }
   if(topic.level==='L1' && draft){const old=oneRestoreDraft(topic,draft);if(old)return old}
   const previous=topic.level==='L0'&&draft?.questions.some(q=>/^assess:(read|listen|speak|text):/.test(q.c))
   const steps = checkQuestions(topic, round,false,previous)
@@ -161,8 +173,9 @@ UNIT.checkpoint = {
     const draft = state.quizzes['checkpoint:' + id]
     const round = draft?.round ?? state.scores.filter(s => s.topic === id).length
     const steps = checkpointSteps(t, round, draft)
+    const legacyFinal=t.final&&['L0','L1'].includes(t.level)&&!steps.every(s=>s.q.field)
     return [{ title: t.title, round, html: '<p>' + fa(steps.length) + ' سؤال • حد قبولی ۸۰٪، دست‌کم ' +
-      fa(Math.ceil(.8 * steps.length)) + ' پاسخ درست.</p>'+(['L0','L1'].includes(t.level)?'<p>هر مهارتِ آزمون باید جداگانه دست‌کم ۸۰٪ باشد. شرط نهایی فصل شامل اجراهای تأییدشده و بازیابی تأخیری است.</p>':'')+'<p>برای هر سؤال یک فرصت داری. رد کردن و گزارش اشکال امتیاز ندارند. پاسخ‌ها تا پایان آزمون ذخیره می‌شوند.</p>' },
+      fa(Math.ceil(.8 * steps.length)) + ' پاسخ درست.</p>'+(['L0','L1'].includes(t.level)?'<p>هر مهارتِ آزمون باید جداگانه دست‌کم ۸۰٪ باشد.'+(legacyFinal?' این آزمون از نسخهٔ قبل باقی مانده است. نتیجه ذخیره می‌شود و برای تکمیل فصل آزمون تازه هم لازم است.':t.final?' از هر مهارت ۵ سؤال بدون گزینه داری. برای هر مهارت ۴ جواب درست لازم است.':'')+' شرط نهایی فصل شامل اجراهای تأییدشده و بازیابی تأخیری است.</p>':'')+'<p>برای هر سؤال یک فرصت داری. رد کردن و گزارش اشکال امتیاز ندارند. پاسخ‌ها تا پایان آزمون ذخیره می‌شوند.</p>' },
       ...steps, { title: 'نتیجهٔ آزمون', html: checkpointResult }]
   }
 }
@@ -170,15 +183,17 @@ function checkpointResult() {
   const right = run.exam.filter(x => x.ok).length
   const total = run.steps.length - 2
   const by=examResult(), topic=checkById.get(run.id), enhanced=['L0','L1'].includes(topic.level)
-  const ok = enhanced ? txQualified({topic:run.id,by,right,total},topic) : right * 5 >= total * 4
+  const format=enhanced&&topic.final&&run.exam.every(x=>x.q.field)?'field-1':undefined
+  const ok = enhanced ? txQualified({topic:run.id,by,right,total,format},topic) : right * 5 >= total * 4
   if (!run.scored && run.exam.length === total) {
-    state.scores.push({ id: uid(), topic: run.id, t: Date.now(), right, total, by })
+    const repair=format?run.exam.filter(x=>!x.ok).map(x=>x.q.c):undefined
+    state.scores.push({ id: uid(), topic: run.id, t: Date.now(), right, total, by, format, repair })
     run.scored = true
     delete state.quizzes[run.key]
     save()
     feedbackSound((enhanced?passed(run.id):ok) ? 'finish' : 'retry')
   }
-  return '<p class="big-fa">' + fa(right * 100 / total, 1) + '٪ • ' + (enhanced?(ok?passed(run.id)?'قبول شدی':'کتبی قبول • تکمیل کارنامه لازم است':'حداقل ۸۰٪ در هر مهارت آزمون لازم است'):(ok?'قبول شدی':'هنوز به ۸۰٪ نرسیدی')) + '</p>' +
-    '<p>' + fa(right) + ' پاسخ درست از ' + fa(total) + '</p>' + table(by) + (enhanced?txMissing(topic)+txButton(topic.level,'کارنامهٔ عملی','primary'):'') + answers() +
+  return '<p class="big-fa">' + fa(right * 100 / total, 1) + '٪ • ' + (enhanced&&topic.final&&!format?'آزمون قدیمی ثبت شد. آزمون جامع تازه را هم انجام بده.':enhanced?(ok?passed(run.id)?'قبول شدی':'کتبی قبول • تکمیل کارنامه لازم است':'حداقل ۸۰٪ در هر مهارت آزمون لازم است'):(ok?'قبول شدی':'هنوز به ۸۰٪ نرسیدی')) + '</p>' +
+    '<p>' + fa(right) + ' پاسخ درست از ' + fa(total) + '</p>' + table(by) + (format?latestFocus(topic.level):'') + (enhanced?txMissing(topic)+(topic.final?'':crossLink(topic))+btn('ادامهٔ مسیر','go',[topic.level.toLowerCase()],'primary')+txButton(topic.level,'کارنامهٔ عملی'):'') + answers() +
     '<div class="row">' + btn('مرور', 'open', ['recap', run.id]) + btn('آزمون دوباره', 'open', ['checkpoint', run.id]) + '</div>'
 }

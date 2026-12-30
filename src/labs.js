@@ -387,6 +387,7 @@ function validateBackup(raw) {
   }
   const s = input.version === 2 ? input : fromV1(input)
   txValidate(s,check)
+  validateCross(s,check)
   check(unique(s.log) && unique(s.items) && unique(raw.blobs ?? []))
   check(s.log.every(e => countValue(e.t) && typeof e.c === 'string' && Object.hasOwn(SKILLS, e.k) &&
     Object.hasOwn(STATUS, e.s) && typeof e.a === 'string' && typeof e.g === 'string'))
@@ -435,6 +436,7 @@ function validateBackup(raw) {
     check(draft.layout == null || draft.layout === 2 || draft.layout === layout)
     const steps = UNIT[kind].steps(id, draft.round ?? 0, draft.layout == null || draft.layout < layout, false, draft.layout)
     if(draft.foundation) zeroAdapt(key,steps,draft)
+    if(draft.concise===1){check(draft.foundation&&encounters.has(key));shortLesson(key,steps)}
     check(s.pos[key] < steps.length && Object.keys(draft.results).every(i => steps[i]?.q))
     if (draft.round != null) check(countValue(draft.round))
     for (const flags of [draft.hints, draft.errors, draft.flagged]) {
@@ -619,6 +621,7 @@ function merge(a, b) {
   out.study = { ...a.study }
   for (const [key, ms] of Object.entries(b.study || {})) out.study[key] = Math.max(ms, out.study[key] || 0)
   txMerge(out,a,b)
+  mergeCross(out,a,b)
   out.scores = by(b.scores || [], a.scores || []).sort((x, y) => x.t - y.t)
   out.practice = { ...a.practice }
   for (const [date, minutes] of Object.entries(b.practice || {})) out.practice[date] = Math.max(minutes, out.practice[date] || 0)

@@ -57,7 +57,8 @@ function todayDesk(plan) {
   if (!foundationReady()) picks.push(deskRow('تمرین خط', ar('بَ   بُ   بِ'), 'نوشتن', 'go', ['writing']))
   if (!plan.some(a => a.kind === 'review') && due.length) picks.push(deskRow('مرور فعال', 'یادآوری از حافظه', fa(due.length) + ' کارت', 'open', ['review', 'due']))
   else picks.push(deskRow('واژه‌های من', 'یادآوری واژه در بافت', 'معجم', 'go', ['lexicon', '@mine']))
-  return hero + (navigator.onLine ? '' : illustratedState('offline', 'حالت آفلاین')) + `<div class="home-grid">
+  const guide=journeyHome()
+  return (guide?guide+'<details class="more-today"><summary>برنامهٔ کامل روز، تمرین آزاد و زمان مطالعه</summary>':hero) + (navigator.onLine ? '' : illustratedState('offline', 'حالت آفلاین')) + `<div class="home-grid">
     <section class="card home-schedule" aria-labelledby="schedule-title">
       <header><h2 id="schedule-title">صف تمرین امروز</h2>
         ${btn(state.set.busy ? 'برنامهٔ کامل' : 'امروز وقت کم دارم', 'busy', [], 'quiet')}</header>
@@ -79,7 +80,7 @@ function todayDesk(plan) {
         ${btn(icon('path') + '<span>همهٔ سنجش‌ها</span>' + icon('arrow'), 'go', ['goals'], 'quiet')}
       </section>
     </div>
-  </div>`
+  </div>`+(guide?'</details>':'')
 }
 
 const mapColors = { speak: '#75bce6', quran: '#e493b2', form: '#ffcf76', read: '#85d5a3', review: '#a8abae' }
@@ -117,6 +118,7 @@ views.path = key => {
   return `<div class="map-heading"><h1>${artImage([lisanArt.levels[level]], 'level-emblem')} نقشهٔ یادگیری <bdi>${topic.level}</bdi></h1>
     ${btn('چهار خروجی', 'go', ['goals'], 'quiet')}</div>
     ${!level ? zeroIndex(null,'فصل صفر • درسنامه‌ها و تمرین عملی') : ''}${level===1 ? oneIndex(null,'فصل یک • درسنامه و تمرین عملی') : ''}
+    ${level<2&&current.id===topic.id?routePanel(topic.level,true):''}
     <div class="row map-pick">${move(-1)}<select class="grow" aria-label="انتخاب مبحث" data-change="mapTopic">${options}</select>${move(1)}</div>
     <div class="railway"><section><div class="map-scene" style="--map-rows:${Math.ceil(tasks.length / 3)}">
     ${artImage([desktop, `MAP-${level}-D`, mobile, `MAP-${level}-M`], 'map-art')}
@@ -126,7 +128,7 @@ views.path = key => {
     <aside>${topicArt ? artImage(topicArt, 'topic-art') : ''}
     <small>${locked ? 'مبحث پیش‌رو' : completed ? 'مبحث تکمیل شد' : 'ایستگاه بعدی'}</small>
     <h2>${esc(next < 0 ? topic.title : short(step))}</h2>
-    <p>${esc(locked ? 'پیش‌نیاز: ' + pending.title : completed ? 'برای یادآوری، مرور مبحث را انجام بده.' : next < 0 ? 'مرور کن و برای قبولی در آزمون دست‌کم ۸۰٪ بگیر.' : learningGoal(...step))}</p>
+    <p>${esc(locked ? 'پیش‌نیاز: ' + pending.title : completed ? 'برای یادآوری، مرور مبحث را انجام بده.' : next < 0 ? 'پس از تمرین، نتیجهٔ آزمون و کارنامه را بررسی کن.' : learningGoal(...step))}</p>
     ${next >= 0 ? '<p>' + fa(UNIT[step[0]].min) + ' دقیقه</p>' : ''}
     ${blocked ? btn('بازگشت به پیش‌نیاز', 'go', ['path', pending.id], 'primary') : completed ? btn('مرور', 'open', ['recap', topic.id], 'primary') : btn(next < 0 ? 'آزمون' : 'شروع تمرین', 'open', step, 'primary')}</aside></div>
     <div class="map-meta">${esc(stageTitles[level])} · ${fa(topic.units.filter(u => state.done[u.join(':')]).length)} از ${fa(topic.units.length)} درس

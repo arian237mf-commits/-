@@ -51,6 +51,7 @@ function excerptTask(c,source,meaning,index,audio) {
 }
 function sourceTask(kind,id,turn) {
   const c='assess:'+kind+':'+id+':'+turn
+  if(kind==='field')return fieldQuestion(id,turn)
   if(kind==='l0') return zeroTest(id,turn);
   if(kind==='l1')return oneTest(id,turn)
   if(kind==='read') return testReading(id,turn)

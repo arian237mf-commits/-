@@ -12,9 +12,9 @@ function examResult() {
 }
 const answers = () => '<details><summary>پاسخ‌ها</summary>' + run.exam.map(x => {
   const q=x.q, practice=!x.ok && x.status!=='flawed' && grammarRepair(q.c)
-  const detail=practice && x.v ? '<p>'+esc(writingIssue(q,x.v))+'</p>' : ''
-  const link=practice ? btn('مرور قاعده و تمرین دیگر','go',['gram','g'+topicParent(...practice.c.split(':').slice(1))],'quiet') : ''
-  const keys=modelAnswers(q)
+  const detail=q.field&&!x.ok&&x.v?'<p>'+esc(txIssue(['',[q.a,...q.also].join('/').replace(/^/,q.txMarks?'*':''),'',q.c],x.v))+'</p>':practice && x.v ? '<p>'+esc(writingIssue(q,x.v))+'</p>' : ''
+  const link=q.field&&!x.ok?fieldRepair(q.c):practice ? btn('مرور قاعده و تمرین دیگر','go',['gram','g'+topicParent(...practice.c.split(':').slice(1))],'quiet') : ''
+  const keys=modelAnswers(q)+(q.field&&q.audio?say(q.audio,'بازشنوی'):'')
   return '<div class="line">'+q.ask+'<p>'+(x.status==='flawed'?'گزارش اشکال':x.ok?'✓':'✕ پاسخ تو: '+esc(x.v||'نمی‌دانم'))+
     '</p>'+detail+keys+'<small>'+esc(q.why||'')+'</small>'+link+zeroRepair(q)+'</div>'
 }).join('') + '</details>'

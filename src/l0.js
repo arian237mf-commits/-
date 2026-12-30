@@ -167,16 +167,8 @@ actions.zeroTry=(key,v)=>{
 function zeroHub() {
   const currentTopic=zeroTopics.find(t=>!passed(t.id))
   const t=currentTopic||checkById.get('L0')
-  const next=currentTopic?.units.find(u=>state.attempts[u.join(':')])||currentTopic?.units.find(u=>!did(u.join(':')))
-  const done=zeroKeys.filter(k=>state.done[k]).length
-  const resume=state.quizzes['checkpoint:'+t.id]
-  const destination=next&&!resume?next:['checkpoint',t.id]
   return '<div class="z-home"><div class="row"><small>لسان • L0</small>'+btn('نقشهٔ مسیر','go',['path',t.id],'quiet')+btn('خطاهای من','go',['errors'],'quiet')+'</div>'+
-    txButton('L0','کارنامه • پاسخ مستقل و مأموریت‌ها','primary')+'<h1>از اولین صدا تا قرار فردا</h1><p>برای فارسی‌زبانی که خط را می‌شناسد و عربی را از ابتدا یاد می‌گیرد.</p>'+
-    '<section class="card z-start"><small>'+fa(done)+' درس کامل از ۵۴ • '+fa(zeroTopics.filter(x=>passed(x.id)).length)+' مبحث قبول از ۷</small>'+
-    '<progress aria-label="درس‌های کامل شده" max="54" value="'+done+'"></progress><h2>'+esc(next&&!resume?foundation.get(next.join(':')).goal:t.title)+'</h2>'+
-    '<div class="row">'+btn(resume?'ادامهٔ آزمون':next?(state.attempts[next.join(':')]?'ادامهٔ درس':'شروع درس'):passed('L0')?'آزمون دوباره':'شروع آزمون','open',destination,'primary')+
-    (next?zeroIndex(next.join(':'),'مطالعهٔ آزاد'):'')+(passed('L0')?btn('ورود به فصل بعد','go',['l1']):'')+'</div></section>'+
+    '<h1>از اولین صدا تا قرار فردا</h1>'+routePanel('L0')+
     '<details class="card"><summary>اولین گفت‌وگو • همین امروز</summary><p>صبح به‌خیر را بشنو. پیش از شنیدن نوبت دوم، خودت بگو «صباح النور». سپس پاسخ را پخش و مقایسه کن.</p>'+
     zeroDialogue('1.1',[0,1])+recorder('d1_1_1','جواب صبح به خیر')+'</details>'+
     '<details class="card"><summary>برای یک ساعت چطور تمرین کنم؟</summary><p>۱۰ دقیقه یادآوری دیروز، ۲۰ دقیقه درس و مثال، ۱۰ دقیقه شنیدن و تقلید، ۱۰ دقیقه پاسخ بدون متن و ۱۰ دقیقه بررسی خطا. روز اول به جای مرور، گفت‌وگوی صبح را امتحان کن.</p><p>روی عنوان هر درس بزن تا بدون ثبت نمره بخوانی. دکمهٔ «تمرین» مسیر اصلی را باز می‌کند. در آزمون از هر پنج پاسخ دست‌کم چهار پاسخ درست لازم داری. هر مهارت آزمون باید ۸۰٪ باشد. برای فصل، همهٔ مأموریت‌ها و مرورهای تأخیری را در کارنامه کامل کن. پیش از جابه‌جایی فایل از تنظیمات پشتیبان بگیر.</p>'+btn('مرورهای امروز','open',['review','20'],'quiet')+btn('تنظیمات و پشتیبان','go',['settings'],'quiet')+'</details>'+

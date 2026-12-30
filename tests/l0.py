@@ -20,6 +20,8 @@ with sync_playwright() as pw:
         p.wait_for_selector('.z-start')
         assert p.locator('.z-row').count()==54
         p.locator('.z-start .primary').click()
+        p.locator('[data-do=revealScene]').first.click()
+        p.locator('.discover-full > summary').click()
         p.wait_for_selector('[data-zero="read:1"]')
         p.locator('.z-lesson .phoneme').first.click()
         p.wait_for_function('player && !player.error && player.currentTime>0', timeout=15000)

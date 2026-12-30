@@ -31,12 +31,11 @@ function openRun(kind, id, step) {
   const steps = UNIT[kind].steps(id, round, legacy, oldLines, layout)
   if(legacy && ['gram','syntax'].includes(kind)) introduce(steps,key)
   zeroAdapt(key,steps,prior)
-  if(key==='read:1'){
-    const intro=steps[0].html
-    steps[0].html=()=>txFirst()+(typeof intro==='function'?intro():intro)
-  }
+  const concise=course&&encounters.has(key)&&(!prior||prior.concise===1)
+  if(concise)shortLesson(key,steps)
   let i = clamp(step ?? (course ? state.pos[key] : 0) ?? 0, 0, steps.length - 1)
   const draft = { layout, results: prior?.results || {}, hints: prior?.hints || {}, errors: prior?.errors || {}, flagged: prior?.flagged || {}, round }
+  if(concise)draft.concise=1
   if (foundation.has(key) && (!prior || prior.foundation)) draft.foundation = true
   if (kind === 'speak' && !oldLines) draft.restoredLines = true
   if (course && steps.some(s => s.q?.revised)) {
@@ -69,6 +68,7 @@ function runView() {
   if (!run) return home()
   const s = run.steps[run.i], u = UNIT[run.kind].info(run.id)
   const bar = `<div class="runbar">${btn('✕ خروج', 'leave', [], 'quiet')}<div class="grow"><small>${esc(u.title)}</small><progress aria-label="پیشرفت درس" max="${run.steps.length}" value="${run.i + 1}"></progress></div><small>${fa(run.i + 1)}/${fa(run.steps.length)}</small>${soundSwitch()}</div>`
+  if(!run.i&&run.course&&encounters.has(run.key)&&!s.q)return discoveryStart(bar,s)
   const dialogue = !run.i && run.kind === 'speak' && lisanArt.dialogues[run.id]
   if (!s.q) return bar + `<section class="step">${stepHeading(s)}${dialogue ? artImage(dialogue, 'dialogue-art') : ''}${typeof s.html === 'function' ? s.html() : s.html}<div class="foot">${run.i && !run.exam.length ? btn('قبلی', 'step', [-1], 'quiet') : ''}${btn(run.i === run.steps.length - 1 ? 'پایان' : 'ادامه', 'step', [1], 'primary')}</div></section>`
   if (run.course && run.results[run.i]) {
@@ -84,7 +84,7 @@ function questionHtml(q, seed) {
   if (q.audio) body += `<div class="row">${btn('▶ شنیدن', 'hear', [q.audio, state.set.rate], 'say')}${btn('آهسته', 'hear', [q.audio, 0.7], 'quiet')}</div>`
   if (q.opts) body += '<div class="opts">' + mix([q.a, ...q.opts], seed).map(o => btn(esc(o), 'answer', [o], /[\u0600-\u06ff]/.test(o) && q.arabicOpts !== false && q.optAr ? 'opt ar' : 'opt')).join('') + '</div>'
   else if (q.tiles) body += `<div class="slots ar" id="slots" dir="rtl"></div><div class="opts">${mix(q.tiles.map((t, i) => [t, i]), seed).map(([t, i]) => btn(esc(t), 'tile', [t, i], 'opt ar')).join('')}</div>${btn('برگرداندن واژه', 'undoTile', [], 'quiet')} ${btn('پاک کردن', 'untile', [], 'quiet')} ${btn('بررسی', 'answerTiles', [], 'primary')}`
-  else body += `<form data-do="answerForm" class="row"><input name="v" aria-label="پاسخ عربی" class="grow ar" dir="rtl" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="پاسخت را به عربی بنویس" required><button class="primary">بررسی</button></form>${q.txMarks || q.writing && q.writing.goal!=='iraqi' ? markPad() : ''}${keyboard()}`
+  else body += `<form data-do="answerForm" class="row"><input name="v" aria-label="${q.field?'پاسخ مستقل':'پاسخ عربی'}" class="grow ar" dir="rtl" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${q.field?'پاسخ را طبق درخواست سؤال بنویس':'پاسخت را به عربی بنویس'}" required><button class="primary">بررسی</button></form>${q.txMarks || q.writing && q.writing.goal!=='iraqi' ? markPad() : ''}${keyboard()}`
   const support=lessonSupport(q)
   if(!support && zeroHelpKey(q)) body+='<div class="t-help">'+btn('توضیح درس و مثال','zeroHelp',[],'chip')+'<div class="z-hint"></div></div>'
   return `${support}<div class="ask">${q.ask}</div>${body}<div id="fb" aria-live="polite"></div><div class="foot">${q.exam ? '' : btn('راهنما', 'hint', [], 'quiet')}${btn(q.exam ? 'نمی‌دانم' : 'رد کردن', support?'previewSkip':'skipQ', ['skipped'], 'quiet')}${btn('سؤال اشکال دارد', 'skipQ', ['flawed'], 'quiet')}</div>`
@@ -127,7 +127,7 @@ function finishRun() {
   }
   save()
   const next = incomplete ? { kind, id } : kind === 'recap' ? { kind: 'checkpoint', id } :
-    kind === 'checkpoint' && !passed(id) ? { kind: 'recap', id } : nextActivity()
+    kind === 'checkpoint' && !studyCleared(checkById.get(id)) ? { kind: 'recap', id } : nextActivity()
   const solo = Object.values(results).filter(x => x === 'solo').length
   run = null
   if (course && !incomplete) feedbackSound('finish')
@@ -172,7 +172,7 @@ actions.hint = () => {
 }
 // Keep word boundaries in production. Punctuation and Arabic/Persian keyboard differences are optional.
 const answerKey = s => String(s).trim().split(/\s+/).map(norm).filter(Boolean).join(' ')
-const correct = (q, v) => q.txMarks ? txNorm(q.a,true)===txNorm(v,true) : q.writing ? !writingIssue(q,v) : [q.a, ...(q.also || [])].some(a => (q.checkMarks ? verbSpelling(a,v) : q.strict ? strict(a) === strict(v) : q.opts ? a === v : answerKey(a) === answerKey(v)))
+const correct = (q, v) => q.field ? fieldCorrect(q,v) : q.txMarks ? txNorm(q.a,true)===txNorm(v,true) : q.writing ? !writingIssue(q,v) : [q.a, ...(q.also || [])].some(a => (q.checkMarks ? verbSpelling(a,v) : q.strict ? strict(a) === strict(v) : q.opts ? a === v : answerKey(a) === answerKey(v)))
 actions.answer = v => {
   const q = current()
   if (run.state === 'closed' || run.results[run.i]) return
@@ -286,9 +286,9 @@ function plan() {
     const track = dueCheck ? 'review' : UNIT[kind].track
     const minutes = dueCheck ? (pending.final ? 10 : 5) : UNIT[kind].min
     const withinBudget = used[track] < min[track] || (min[track] && kind === 'read' && !foundationReady())
-    if (minutes <= remaining && (dueCheck || withinBudget)) {
+    if (!(dueCheck&&['L0','L1'].includes(pending.level)&&txWritten(pending)&&!state.quizzes[key]) && minutes <= remaining && (dueCheck || withinBudget)) {
       out.push({ kind, id, track, min: minutes, resume: !!(state.quizzes[key] || state.attempts[kind + ':' + id]),
-        why: dueCheck ? 'برای باز شدن مسیر ۸۰٪ بگیر' : pending.title })
+        why: dueCheck ? 'نتیجهٔ هر مهارت را بررسی کن' : pending.title })
       remaining -= minutes
     }
   }

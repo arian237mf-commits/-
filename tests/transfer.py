@@ -41,6 +41,14 @@ with sync_playwright() as w, tempfile.TemporaryDirectory() as td:
     check(txIssue(txTask('read:6'),'درس'),'shadda')
     check(txIssue(txTask('gram:3'),'هو مجتهد',''),'reason')
     state=fresh();state.set.gates=false;state.set.effects=false
+    for(const l of ['L0','L1']){
+      check(fieldReview[l].length===40&&fieldReview[l].every(k=>chapterKeys(l).includes(k)),'review targets '+l+' '+fieldReview[l].filter(k=>!chapterKeys(l).includes(k)))
+      for(const [i,x] of fieldBank[l].entries()){
+        const q=fieldQuestion(l,i)
+        check(fieldRepair(q.c)&&correct(q,q.a)&&!correct(q,'نادرست'),'field '+q.c)
+        if(x.audio&&window.AUDIO_INLINE)check(AUDIO_INLINE[x.audio],x.audio)
+      }
+    }
     let variants={}
     for(const t of [...txTopics,checkById.get('L0'),checkById.get('L1')]){
       const seen=new Set()
@@ -51,6 +59,7 @@ with sync_playwright() as w, tempfile.TemporaryDirectory() as td:
         seen.add(steps.map(({q})=>[q.ask,q.audio||'',q.a].join('|')).sort().join('~'))
       }
       variants[t.id]=seen.size
+      if(t.final){const qs=checkQuestions(t,0).map(s=>s.q);check(qs.every(q=>!q.opts&&!q.tiles), 'options'); for(const k of ['R','W','G','L'])check(qs.filter(q=>q.k===k).length===5,'balance')}
       check(seen.size===60,'repeat '+t.id+' '+seen.size)
       openRun('checkpoint',t.id);actions.step(1)
       run.heard=true;actions.answer(current().a);const first=current().c
@@ -61,6 +70,7 @@ with sync_playwright() as w, tempfile.TemporaryDirectory() as td:
       check(txWritten(t)&&!passed(t.id),'premature pass '+t.id)
     }
     check(!txQualified({topic:'L0',right:16,total:20,by:{L:[6,6],R:[5,5],G:[5,5],W:[0,4]}},checkById.get('L0')),'false pass')
+    check(!txQualified({topic:'L0',right:20,total:20,by:{L:[5,5],R:[5,5],G:[5,5],W:[5,5]}},checkById.get('L0')),'legacy final')
     state.scores.push({topic:'L1',id:uid(),right:20,total:20,t:Date.now()})
     for(const key of keys){
       const t=Date.now()
@@ -74,12 +84,29 @@ with sync_playwright() as w, tempfile.TemporaryDirectory() as td:
         Date.now=()=>due;const row=txTask(id)
         check(row&&!txIssue(row,row[1].split('/')[0]),'late '+id)
         if(window.AUDIO_INLINE)for(const x of row[4])check(AUDIO_INLINE['o_'+x],x)
+        go('transfer',id)
+        const submit=value=>{
+          const f=$('form[data-do=txAnswer]')
+          txTask(id)[4].forEach((_,i)=>f.dataset['heard'+i]='yes')
+          f.elements.v.value=value;actions.txAnswer(new FormData(f),f)
+        }
+        submit('ناصحیح')
+        check(!state.proofs[id]?.ok&&state.proofs[id]?.turn===1,'false delayed pass '+id)
+        go('transfer',id)
+        const different=txTask(id)
+        check(row[0]!==different[0]&&row[1]!==different[1],'same probe '+id)
+        if(t.final)check(row[4][0]!==different[4][0],'same recording')
+        if(window.AUDIO_INLINE)for(const x of different[4])check(AUDIO_INLINE['o_'+x],x)
+        submit(different[1].split('/')[0])
+        check(state.proofs[id]?.ok&&state.proofs[id]?.tries===2,'alternate '+id)
+        // Also cover a first-try success for the legacy backup schema.
         state.proofs[id]={ok:true,t:due,first:due,tries:1,turn:0,s:'test',reason:''}
       }
     }
     Date.now=now
     for(const l of ['L0','L1']){
       go('transfer',l)
+      for(const t of levelTopics(l))state.cross[t.id]={...crossFresh(),cleared:true}
       check(!passed(l),'no oral evidence '+l)
       for(const k of missionKeys(l)){
         go('transfer','mission/'+k)

@@ -1,7 +1,7 @@
 'use strict'
 // Only evidence from the new protocol counts. Historical totals are still visible.
 const txRows=s=>new Map(s.split('\n').map(line=>{const [id,...rest]=line.split('|');return [id,rest]}))
-const freeRows=txRows(transferRows+'\n'+advancedRows), laterRows=txRows(delayedRows)
+const freeRows=txRows(transferRows+'\n'+advancedRows), laterRows=txRows(delayedRows), alternateRows=txRows(retryRows)
 const txTopics=[...zeroTopics,...oneTopics]
 const levelTopics=l=>l==='L0'?zeroTopics:oneTopics
 const txSkill={R:'خواندن',L:'شنیدن',G:'دستور',W:'نوشتن',S:'گفتار'}
@@ -14,7 +14,7 @@ const teaTurns=[
  ['علی می‌پرسد «مَن يدفع؟» با تعبیر «به حساب من» پرداخت را به عهده بگیر.','على حسابي/علي حسابي/الحساب علي/على حسابي آني/على حسابي اني','مالک حساب باید گوینده باشد.'],
  ['روز دیگری است. «نشرب چاي هسّه؟» با عذرخواهی بگو الان نمی‌توانم.','آسف هسه ما أگدر/آسف هسه ما اگدر/آسف ما أگدر هسه/آسفة هسه ما أگدر/آسفة هسه ما اگدر/اسف هسه ما اگدر/اعذرني هسه ما أگدر/آسف هسه ما أكدر/آسف هسه ما اكدر/آسف هسه ما أقدر','عذرخواهی، قید اکنون و نفی توانایی هر سه لازم‌اند.']
 ]
-const txClips={ 'duet:languages':['2c055'],'duet:windows':['1n019','3n019'],'duet:food':['2c057','3c057'],'duet:tea':['2c056','1c017'],'duet:distance':['3n012','1n003'],'duet:phone':['2c072','3c072'] }
+const txClips={ 'duet:languages':['2c055','3c055'],'duet:windows':['1n019','3n019'],'duet:food':['2c057','3c057'],'duet:tea':['2c056','1c017'],'duet:distance':['3n003','1n003'],'duet:phone':['2c072','3c072'] }
 const txGender=k=>['gram:3','syntax:gender'].includes(k)
 const txNorm=(s,marks=false)=>{
  const x=String(s).normalize('NFC').replace(/ی/g,'ي').replace(/ک/g,'ك').replace(/[۰-۹٠-٩]/g,n=>String(n.charCodeAt(0)%16))
@@ -25,21 +25,33 @@ function txIssue(row,s,reason=''){
  const [prompt,solutions,why,key]=row, marks=solutions.startsWith('*')
  const v=txNorm(s,marks), forms=solutions.replace(/^\*/,'').split('/').map(a=>txNorm(a,marks))
  if(!v)return 'پاسخ خالی است.'
+ if(key==='read:8'&&v==='كلب')return 'این واژه سگ است. محل بست را برای حرف اول به عقب زبان ببر و فقط همان حرف را عوض کن.'
+ if(key==='read:9'&&v==='سيف')return 'شمشیر نوشتی. زمان واکه ثابت می‌ماند، صدای آغازین را پرحجم کن.'
+ if(key==='syntax:five'&&v.endsWith('ون'))return 'واو جماعت را درست نگه داشتی. پس از لن نونِ رفع دیگر جایی ندارد.'
+ if(key==='verb:كتب-past'&&v.endsWith('تُ'))return 'به‌جای مخاطب زن از زبان خودت جواب دادی. به حرکت تاء توجه کن.'
  if(txGender(key)){
    const f=key==='syntax:gender', words=v.split(' ')
    if(words[0]!==forms[0].split(' ')[0])return 'ضمیر آغاز جمله با مرجع نام سازگار نیست. از ظاهر آخر اسم به‌تنهایی نتیجه نگیر.'
    if(words.length!==2)return 'فقط ضمیر منفصل و یک خبر وصفی نکره بنویس.'
    if(words[1].startsWith('ال'))return 'صفتِ خبری را نکره بیاور.'
-   const stem=words[1].replace(/ة$/,'')
-   if(!/^(مجتهد|ذكي|نشيط|لطيف|سعيد|جميل|كريم|طويل|قصير|حاضر|غائب|مريض|جديد|صادق|ماهر|صبور|متعب|مشغول|صغير|كبير|قوي|سريع|ممتاز|ناجح|طيب|هادئ|مسرور|مؤدب|متفوق|سليم|سريع|عطشان|محبوب|خجول|عالم|صبور|مخلص|شجاع|مستعد)$/.test(stem)||['عطشان','صبور','هادئ'].includes(stem))return 'این صفت در دامنهٔ تصحیح خودکار نیست. یک صفت سادهٔ دیگر با صورت مؤنث منظم بساز.'
+   const stem=words[1]==='هادئة'?'هادئ':words[1].replace(/ة$/,'')
+   if(!/^(مجتهد|ذكي|نشيط|لطيف|سعيد|جميل|كريم|طويل|قصير|حاضر|غائب|مريض|جديد|صادق|ماهر|صبور|متعب|مشغول|صغير|كبير|قوي|سريع|ممتاز|ناجح|طيب|هادئ|مسرور|مؤدب|متفوق|سليم|نظيف|حزين|غاضب|عامل|مبتسم|عطشان|محبوب|خجول|عالم|صبور|مخلص|شجاع|مستعد)$/.test(stem)||['عطشان','صبور'].includes(stem))return 'این صفت در دامنهٔ تصحیح خودکار نیست. یک صفت سادهٔ دیگر با صورت مؤنث منظم بساز.'
    if(words[1].endsWith('ة')!==f)return 'ضمیر را درست انتخاب کردی. اکنون جنس خبر وصفی را با همان مرجع هماهنگ کن.'
    const r=txNorm(reason)
+   if((f?/(مذكر|پسر|مرد)/:/(مونث|مؤنث|دختر|زن)/).test(r)&&!/(نشانه|علامت|ظاهري|آخر|پايان|با وجود|هرچند|نيست)/.test(r))return 'به نظر می‌رسد توضیح و جمله دربارهٔ یک جنس نیستند. دلیل را با نام شخص تطبیق بده.'
    if(!/(ضمير|هو|هي)/.test(r)||!/(صفت|خبر|وصف)/.test(r))return 'دلیل انتخاب ضمیر و دلیل شکل صفت را جدا توضیح بده.'
    if(!(f?/(مونث|مؤنث|دختر|زن)/:/(مذكر|مرد|پسر)/).test(r)||!/(نام|اسم|شخص|مرجع|سعاد|اسامه|أسامه|أسامة)/.test(r))return 'دلیل باید مرجع نام و جنس آن را روشن کند.'
    if(!/(تطابق|مطابق|هماهنگ|همخوان|تبعيت|پيروي|هم.جنس|متناسب|مطابقت)/.test(r))return 'رابطهٔ دستوری صفت و مرجع را در توضیحت مشخص کن.'
    return ''
  }
  if(forms.includes(v))return ''
+ if(key==='speak:1.2'){
+   const norm=v.replace(/[إأآ]/g,'ا').replace(/گ/g,'ك').replace(/ة/g,'ه')
+   if(row[0]===teaTurns[0][0]&&/^(?:شت[كق]ول |تعال |خل(?:ينا|ي) |تجي )?(?:نروح )?نشرب (?:استكان )?[چجش]اي$/.test(norm))return ''
+   if(row[0]===teaTurns[1][0]&&/^(?:اي |زين )?(?:خوش فكره|فكره (?:حلوه|زينه))$/.test(norm))return ''
+   if(row[0]===teaTurns[2][0]&&/^(?:بس |اني |لا )?(?:ترى )?(?:على حسابي|الحساب علي|اني ادفع|ادفع اني)$/.test(norm))return ''
+   if(row[0]===teaTurns[3][0]&&/^(?:اسف|اسفه|اعذرني|معذره) (?:هسه ما ا[كق]در|ما ا[كق]در هسه)$/.test(norm))return ''
+ }
  const a=forms[0]
  if(marks&&forms.some(w=>txNorm(w)===txNorm(v))){
    const clusters=w=>w.match(/[^\p{M}]\p{M}*/gu)||[]
@@ -57,7 +69,8 @@ function txIssue(row,s,reason=''){
  return (w.length!==t.length?'تعداد واژه‌ها با قالب تمرین فرق دارد. ':'واژهٔ '+fa(i+1)+' با پاسخ‌های شناخته‌شده سازگار نیست. ')+why
 }
 const txScore=s=>s.by && s.right*5>=4*s.total && Object.values(s.by).every(([n,d])=>d>0&&5*n>=4*d)
-const txQualified=(s,t)=>s.topic===t.id&&txScore(s)&&(!t.final||['R','G','W','L'].every(k=>s.by[k]))
+const txFinalFormat=s=>s.format==='field-1'&&s.total===20&&['R','G','W','L'].every(k=>s.by?.[k]?.[1]===5)
+const txQualified=(s,t)=>s.topic===t.id&&txScore(s)&&(!t.final||txFinalFormat(s))
 const txWritten=t=>state.scores.some(s=>txQualified(s,t))
 const txFree=t=>txKeys(t).every(k=>state.proofs[k]?.ok)
 const txReady=t=>txWritten(t)&&txFree(t)
@@ -73,16 +86,17 @@ const missionKeys=l=>[...levelTopics(l).map(t=>t.id),l,...(l==='L0'?['tea']:[])]
 const txReviewed=k=>state.performances[k]?.review?.scores.every(x=>x===2)===true
 function txPass(t){
  if(!txReady(t))return false
- if(!t.final)return true
- return levelTopics(t.level).every(x=>txReady(x)&&txHeld(x))&&txHeld(t)&&missionKeys(t.level).every(txReviewed)
+ if(!t.final)return crossDone(t.id)
+ return levelTopics(t.level).every(x=>txReady(x)&&crossDone(x.id)&&txHeld(x))&&txHeld(t)&&missionKeys(t.level).every(txReviewed)
 }
 function txTask(id){
  if(id.startsWith('after/')){
    const [,k,d]=id.split('/'), t=checkById.get(k)
    if(!t||!['1','7'].includes(d)||txDue(t,+d)>Date.now())return
    const i=d==='1'?0:1
-   if(t.final){const [clip,...row]=voiceChecks[k][i];return [...row,id,[clip]]}
-   const a=laterRows.get(k)
+   const alternate=state.proofs[id]?.turn===1
+   if(t.final){const [clip,...row]=(alternate?retryVoices:voiceChecks)[k][i];return [...row,id,[clip]]}
+   const a=(alternate?alternateRows:laterRows).get(k)
    return [a[i*2],a[i*2+1],a[4],id,[]]
  }
  const row=freeRows.get(id)
@@ -95,7 +109,7 @@ function txSchedule(t){
  return [1,7].map(d=>{
    const id=txLater(t,d), due=txDue(t,d), status=state.proofs[id]
    const label=d===1?'۲۴ ساعت':'۷ روز'
-   if(status?.ok)return '<small>✓ '+label+(status.tries>1?' • پس از اصلاح':' • مستقل')+'</small>'
+   if(status?.ok)return '<small>✓ '+label+(status.tries>1?' • پس از تمرین':' • مستقل')+'</small>'
    if(due<=Date.now())return txButton(id,label+' • '+(t.final?'صدای تازه':'موقعیت تازه'),'primary')
    return '<small>'+label+' • '+(Number.isFinite(due)?new Date(due).toLocaleString('fa-IR'):'پس از قبولی کتبی و پاسخ‌های مستقل')+'</small>'
  }).join(' ')
@@ -108,7 +122,8 @@ const txSource=id=>id.startsWith('after/')?checkById.get(id.split('/')[1]):topic
 function txExercise(id,row){
  const [ask,answer,,key,clips]=row,l=txSource(id).level
  const previous=state.proofs[id]
- return txBack(l)+card(id.startsWith('after/')?'بازیابی تأخیری • '+txSource(id).title:'بدون گزینه • '+zeroTitle(id),
+ return txBack(l)+(id.startsWith('after/')?'':btn('بازگشت به درس','go',[l.toLowerCase(),id],'quiet'))+card(id.startsWith('after/')?'بازیابی تأخیری • '+txSource(id).title:'بدون گزینه • '+zeroTitle(id),
+   (id.startsWith('after/')&&previous&&!previous.ok?'<small>این بار یک نمونهٔ متفاوت را از حافظه حل کن. دو موقعیت به نوبت تکرار می‌شوند.</small>':'')+
    (key==='speak:1.2'?'<small>نوبت '+fa((previous?.turn||0)+1)+' از ۴ • گفت‌وگوی متنی</small>':'')+
    '<p>'+esc(ask)+'</p><div class="row">'+clips.map((x,i)=>btn('▶ ضبط '+fa(i+1),'txHear',[id,i],'say')).join('')+'</div>'+
    '<form data-do="txAnswer" autocomplete="off"><input name="v" dir="auto" class="ar" maxlength="150" required aria-label="پاسخ مستقل" placeholder="پاسخت را بنویس">'+
@@ -122,7 +137,7 @@ actions.txHear=async(id,i,b)=>{
 }
 actions.txAnswer=(f,form)=>{
  const id=viewArg,row=txTask(id)
- if(!row||!form.isConnected||view!=='transfer')return
+ if(!row||!form.isConnected||view!=='transfer'||form.querySelector('button').disabled)return
  const box=$('.tx-feedback')
  if(row[4].some((_,i)=>!form.dataset['heard'+i])){box.textContent='هر ضبط را تا پایان گوش کن.';return}
  const s=f.get('v'),reason=f.get('reason')||'',issue=txIssue(row,s,reason)
@@ -130,15 +145,39 @@ actions.txAnswer=(f,form)=>{
  const more=id==='speak:1.2'&&!issue&&turn<3
  const ok=!issue&&!more
  const result={t,tries:(old?.tries||0)+1,ok,first:old?.first||(ok?t:0),turn:more?turn+1:issue?turn:0,s,reason}
- if(!old?.ok||ok)state.proofs[id]=result
+ const delayed=id.startsWith('after/')
+ if(delayed)result.turn=issue?1-turn:turn
+ if(id==='speak:1.2'){
+   result.dialogue=[...(turn?old?.dialogue||[]:[])]
+   if(!issue)result.dialogue[turn]=s
+   result.tries=(old?.tries||0)+(issue||ok?1:0)
+   result.tries=Math.max(1,result.tries)
+   if(old?.ok&&!ok){result.ok=true;result.first=old.first}
+   result.mistakes=(old?.mistakes||0)+(issue?1:0)
+   state.proofs[id]=result
+ }else if(!old?.ok||ok)state.proofs[id]=result
  save()
- if(issue){box.className='tx-feedback note';box.textContent=issue;return}
- if(more&&!old?.ok){draw();return}
+ if(issue){
+   box.className='tx-feedback note'
+   box.innerHTML='<p>'+esc(issue)+'</p>'
+   if(delayed&&!old?.ok){
+     form.querySelector('button').disabled=true
+     for(const b of $$('[data-do=txHear]'))b.disabled=true
+     box.innerHTML+='<p>پاسخ این نوبت • '+esc(row[1].split('/')[0])+'</p><p>برای ثبت بازیابی، همین مهارت را در یک نمونهٔ دیگر نشان بده.</p>'+txButton(id,'نمونهٔ دیگر','primary')
+     box.querySelector('button')?.focus()
+   }
+   if(!delayed&&(result.mistakes||result.tries)>=2){
+     const example=row[1].replace(/^\*/,'').split('/')[0]
+     box.innerHTML+='<details><summary>یک نمونه و راه اصلاح</summary><p>'+esc(example)+'</p><p>'+esc(row[2])+'</p><p>نمونه را ببند و یک بار از حافظه بساز. در کاربرد ترکیبی، پاسخ مستقل دیگری لازم داری.</p></details>'
+   }
+   return
+ }
+ if(more){draw();return}
  form.querySelector('button').disabled=true
  const topic=txSource(id)
- box.innerHTML='<p class="note good">'+(txGender(id)?'ساخت جمله درست است. دلیل برای ارزیابی انسانی در مأموریت میز پذیرایی ذخیره شد.':result.tries>1?'ثبت شد. '+esc(row[2]):'درست است. '+esc(row[2]))+'</p>'+
-   txMissing(topic)+(txWritten(topic)?txSchedule(topic):btn('آزمون مبحث','open',['checkpoint',topic.id]))+
-   (id==='read:1'?txButton('speak:1.1','پاسخ به سلام روز اول','primary'):'')
+ box.innerHTML='<p class="note good">'+(txGender(id)?'ساخت جمله درست است. دلیل برای بازبینی در اجرای بعدیِ مأموریت میز پذیرایی ذخیره شد.':(id==='speak:1.2'?result.mistakes>0:result.tries>1)?'پس از اصلاح ثبت شد. '+esc(row[2]):'درست است. '+esc(row[2]))+'</p>'+
+   txContinue(id)+(txWritten(topic)?txSchedule(topic):'')+
+   (id==='speak:1.2'?txMark('tea'):'')
 }
 function txMission(k){
  if(k==='tea')return ['کافه در بغداد','میزبان باش و دوستت را به چای دعوت کن. سپس نقش مهمان را بگیر، بپذیر و بگو حساب با توست. در اجرای دوم محترمانه رد کن و زمان دیگری پیشنهاد بده.','دعوت روشن، پذیرش، پیشنهاد پرداخت با مرجع درست، رد و جایگزین.']
@@ -156,7 +195,7 @@ function txMark(k){
 }
 function txBoard(l){
  const t=checkById.get(l),topics=levelTopics(l)
- const score=state.scores.filter(s=>s.topic===l&&s.by).at(-1)
+ const score=state.scores.filter(s=>s.topic===l&&txFinalFormat(s)).at(-1)
  const skills=Object.entries(txSkill).map(([k,label])=>{
    const p=score?.by[k]
    const ok=p&&p[0]*5>=p[1]*4
@@ -169,11 +208,11 @@ function txBoard(l){
  }).join('')
  return btn('فصل '+l,'go',[l.toLowerCase()])+card('کارنامهٔ '+l+' • '+(passed(l)?'قبول':'در حال تکمیل'),
   '<p>آخرین آزمون جامع • دست‌کم ۸۰٪ در هر مهارت در یک نوبت. بهترین نوبت واجد شرایط حفظ می‌شود. تمرین اصلاح‌شده جدا از نتیجهٔ آزمون است.</p><table>'+skills+'<tr><td>تجوید</td><td>'+txStatus(l)+'</td></tr></table>'+
-  '<p>برای قبولی فصل، همهٔ مبحث‌ها، پاسخ‌های مستقل، دو مرور و تأیید تک‌تک اجراها لازم‌اند. ضبط به‌تنهایی امتیاز ندارد. سوابق قدیمی بدون تفکیک مهارت برای سابقه حفظ شده‌اند.</p>'+
-  '<p>آزمون شنیدن با دو گوینده • '+txSchedule(t)+'</p>'+txMark(l)+(l==='L0'?txMark('tea'):'')+checkControls(t))+
+  '<p>برای قبولی فصل، همهٔ مبحث‌ها، پاسخ‌های مستقل، موقعیت‌های ترکیبی، دو مرور و تأیید تک‌تک اجراها لازم‌اند. ضبط به‌تنهایی امتیاز ندارد. سوابق قدیمی محفوظ‌اند. فقط آزمون جامعِ بدون گزینه در این جدول حساب می‌شود.</p>'+
+  latestFocus(l)+'<p>آزمون شنیدن با دو گوینده • '+txSchedule(t)+'</p>'+txMark(l)+(l==='L0'?txMark('tea'):'')+checkControls(t))+
   topics.map((x,i)=>card(fa(i+1)+' • '+x.title,
     '<p>'+fa(txKeys(x).filter(k=>state.proofs[k]?.ok).length)+' از '+fa(x.units.length)+' پاسخ • '+(txWritten(x)?'آزمون کتبی قبول':'آزمون کتبی لازم')+'</p>'+
-    txMissing(x)+'<div class="row">'+txSchedule(x)+'</div>'+txMark(x.id)+checkControls(x))).join('')
+    '<div class="row">'+txSchedule(x)+'</div>'+txMark(x.id)+checkControls(x))).join('')
 }
 function txPerformance(k){
  const [title,task]=txMission(k), l=txLevel(k), item=state.performances[k]
@@ -244,10 +283,6 @@ views.transfer=id=>{
  const row=txTask(id)
  return row?txExercise(id,row):txBoard(txSource(id)?.level==='L1'?'L1':'L0')
 }
-function txFirst(){
- return card('روز نخست • یک سلام در کنار روخوانی','<p>خط را می‌شناسی. به کششِ «بَا» و بسته‌شدن «بَابْ» دقت کن. بعد از ب آخر کسره اضافه نکن. حالا سلام صبح را بشنو و پیش از شنیدن نفر دوم جواب بده.</p>'+say('d1_1_0','سلام دوست')+
- '<p>در پاسخ به صبح‌به‌خیر می‌گویی '+ar('صَبَاح النُّور')+' و بعد با '+ar('آني')+' خودت را معرفی می‌کنی.</p>'+say('d1_1_1','پاسخ دوست')+txButton('speak:1.1','نوبت تو • بدون متن','primary')+txMark('read:1'))
-}
 // Keep existing question indexes stable for suspended quizzes.
 newReading.forEach((sounds,i)=>{
  const items=zeroBank.get('read.'+(i+1))
@@ -259,6 +294,8 @@ function txValidate(s,check){
  for(const [key,v] of Object.entries(s.proofs||{})){
    const [,id,d]=key.split('/')
    check(freeRows.has(key)||key==='after/'+id+'/'+d&&['1','7'].includes(d)&&(laterRows.has(id)||['L0','L1'].includes(id)))
+   if(key.startsWith('after/'))check(v&&[0,1].includes(v.turn))
+   if(v?.dialogue!==undefined)check(key==='speak:1.2'&&Array.isArray(v.dialogue)&&v.dialogue.length<=4&&v.dialogue.every(x=>typeof x==='string')&&countValue(v.mistakes))
    check(v&&typeof v.ok==='boolean'&&countValue(v.t)&&countValue(v.first)&&countValue(v.tries)&&v.tries>0&&typeof v.s==='string'&&typeof v.reason==='string'&&countValue(v.turn)&&v.turn<=3)
  }
  for(const [key,item] of Object.entries(s.performances||{})){
@@ -267,6 +304,8 @@ function txValidate(s,check){
  }
  for(const score of s.scores||[])if(score.by!==undefined){
    check(dictionary(score.by))
+   if(score.repair!==undefined)check(['L0','L1'].includes(score.topic)&&Array.isArray(score.repair)&&
+     score.repair.length<=20&&score.repair.every(c=>typeof c==='string'&&c.startsWith('assess:field:'+score.topic+':')&&foundation.has(fieldReviewKey(c))))
    let n=0,d=0
    for(const [k,p] of Object.entries(score.by)){
      check(Object.hasOwn(SKILLS,k)&&Array.isArray(p)&&p.length===2&&p.every(countValue)&&p[1]>0&&p[0]<=p[1])

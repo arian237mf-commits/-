@@ -699,3 +699,42 @@ body[data-view="transfer"] :is(input,textarea,select,button) { max-width:100%; m
 body[data-view="transfer"] :is(input,textarea) { width:100%; padding:.7rem; font-size:1.15rem; }
 body[data-view="transfer"] td { padding:.45rem; }
 body[data-view="transfer"] .tx-feedback { margin-block:1rem; line-height:2; }
+
+/* Small, ungraded opening scenes and guided retrieval, shared across themes. */
+.discover-step { max-width:46rem; margin:1.1rem auto; padding:clamp(.9rem,3vw,2rem) }
+.discover-tag,.discover-audio,.discover-choices,.discover-audio>div { display:flex; gap:.6rem; align-items:center; flex-wrap:wrap }
+.discover-tag { justify-content:space-between }
+.discover-tag>span { font-weight:700; font-size:.85rem; padding:.13rem .85rem; border:1px solid var(--line); border-radius:3rem; color:var(--main) }
+.discover h2,.discover-lesson h2,.route-start h2 { font-size:clamp(1.14rem,2.4vw,1.44rem); line-height:1.85; margin:.85rem 0; text-wrap:pretty }
+.discover-welcome { border-bottom:1px solid var(--line); margin-bottom:.8rem }
+.discover-welcome p { margin:.2rem 0 .8rem }
+.discover-choices { margin:1rem 0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr)); align-items:stretch }
+.discover-choices button { padding:.9rem; min-height:4.3rem; line-height:1.95; font-weight:600; overflow-wrap:anywhere }
+.discover-choices .ar { font-size:1.48rem }
+.discover-answer,.discover-next { padding:.9rem 1rem; border-radius:1rem; margin:.8rem 0; border-inline-start:4px solid var(--main); background:color-mix(in srgb,var(--main) 8%,var(--card)) }
+.discover-answer p,.discover-next p { margin:.3rem 0 }
+.discover-next { border-color:var(--line); background:var(--bg) }
+.discover-lesson,.discover-full,.discover-def,.more-today,.route-start details { border-top:1px solid var(--line); margin-top:1rem; padding-block:.85rem }
+.discover-lesson .ar {line-height:2}
+.route-start progress { margin-top:.65rem; width:100%; height:.6rem }
+body[data-view="cross"] #app { max-width:47rem; margin-inline:auto }
+body[data-view="cross"] form { display:grid; gap:1rem; margin-block:1rem }
+body[data-view="cross"] input { min-width:0; width:100%; padding:.65rem; font-size:1.2rem; }
+body[data-view="cross"] .tx-feedback { margin-block:1rem }
+.journey-home { max-width:48rem; margin-inline:auto }
+.journey-city { width:100%; height:clamp(7rem,25vh,16rem); object-fit:cover; border-radius:1.2rem; display:block; margin:.65rem 0 1rem }
+.journey-home>.row { justify-content:space-between; gap:.4rem }
+.journey-home>.row button { padding-inline:.15rem; font-size:.86rem }
+.journey-home .first-visit { margin:.4rem 0; line-height:1.95 }
+.discover-lesson { scroll-margin-top:6rem }
+.morning form { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; margin-block:.8rem }
+.morning input { max-width:100%; min-width:0 }
+.morning details { padding:.65rem 0 }
+.reply-feedback:not(:empty) { margin-block:.7rem; padding:.8rem; background:var(--bg); border-radius:1rem }
+@media (max-width: 470px) {
+ .discover-choices { grid-template-columns:1fr 1fr }
+ .discover-choices button { padding:.5rem; font-size:1.02rem }
+ .discover-choices button.ar { font-size:1.25rem }
+ .discover-choices:has(button:nth-child(2)) { overflow-wrap:anywhere }
+ .discover-welcome p { font-size:.92rem }
+}
