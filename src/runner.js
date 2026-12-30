@@ -29,6 +29,7 @@ function openRun(kind, id, step) {
   // Preserve the question slots in drafts made before the DLI recovery.
   const oldLines = kind === 'speak' && !!prior && !prior.restoredLines
   const steps = UNIT[kind].steps(id, round, legacy, oldLines, layout)
+  if(legacy && ['gram','syntax'].includes(kind)) introduce(steps,key)
   let i = clamp(step ?? (course ? state.pos[key] : 0) ?? 0, 0, steps.length - 1)
   const draft = { layout, results: prior?.results || {}, hints: prior?.hints || {}, errors: prior?.errors || {}, flagged: prior?.flagged || {}, round }
   if (kind === 'speak' && !oldLines) draft.restoredLines = true
@@ -67,7 +68,7 @@ function runView() {
   if (run.course && run.results[run.i]) {
     return bar + `<section class="step">${stepHeading(s)}<div class="ask">${s.q.ask}</div>
       <div class="note good">پاسخ ثبت شد • ${STATUS[run.results[run.i]]}
-      <div class="answer">${modelAnswers(s.q)}</div>${esc(s.q.why)}${s.q.after || ''}${answerVoice(s.q)}</div>
+      <div class="answer">${modelAnswers(s.q)}</div>${esc(s.q.why)}${s.q.after || ''}${answerVoice(s.q)}${explainAttempt(s.q)}</div>
       ${grammarNext()}</section>`
   }
   return bar + `<section class="step" id="qbox">${stepHeading(s)}${questionHtml(s.q, run.key + run.i)}</section>`
@@ -78,7 +79,8 @@ function questionHtml(q, seed) {
   if (q.opts) body += '<div class="opts">' + mix([q.a, ...q.opts], seed).map(o => btn(esc(o), 'answer', [o], /[\u0600-\u06ff]/.test(o) && q.arabicOpts !== false && q.optAr ? 'opt ar' : 'opt')).join('') + '</div>'
   else if (q.tiles) body += `<div class="slots ar" id="slots" dir="rtl"></div><div class="opts">${mix(q.tiles.map((t, i) => [t, i]), seed).map(([t, i]) => btn(esc(t), 'tile', [t, i], 'opt ar')).join('')}</div>${btn('برگرداندن واژه', 'undoTile', [], 'quiet')} ${btn('پاک کردن', 'untile', [], 'quiet')} ${btn('بررسی', 'answerTiles', [], 'primary')}`
   else body += `<form data-do="answerForm" class="row"><input name="v" aria-label="پاسخ عربی" class="grow ar" dir="rtl" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="پاسخت را به عربی بنویس" required><button class="primary">بررسی</button></form>${q.writing && q.writing.goal!=='iraqi' ? markPad() : ''}${keyboard()}`
-  return `<div class="ask">${q.ask}</div>${body}<div id="fb" aria-live="polite"></div><div class="foot">${q.exam ? '' : btn('راهنما', 'hint', [], 'quiet')}${btn(q.exam ? 'نمی‌دانم' : 'رد کردن', 'skipQ', ['skipped'], 'quiet')}${btn('سؤال اشکال دارد', 'skipQ', ['flawed'], 'quiet')}</div>`
+  const support=lessonSupport(q)
+  return `${support}<div class="ask">${q.ask}</div>${body}<div id="fb" aria-live="polite"></div><div class="foot">${q.exam ? '' : btn('راهنما', 'hint', [], 'quiet')}${btn(q.exam ? 'نمی‌دانم' : 'رد کردن', support?'previewSkip':'skipQ', ['skipped'], 'quiet')}${btn('سؤال اشکال دارد', 'skipQ', ['flawed'], 'quiet')}</div>`
 }
 const markPad = () => '<div class="row mark-pad" aria-label="علامت‌های عربی">' +
   [...'ًٌٍَُِّْ'].map((m,i)=>btn('◌'+m+' '+['فتحه','کسره','ضمه','سکون','تشدید','تنوین فتح','تنوین کسر','تنوین ضم'][i], 'key',[m],'chip')).join('')+'</div>'
@@ -147,10 +149,12 @@ actions.answerTiles = () => actions.answer(run.picked.map(x => x[0]).join(' '))
 actions.answerForm = f => actions.answer(f.get('v'))
 actions.hint = () => {
   const q = current()
-  run.helped = true
-  if (run.course) {
-    (state.attempts[run.key].hints ||= {})[run.i] = true
-    save()
+  if(q.exam || run.draft)return
+  usedHelp()
+  const t=teacherPages.get(teachingKey(q))
+  if(t) {
+    $('#fb').innerHTML='<div class="note"><b>سرنخ</b><p>'+esc(t.rule)+'</p>'+teacherExample(t.form,t.translation)+esc(t.analysis)+'</div>'
+    return
   }
   $('#fb').innerHTML = `<div class="note">${q.why ? esc(q.why) + '<br>' : ''}آغاز پاسخ: ${ar(strip(q.a).slice(0, Math.max(1, Math.ceil(strip(q.a).length / 3))))}…</div>`
 }
@@ -180,6 +184,7 @@ actions.answer = v => {
     run.missed = true
     $$('#qbox .opt').forEach(b => b.textContent === v && (b.disabled = true))
     $('#fb').innerHTML = `<div class="note bad">${icon('retry')} <b>یک بار دیگر امتحان کن.</b> ${tip ? esc(tip) : ''}<br><small>کجا گیر کردی؟</small> <span class="row">${Object.entries(CAUSES).map(([k, t]) => btn(t, 'cause', [k], 'chip')).join('')}</span></div>`
+    $('#fb').insertAdjacentHTML('beforeend',explainAttempt(q,true))
     if (q.tiles) actions.untile()
     if (!q.opts) {
       const left = answerKey(v).split(' '), right = answerKey(q.a).split(' ')
@@ -190,8 +195,8 @@ actions.answer = v => {
     return
   }
   run.state = 'closed'
-  $('#qbox').querySelectorAll('.opts,form,.kb,.foot,.mark-pad').forEach(n => n.remove())
-  $('#fb').innerHTML = `<div class="note good">${icon('check')} <b>${STATUS[status]}</b><div class="answer">${modelAnswers(q)}</div>${q.why ? esc(q.why) : ''}${q.after || ''}${answerVoice(q)}</div>${grammarNext()}`
+  $('#qbox').querySelectorAll('.opts,form,.kb,.foot,.mark-pad,.t-help').forEach(n => n.remove())
+  $('#fb').innerHTML = `<div class="note good">${icon('check')} <b>${STATUS[status]}</b><div class="answer">${modelAnswers(q)}</div>${q.why ? esc(q.why) : ''}${q.after || ''}${answerVoice(q)}${explainAttempt(q)}</div>${grammarNext()}`
   $('#fb .primary').focus()
 }
 const CAUSES = { meaning: 'معنا را نمی‌دانستم', form: 'شکل واژه', rule: 'قاعدهٔ جمله', sound: 'صدا را اشتباه شنیدم', context: 'موقعیت', persian: 'فارسی گولم زد' }

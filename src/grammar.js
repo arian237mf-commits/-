@@ -174,7 +174,7 @@ function topicSheet(g) {
   const w = g.work
   const solution = (prompt,answer,why) => '<div class="line"><div>' + prompt + '</div><details><summary>پاسخ و دلیل</summary><b>' +
     esc(answer) + '</b><p>' + esc(why) + '</p></details></div>'
-  return '<article id="topic-'+g.id+'" class="card"><small>' + g.level + ' • ' + g.ch + '</small><h2>' + esc(g.title) + '</h2><p class="mission">' + esc(w.goal) +
+  return '<article id="topic-'+g.id+'" class="card"><small>' + g.level + ' • ' + g.ch + '</small><h2>' + esc(g.title) + '</h2>' +lessonText('gram:'+g.id,'print')+'<p class="mission">' + esc(w.goal) +
     '</p><div class="model">' + ar(w.model,'focus-word') + esc(w.meaning) + '</div><p>' + esc(w.cue) + '</p><p>' + esc(g.text) +
     '</p>' + scenarioModel(g) + clinicButtons(g.id) + bridgeButtons(g.id) + g.tab.map(gramTable).join('') + topicExtras(g) +
     (g.id==='9'?pastBlocks.map((b,i)=>'<section><h3>'+esc(b[0])+'</h3>'+pastExplanation(b,i)+b.slice(4).map(t=>selfCheck(writing('',...t))).join('')+'</section>').join(''):'') + '<h3>نمونه‌ها و تحلیل</h3>' +
@@ -186,7 +186,7 @@ function topicSheet(g) {
       return [solution(item.ask,item.a,item.why)]
     }).join('') + '<p>' + esc(w.task) + '</p>' + unitRow('gram',g.id,'کارگاه مرحله‌ای') + linkedLessons('gram:'+g.id) +
     C.syntax.filter(s=>s.parent===g.id).map(s=>'<section class="subtopic"><h3>'+s.level+' • '+esc(s.title)+'</h3>' +
-      s.models.map(modelCard).join('') + '<p>'+esc(s.note)+'</p>' + parsingContrast(s.id) + solution(esc(s.ask),s.answer,s.why) + selfCheck(newCase('syntax',s.id)) +
+      lessonText('syntax:'+s.id,'print')+s.models.map(modelCard).join('') + '<p>'+esc(s.note)+'</p>' + parsingContrast(s.id) + solution(esc(s.ask),s.answer,s.why) + selfCheck(newCase('syntax',s.id)) +
       '<p><b>نوبت تو</b> • '+esc(s.task)+'</p>' + unitRow('syntax',s.id,'تمرین با بازخورد') + '</section>').join('') + '</article>'
 }
 const grammarSources = () => '<details class="card"><summary>منابع و حدود پوشش</summary><p>توضیحات و تمرین‌ها تألیفی‌اند. این منابع برای مقایسهٔ سرفصل‌ها و بررسی نمونه‌ها به کار رفته‌اند. تحلیل‌های نحوی همیشه یگانه نیستند.</p>' +
@@ -210,6 +210,8 @@ const grammarSources = () => '<details class="card"><summary>منابع و حد�
    ['https://en.wiktionary.org/wiki/Appendix:Arabic_verbs','مرجع تکمیلی برای مقایسهٔ جدول‌های معتل']].map(([u,n])=>'<p>'+link(u,n)+'</p>').join('') +
    '<p>جدول‌ها برای ماضی معلوم، مضارع در سه حالت و امرند. مجهول و اختلاف خوانش را در ریزدرس‌ها بررسی کن. نمونه‌های بغدادی از فصیح جدا هستند.</p></details>'
 function grammarHub(arg) {
+  if(arg==='read') return teacherIndex()
+  if(typeof arg==='string' && arg.startsWith('read.'))return teacherView(arg)
   if (arg==='all') return '<div class="row">'+btn('همهٔ درس‌ها','go',['gram'],'quiet') + btn('چاپ یا ذخیرهٔ PDF','printGrammar') +
     '</div><div class="handout"><section class="book-index"><small>LISAN　 /　 لسان</small><h1>دستور زبان عربی</h1>' +
     '<p>راهنمای مطالعه و خودآزمایی برای فارسی‌زبانان</p><p>اول نمونه را بخوان و با ترجمه مقایسه کن. پاسخ‌ها را بپوشان، یک مثال تازه بساز و بعد دلیل هر انتخاب را بررسی کن. سطح کنار هر تمرین نشان می‌دهد چه زمانی به آن برگردی.</p>' +
@@ -224,6 +226,8 @@ function grammarHub(arg) {
   const next = grammarUnits.find(u=>!did(u.join(':')))
   return btn('بازگشت به تمرین‌ها','go',['practice'],'quiet') + '<h1>دستور زبان</h1>' +
     '<p>هر بار یک نکته را بخوان و با یک جملهٔ تازه امتحانش کن. در کارگاه‌ها می‌توانی بعد از هر بخش توقف کنی. جای تو و پاسخ‌هایت ذخیره می‌شوند.</p>' +
+    '<section class="card t-start"><h2>اول یاد بگیر</h2><p>برای خواندن درسنامه به آزمون یا باز شدن مرحله‌ها نیاز نداری. از معنی شروع کن، مثال حل‌شده را بخوان و بعد سراغ تمرین برو.</p><div class="row">'+
+    btn('فهرست و جست‌وجوی درسنامه‌ها','go',['gram','read'],'primary')+readLesson('gram:1','شروع از صفر')+readLesson('gram:3','مذکر و مؤنث و انواع آن')+'</div></section>'+
     (next?'<div class="card"><small>گام بعد در دستور</small>'+unitRow(...next,topicData(...next).level)+'</div>':'') +
     grammarPanel() +
     '<details class="card"><summary>کدام حرکت را باید بنویسم؟</summary><p>در تمرین نوشتاری، زیر سؤال محل علامت‌های الزامی آمده است. حرکت را بعد از حرف بگذار. در «سؤالٌ» تنوین را روی لام بگذار. حرکت‌های دیگر اختیاری‌اند و اگر بنویسی بررسی می‌شوند. اگر درخواست با «عند» است، همان ساخت را بساز. در پرسش معنایی چند جواب مشخص پذیرفته می‌شود. در بغدادی اعراب پایانی لازم نیست.</p><p>در آزمون‌های دستور، مسئله و پاسخ جداست. توضیح آزاد را با ملاک‌های پایان تمرین خودت بسنج.</p></details>' +
@@ -235,7 +239,7 @@ function grammarHub(arg) {
       return '<details class="card" '+(arg===level||(!arg&&next&&topicData(...next).level===level)?'open':'')+'><summary>'+level+' • '+title+
         ' • '+fa(units.filter(u=>state.done[u.join(':')]).length)+' از '+fa(units.length)+'</summary>'+reviewButtons(level)+units.map(([k,id])=>{
           const g=topicData('gram',topicParent(k,id))
-          return unitRow(k,id,(k==='gram'?'کارگاه • ':'تمرین کوتاه • ')+btn('جزوهٔ '+esc(g.title),'go',['gram','g'+g.id],'chip')) + linkedLessons(k+':'+id)
+          return unitRow(k,id,(k==='gram'?'کارگاه • ':'تمرین کوتاه • ')+readLesson(k+':'+id)+btn('جزوهٔ '+esc(g.title),'go',['gram','g'+g.id],'chip')) + linkedLessons(k+':'+id)
         }).join('')+'</details>'
     }).join('') + '<h2>فهرست موضوعی</h2>' + chapterNames.map(ch=>'<details class="card"><summary>'+ch+' • '+CHAPTERS[ch]+'</summary><div class="row">' +
       C.gram.filter(g=>g.ch===ch).map(g=>btn(esc(g.title),'go',['gram','g'+g.id],'quiet')).join('')+'</div></details>').join('') +

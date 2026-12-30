@@ -22,7 +22,7 @@ for (const [kind, group] of Object.entries(series)) {
       return did('gram:' + item.parent) && (!before || did('syntax:' + before.id))
     },
     info: id => ({ title: group.name + ' • ' + followUp(kind, id).title }),
-    steps: (id, round = 0, legacy=false) => kind==='syntax' && !legacy ? miniWorkshop(followUp(kind,id),round) : group.steps(followUp(kind, id), round, kind)
+    steps: (id, round = 0, legacy=false) => kind==='syntax' && !legacy ? introduce(miniWorkshop(followUp(kind,id),round),'syntax:'+id) : group.steps(followUp(kind, id), round, kind)
   }
 }
 

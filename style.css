@@ -639,3 +639,32 @@ body[data-view=lab] select[data-change=vform] { width:100%; max-width:100% }
 }
 .mark-pad { gap:.3rem; padding:.45rem 0 }
 .mark-pad .chip { font-size:.94rem; min-height:2.6rem; padding:.3rem .6rem }
+
+/* Lesson pages share the same typefaces and colour variables as the practice view. */
+.t-lesson { margin:.85rem 0 1.4rem; overflow-wrap:anywhere; text-align:start }
+.t-lesson p,.t-feedback p { margin:.52rem 0; line-height:2.08 }
+.t-lesson h3 { margin:.86rem 0 .25rem; font-size:1.04rem; color:var(--main) }
+.t-label { font-weight:700; color:var(--main); border-bottom:1px solid var(--line); padding-block:.4rem }
+.t-example { border-inline-start:3px solid var(--main); background:color-mix(in srgb,var(--main) 6%,var(--card)); color:var(--ink); margin:.7rem 0; padding:.7rem 1rem; border-radius:.6rem; line-height:1.85 }
+.t-example .ar { display:block; font-size:1.42rem; line-height:2.15; white-space:normal; overflow-wrap:anywhere; margin:0 0 .2rem }
+.t-trap { border-inline-start:3px solid #ba8c46; padding:.4rem .8rem; margin:.6rem 0 }
+.t-trap b { display:block }
+.t-chapter,.t-check,.t-entry { padding-block:.76rem; border-top:1px solid var(--line); margin-block:.85rem }
+.t-entry dl { display:grid; grid-template-columns:max-content 1fr; gap:.3rem .85rem; margin-block:.5rem }
+.t-entry dd { margin:0; font-weight:600 }
+.t-gender .chip.on,.t-check .chip.on { color:var(--on); background:var(--main) }
+.t-gender .chip.on .ar { color:inherit }
+.t-terms,.t-help { margin:.7rem 0; text-align:start }
+.t-terms summary { color:var(--main); font-weight:600 }
+.t-context { background:var(--card); color:var(--ink) }
+.t-row:not([hidden]) { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; padding:.3rem 0 }
+.t-feedback { margin-top:.5rem; text-align:start; border-top:1px solid var(--line); padding-top:.6rem; color:var(--ink) }
+.t-feedback .t-example { text-align:start }
+.t-entry,.t-gender,.t-check { overflow-wrap:anywhere }
+.t-start { background:linear-gradient(140deg,color-mix(in srgb,var(--main) 10%,var(--card)),var(--card)); border:1px solid var(--line) }
+@media print {
+ .handout .t-example,.handout .t-entry,.handout .t-trap,.handout .t-check { break-inside:avoid }
+ .handout .t-example { padding:.35rem .7rem; margin:.4rem 0 }
+ .handout .t-lesson h3,.handout .t-label { break-after:avoid; color:#175144 }
+ .handout .t-lesson p { margin:.25rem 0; line-height:1.8 }
+}

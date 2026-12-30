@@ -132,7 +132,7 @@ const UNIT = {
     info: id => ({ title: 'ساختار • ' + C.gram.find(g => g.id === id).title }),
     steps(id, round=0, legacy = false, unused, layout) {
       const g = C.gram.find(x => x.id === id)
-      if (!legacy) return guidedWorkshop(g, round)
+      if (!legacy) return introduce(guidedWorkshop(g, round),'gram:'+id)
       if (layout===2) return grammarWorkshop(g,round)
       return [{ title: g.title, html: `<small class="tag">${g.ch === 'بغدادی' ? 'گفتار بغدادی' : 'فصیح'} • ${g.level}</small><p>${esc(g.text)}</p>` + g.tab.map(gramTable).join('') + g.ex.map(e => `<div class="line">${ar(e[0])}${translit(e[0])}<span>${esc(e[1])}</span>${e[2] ? '<small>' + esc(e[2]) + ' • قرآن</small>' : ''}</div>`).join('') },
         ...g.q.slice(0, -1).map((q, i) => ({ title: 'تمرین ' + fa(i + 1), q: askGram(g, i, round) })),
