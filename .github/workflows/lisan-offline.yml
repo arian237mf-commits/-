@@ -1,7 +1,7 @@
 name: Build LISAN offline
 on:
   push:
-    branches: [codex/lisan-journey, codex/lisan-l1, main]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
