@@ -43,9 +43,9 @@ const UNIT = {
       heardLines.filter(i => { const n = d.lines[i][1].split(' ').length; return n > 1 && n < 5 }).slice(0, 1).forEach(i => out.push({ title: 'دیکته', q: askDict(d, i) }))
       out.push({ title: 'پل بغدادی و فصیح', q: askVocab(mix(mine, id + 'd')[0], 'G', round) })
       if (!legacy) out.push(...scenePractice(d, round))
-      // Second completed run swaps the learner's role.
-      const mineIs = round % 2 ? 0 : 1, sp = [...new Set(d.lines.map(l => l[0]))]
-      out.push({ title: 'نقش تو: ' + (sp[mineIs] || sp[0]), html: '<p>هر بار جملهٔ طرف مقابل را بشنو، بلند جواب بده، بعد متن را باز کن.</p>' + d.lines.map((l, i) => (l[0] === (sp[mineIs] || sp[0]) ? `<div class="line me"><small>${esc(l[2])}</small>${recorder(lineClip(d, i), l[1])}<details><summary>متن</summary>${ar(l[1])}${lineClip(d, i) ? say(lineClip(d, i)) : ''}</details></div>` : `<div class="line"><b>${esc(l[0])}</b>${lineClip(d, i) ? say(lineClip(d, i)) : ar(l[1])}</div>`)).join('') })
+      // Rotate through all participants, including the longer introductions.
+      const sp = [...new Set(d.lines.map(l => l[0]))], mineIs = (round + 1) % sp.length
+      out.push({ title: 'نقش تو: ' + (sp[mineIs] || sp[0]), html: '<p>' + (d.clips ? 'هر بار جملهٔ طرف مقابل را بشنو' : 'این گفت‌وگو متنی است. جملهٔ طرف مقابل را بخوان') + '، بلند جواب بده، بعد متن را باز کن.</p>' + d.lines.map((l, i) => (l[0] === (sp[mineIs] || sp[0]) ? `<div class="line me"><small>${esc(l[2])}</small>${recorder(lineClip(d, i), l[1])}<details><summary>متن</summary>${ar(l[1])}${lineClip(d, i) ? say(lineClip(d, i)) : ''}</details></div>` : `<div class="line"><b>${esc(l[0])}</b>${lineClip(d, i) ? say(lineClip(d, i)) : ar(l[1])}</div>`)).join('') })
       mix(mine, id + 'e').slice(0, 2).forEach(v => out.push({ title: 'از حافظه بنویس', q: askVocab(v, 'W') }))
       out.push({ title: 'بدون متن جواب بده', html: '<p>جوابت را به زبان خودت بگو. در پایان میزان روانی را خودت ثبت کن.</p>' +
         btn('انتخاب نقش', 'roleAfter', [id], 'primary') + '<p><small>برای تمرین در فرصت دیگر، پایان را بزن.</small></p>' })
@@ -85,7 +85,7 @@ const UNIT = {
       const n = C.read.findIndex(r => r.id === id), r = C.read[n], L = C.letters.filter(l => r.letters.includes(l.l)), out = []
       if (legacy) {
         out.push({ title: r.title, html: (n === 0 ? '<div class="note">از راست شروع کن. اول تفاوت نقطهٔ ب و ن را ببین. بعد بَ و بَا را با صدای بلند بگو. در تمرین نوشتن می‌توانی صفحه‌کلید عربی را باز کنی.</div>' : '') + `<p>${esc(r.text)}</p><div class="cards">${L.map(letterCard).join('')}</div>` })
-        out.push({ title: 'بلند بخوان', html: `<div class="syll ar">${r.syll.map(s => '<span>' + esc(s) + '</span>').join('')}</div>${L.length ? tracePad(L[0].l) : ''}<table>${r.words.map(w => `<tr><td class="ar">${esc(w[0])}</td><td>${esc(w[1])}</td><td>${wordAudio(w[0])}</td></tr>`).join('')}</table>${recorder('', r.title)}` })
+        out.push({ title: 'بلند بخوان', html: `<div class="syll ar">${r.syll.map(s => '<span>' + esc(s) + '</span>').join('')}</div><table>${r.words.map(w => `<tr><td class="ar">${esc(w[0])}</td><td>${esc(w[1])}</td><td>${wordAudio(w[0])}</td></tr>`).join('')}</table>${recorder('', r.title)}` })
       }
       if (!n) {
         out.push({ title: 'جای نقطه', q: firstQuestion(0) }, { title: 'کوتاه یا کشیده؟', q: firstQuestion(1) })
@@ -209,6 +209,7 @@ const askDict = (d, i) => ({ c: 'd:' + d.id + ':' + i + ':dict', k: 'L', audio: 
 /** Free-speech clips. part: q = main question, t = rebuild a phrase that is verbatim in the source transcript, v<i> = key word. */
 function askHeard(x, part) {
   const c = 'h:' + x.id + ':' + part, audio = 'o_' + x.id
+  if (part === 'starter') return zeroListening(x.id)
   if (part === 'q') return { c, k: 'L', audio, ask: '<p>' + esc(x.q) + '</p>', a: x.a, opts: x.opts, after: ar(x.ar) + '<p>' + esc(x.fa) + '</p>' }
   if (part === 'analysis') {
     const { phrase, prompt, answer, wrong, why } = x.analysis
@@ -361,6 +362,7 @@ function hasReviewAudio(id) {
 function askCard(id) {
   if (!hasReviewAudio(id)) return null
   const [c, k] = id.split('#'), p = c.split(':')
+  if (p[0] === 'z0') return zeroPractice(p.slice(1).join(':'))
   if (Object.hasOwn(series, p[0])) return reconstructFollowUp(...p)
   if (p[0] === 'b') return bridgeQuestion(+p[1])
   if (p[0] === 'j') return askRule(C.suras.find(x => x.id === p[1]))

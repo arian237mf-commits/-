@@ -668,3 +668,26 @@ body[data-view=lab] select[data-change=vform] { width:100%; max-width:100% }
  .handout .t-lesson h3,.handout .t-label { break-after:avoid; color:#175144 }
  .handout .t-lesson p { margin:.25rem 0; line-height:1.8 }
 }
+
+/* L0 • guided practice and open handbook */
+.z-home { max-width: 46rem; margin-inline: auto }
+.z-home h1 { font-size: clamp(1.48rem,4vw,2rem); margin-block: 1.25rem 0 }
+.z-start { border-block-start: 4px solid var(--main) }
+.z-start progress { width: 100%; height:.55rem; margin:.6rem 0 0; accent-color:var(--main) }
+.z-topic summary small { margin-inline-start:.5rem; font-weight:normal }
+.z-row { display:grid; grid-template-columns: minmax(0,1fr) auto; align-items:center; gap:.3rem; padding:.55rem 0; border-bottom:1px solid var(--line) }
+.z-row>button:first-child { text-align:right; background:transparent; border:none; padding:.25rem; display:grid }
+.z-row>button:first-child:hover { background:var(--bg) }
+.z-row b { font-size:1rem }
+.z-lesson, .z-task, .z-voice, .z-hint { overflow-wrap:anywhere; text-align:start; line-height:2; min-width:0 }
+.z-lesson { border-bottom:1px solid var(--line); padding-bottom:.9rem; margin-bottom:1.2rem }
+.z-lesson h2 { margin:.3rem 0 .45rem; color:var(--accent); font-size:1.18rem }
+.z-lesson p { margin:.65rem 0 }
+.z-lesson table { width:100%; table-layout:fixed }
+.z-lesson td, .z-lesson th { white-space:normal; padding:.25rem }
+.z-lesson td .ar, .z-task .ar { white-space:normal; overflow-wrap:anywhere }
+.z-task textarea { width:100%; display:block; margin:.75rem 0 }
+.z-voice { margin-block:1rem; padding:.6rem; border-inline-start:3px solid var(--warm); background:var(--bg); border-radius:12px }
+.z-range input { width:5rem; padding:.25rem }
+.z-range label { display:inline-block; margin-block:.3rem }
+.z-range .row, .z-start .row { flex-wrap:wrap }

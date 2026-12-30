@@ -1,10 +1,10 @@
 0|صدا، خط و هجا|read:1 read:2 read:3 read:4 read:5
 0|تمایز شنیداری و ترکیب حروف|read:6 read:7 read:8 read:9 read:10
 0|سلام، وصل و خبر|speak:1.1 read:11 read:12 gram:1 syntax:wordclass read:13 syntax:particleword syntax:news text:room
-0|معرفه، جنس و پذیرایی|gram:2 syntax:article text:desk speak:1.2 gram:3 syntax:gender text:tea syntax:tanwin syntax:distance read:14
-0|چه کسی و مال چه کسی؟|gram:4 syntax:pronoun text:who listen:2c055 gram:5 syntax:suffix text:mine syntax:taa listen:3c078
-0|مکان و نشانی|gram:6 syntax:prep text:keys listen:1n018 gram:23 syntax:ask text:lost syntax:attachedprep listen:2r030
-0|داشتن و قرار|gram:24 syntax:possession text:time speak:2.1 speak:2.2 syntax:clockcase speak:3.1
+0|معرفه، جنس و پذیرایی|gram:2 syntax:article speak:1.2 gram:3 syntax:gender text:tea syntax:tanwin text:desk syntax:distance read:14
+0|چه کسی و مال چه کسی؟|gram:4 syntax:pronoun text:who gram:5 syntax:suffix listen:2c055 syntax:taa text:mine listen:3c078
+0|مکان و نشانی|gram:6 syntax:prep text:keys syntax:attachedprep listen:1n018 gram:23 syntax:ask text:lost listen:2r030
+0|داشتن و قرار|gram:24 syntax:possession text:time syntax:clockcase speak:2.1 speak:2.2 speak:3.1
 1|خانه و اتاق|gram:7 syntax:chain sense:home listen:1n019 listen:3n019 duet:windows syntax:idafadual speak:9.2
 1|وصف و رنگ|gram:8 syntax:attach listen:3x001 listen:3x002 listen:3c070 sense:eye sura:1 syntax:coord listen:3h002
 1|عدد و اندازه|gram:25 syntax:count listen:3n015 listen:1n003 listen:3n003 duet:distance syntax:onepair sura:112

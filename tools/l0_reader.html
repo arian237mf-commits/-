@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لسان • همراه فصل صفر</title>
+<style>
+@font-face{font-family:Vaz;src:url(data:font/woff2;base64,VAZFONT)}
+@font-face{font-family:Nas;src:url(data:font/woff2;base64,NASFONT)}
+:root{color-scheme:light;--bg:#f4efe4;--ink:#203b34;--paper:#fffaf0;--accent:#94351d;--rule:#d8cab2;--good:#006950;--soft:#ede7d7}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#112624;--ink:#f7ecd9;--paper:#1a3330;--accent:#ffad84;--good:#8dddd0;--rule:#526960;--soft:#213f3b}}
+*{box-sizing:border-box}
+body{margin:auto;max-width:48rem;padding:1rem;font:1rem/2 Vaz,Tahoma,sans-serif;background:var(--bg);color:var(--ink);overflow-wrap:anywhere}
+header,nav,.row{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+header,nav{justify-content:space-between}
+header b,small,h3{color:var(--accent)}
+nav{margin:1rem 0}main{background:var(--paper);border:1px solid var(--rule);border-block-start:4px solid var(--good);padding:clamp(.85rem,3vw,2rem);border-radius:1rem}
+h1,h2,h3,p{margin:.5rem 0}h1{font-size:clamp(1.35rem,4vw,1.8rem);line-height:1.75}h2{font-size:1.17rem}h3{font-size:1rem}
+input,button,select{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--rule);border-radius:.7rem;max-width:100%;padding:.32rem .74rem}
+input,select{width:100%;margin:.3rem 0}
+button,summary{cursor:pointer}summary{font-weight:bold}button:disabled{opacity:.5}button:hover,button:focus-visible{border-color:var(--good)}
+button.play{color:var(--good)}button.next{background:var(--good);color:var(--paper)}
+section,details{border-block-start:1px solid var(--rule);padding-block:.75rem}
+.model,aside,.result:not(:empty){border-radius:.75rem;padding:.7rem;background:var(--soft);margin:.7rem 0}
+.model{text-align:center}.model .ar{font-size:1.6rem}.ar{font:1.38rem/2 Nas,serif}
+.result{color:var(--good)}.result.retry{color:var(--accent)}
+#status{min-height:1.9rem;color:var(--accent)}progress{width:100%;height:.5rem;accent-color:var(--good)}
+footer{margin:1rem 0;font-size:.85rem}button .ar{line-height:1.45}
+</style>
+<body>
+<header><b>لِسان • همراه فصل صفر</b><label><input id="slow" type="checkbox" style="width:auto"> پخش آهسته</label></header>
+<input type="search" id="search" placeholder="جست‌وجو در ۵۴ درس، مثل «ضمیر»" aria-label="جست‌وجوی درس">
+<select id="pick" aria-label="درس"></select>
+<div id="status" role="status"></div>
+<main id="lesson"></main>
+<nav><button id="prev">درس قبل</button><button id="stop">توقف صدا</button><button class="next" id="next">درس بعد</button></nav>
+<footer>این همراه برای مطالعه و خودسنجی آفلاین است. برای ضبط، امتیاز، آزمون و ذخیرهٔ پیشرفت، نسخهٔ کامل را باز کن. صداهای هجا برش‌های تقریبی از گفتار فصیح‌اند. گفتارهای آزاد عراقی‌اند و شهر گوینده مشخص نیست. دیالوگ‌های دورهٔ آموزشی عراقی متعلق به ۱۹۸۳ هستند. متن‌ها برای آموزش یکدست شده‌اند. منابع و مجوزها در پایان سورس فایل آمده‌اند.</footer>
+<script>
+/*LESSONS*/
+const book=/*BOOK*/
+const $=s=>document.querySelector(s), fa=n=>n.toLocaleString('fa-IR')
+const esc=v=>String(v).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';')
+const ar=s=>'<div class="ar" lang="ar">'+esc(s)+'</div>'
+const ex=(w,m)=>'<div class="model">'+ar(w)+esc(m)+'</div>'
+const more=(title,body)=>'<details><summary>'+esc(title)+'</summary>'+body+'</details>'
+const play=(id,v)=>'<button class="play" data-sound="'+esc(id)+'">▶ '+esc(v)+'</button>'
+const pages=new Map(foundationPages.split('\n').map(l=>{const [key,...v]=l.split('|');return [key,v]}))
+const clean=v=>v.replace(/[ًٌٍَُِّْٰٔ]/g,'').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[ؤأإ]/g,c=>c==='ؤ'?'و':'ا')
+const names={'read':'روخوانی','gram':'دستور','syntax':'ساخت جمله','speak':'گفت‌وگو','listen':'شنیدن','text':'متن'}
+let index=0, voice
+function stop(){if(voice)voice.pause();voice=null;$('#status').textContent=''}
+const quiz=(ask,opts,right,why,hint)=>'<section><h3>'+esc(ask)+'</h3><div class="row">'+opts.map((a,i)=>'<button data-answer="'+(i===right?1:0)+'">'+esc(a)+'</button>').join('')+
+  '</div><div class="result" aria-live="polite" data-why="'+esc(why)+'" data-hint="'+esc(hint)+'"></div></section>'
+function listening(id){
+ const x=book.voices[id], row=foundationVoices[id]
+ return '<section><h3>گفتار عراقی • '+esc(x.title)+'</h3>'+(row?'<p>'+esc(row[0])+'</p><p>'+esc(row[1])+'</p>':'')+play('o_'+id,'شنیدن')+more('متن آموزشی و معنی',ex(x.ar,x.fa))+'</section>'
+}
+function extras(key,kind,id){
+ let t=book.teachers[key],out=''
+ if(t)out+=more('مثال بیشتر و نکتهٔ دستوری','<p>'+esc(t[0])+'</p>'+ex(t[1],t[2])+'<p>'+esc(t[3])+'</p><aside>'+esc(t[4])+'</aside>')
+ if(key==='gram:3')out+=genderChapters.map(([title,p,w,m,why])=>more(title,esc(p)+ex(w,m)+esc(why))).join('')+
+    more('۱۱ مورد برای مقایسه',genderCases.map(([a,b,c,d,e,f,g])=>ar(a)+esc([b,c,d].join(' • '))+ex(e,f)+esc(g)).join(''))+
+    more('۶ خودآزمایی جنس اسم',genderChecks.map(([q,o,j,why,m])=>quiz(q,o,j,why,m)).join(''))
+ if(kind==='read'){
+   const d=book.decoding[id],words=book.read[id].words
+   out+='<section><h3>بشنو و تقلید کن</h3><div class="row">'+d.models.map(v=>play(book.syllables[v],v)).join('')+'</div>'
+   if(id==='8')out+='<aside>در دو واژه بخش آخر را ثابت بگیر. '+play(book.words['قلب'][0].id,'قَلْبْ • دل')+' '+play(book.words['كلب'][0].id,'كَلْبْ • سگ')+'</aside>'
+   out+=words.map(([a,b])=>{const w=book.words[a.normalize('NFC').replace(/[ًٌٍَُِّْٰٔ]/g,'')]?.[0]
+     return '<p><span class="ar" lang="ar">'+esc(a)+'</span> • '+esc(b)+' '+(w&&book.audio[w.id]?play(w.id,w.by):'')+'</p>'}).join('')
+   out+=ex(d.phrase,d.translation)+esc(d.tip)+'</section>'
+ }
+ if(kind==='listen')out+=listening(id)
+ if(kind==='text')out+='<aside>این ضبط نمونهٔ موضوعی جداگانه است و متن را نمی‌خواند.</aside>'+listening(book.texts[id].clip)
+ if(kind==='speak'){
+   const d=book.dialogues[id]
+   out+=d.lines.map(([a,b,c],i)=>'<section>'+esc(a)+' '+(d.clips?.[i]?play('d'+id.replace('.','_')+'_'+i,'نوبت '+fa(i+1)):'')+ar(b)+more('معنی',esc(c))+'</section>').join('')
+   if(id==='1.2')out+='<aside>برای این پنج سطر نوار نداریم. در دو نمونهٔ جداگانه چای و قهوه را پیدا کن.</aside>'+listening('3c027')+listening('3c049')
+ }
+ return out
+}
+function show(i){
+ stop()
+ index=Math.max(0,Math.min(book.order.length-1,i))
+ const key=book.order[index], [kind,id]=key.split(':'),[goal,rule,form,meaning,walk,trap,ask,a,wrong,why,task,model]=pages.get(key)
+ const part=book.topics.findIndex(t=>t.units.some(u=>u.join(':')===key)),topic=book.topics[part]
+ const end=topic.units.at(-1).join(':')===key, [title,doIt,rubric,example]=foundationMissions[part]
+ const right=Math.random()<.5?0:1
+ $('#pick').value=key
+ $('#lesson').innerHTML='<small>'+fa(index+1)+' از ۵۴ • '+esc(topic.title)+' • '+names[kind]+'</small><progress max="54" value="'+(index+1)+'"></progress>'+
+   '<h1>'+esc(goal)+'</h1><p>'+esc(rule)+'</p>'+ex(form,meaning)+'<p>'+esc(walk)+'</p><aside>'+esc(trap)+'</aside>'+
+   extras(key,kind,id)+quiz(ask,right?[wrong,a]:[a,wrong],right,why,trap)+'<h2>حالا نوبت توست</h2><p>'+esc(task)+'</p>'+more('یک پاسخ ممکن',ar(model))+
+   (end?'<section><h2>اجرای عملی • '+esc(title)+'</h2><p>'+esc(doIt)+'</p>'+more('معیار و نمونه',esc(rubric)+ar(example))+'</section>':'')
+ $('#prev').disabled=!index
+ $('#next').disabled=index===book.order.length-1
+ try{location.hash=key}catch{}
+ scrollTo(0,0)
+}
+function filter(){
+ const q=clean($('#search').value.trim())
+ $('#pick').innerHTML=book.order.map((key,i)=>clean(pages.get(key).join(' ')).includes(q)?'<option value="'+key+'">'+fa(i+1)+' • '+esc(pages.get(key)[0])+'</option>':'').join('')
+ const found=$('#pick').options.length
+ $('#status').textContent=found?fa(found)+' درس در فهرست':'چیزی پیدا نشد. واژهٔ دیگری را امتحان کن.'
+ if(found&&q)$('#pick').insertAdjacentHTML('afterbegin','<option value="" selected disabled>از میان نتیجه‌ها انتخاب کن</option>')
+ if(!q)$('#pick').value=book.order[index]
+}
+$('#search').oninput=filter
+$('#pick').onchange=e=>{const i=book.order.indexOf(e.target.value);$('#search').value='';filter();show(i)}
+$('#next').onclick=()=>{$('#search').value='';filter();show(index+1)}
+$('#prev').onclick=()=>{$('#search').value='';filter();show(index-1)}
+$('#stop').onclick=stop
+$('#slow').onchange=()=>{if(voice)voice.playbackRate=$('#slow').checked ? .72 : 1}
+$('#lesson').onclick=e=>{
+ const b=e.target.closest('button')
+ if(!b)return
+ if(b.dataset.sound){
+  stop()
+  voice=new Audio('data:audio/mpeg;base64,'+book.audio[b.dataset.sound])
+  voice.playbackRate=$('#slow').checked ? .72 : 1
+  voice.play().catch(()=>{$('#status').textContent='صدا پخش نشد. دوباره امتحان کن.'})
+ }else{
+  const area=b.closest('section').querySelector('.result'), ok=b.dataset.answer==='1'
+  area.classList.toggle('retry',!ok)
+  area.textContent=(ok?'درست است. ':'دوباره بررسی کن. ')+(ok?area.dataset.why:area.dataset.hint)
+ }
+}
+function route(){
+ const i=Math.max(0,book.order.indexOf(location.hash.slice(1)))
+ if(i!==index||!$('#lesson').childElementCount){$('#search').value='';filter();show(i)}
+}
+addEventListener('hashchange',route)
+route()
+</script>
+</body>
+</html>

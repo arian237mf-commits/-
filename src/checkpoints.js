@@ -43,7 +43,8 @@ views.locked = id => {
 }
 
 // One question per lesson first. Finals sample across topics before revisiting any topic.
-function checkQuestions(t, round, review = false) {
+function checkQuestions(t, round, review = false, previous = false) {
+  const poolFor=t.level==='L0'&&!previous ? zeroPool : independentPool
   const seed = t.id + '/' + round + (review ? '/practice' : '/test')
   let units = t.units
   if (t.final) {
@@ -54,7 +55,7 @@ function checkQuestions(t, round, review = false) {
       // Reserve a distinct source for each skill, keeping the topic spread where possible.
       const reserved = new Map()
       for (const skill of ['L','R','G','W']) {
-        const unit = candidates.find(u=>!reserved.has(u) && independentPool(...u,round).some(s=>s.q.k===skill))
+        const unit = candidates.find(u=>!reserved.has(u) && poolFor(...u,round).some(s=>s.q.k===skill))
         if (!unit) continue
         if (!units.includes(unit)) {
           const index = units.findLastIndex(u=>!reserved.has(u))
@@ -66,8 +67,9 @@ function checkQuestions(t, round, review = false) {
     }
   }
   const pools = units.map(([kind, id, skill]) => {
-    if (!review) return mix(independentPool(kind,id,round).filter(s=>!skill||s.q.k===skill),seed + kind + id)
+    if (!review) return mix(poolFor(kind,id,round).filter(s=>!skill||s.q.k===skill),seed + kind + id)
     const steps = UNIT[kind].steps(id, round + 1)
+    if(t.level==='L0') zeroAdapt(kind+':'+id,steps)
     return mix(steps.filter(s => s.q && !s.q.guided && (review || !s.practiceOnly)), seed + kind + id)
   })
   // Take the least flexible lessons first. Break skill ties in the seeded order
@@ -97,7 +99,20 @@ function checkQuestions(t, round, review = false) {
 // A saved test stores responses as a prefix. Match each answer to at most one
 // current question, then put replacements after the retained answers.
 function checkpointSteps(topic, round, draft) {
-  const steps = checkQuestions(topic, round)
+  const previous=topic.level==='L0'&&draft?.questions.some(q=>/^assess:(read|listen|speak|text):/.test(q.c))
+  const steps = checkQuestions(topic, round,false,previous)
+  // Rebuild an older draft from its actual identifiers. The order of units in
+  // the source route can change which questions a generated final would draw.
+  if(previous){
+    const members=new Set(topic.units.map(u=>u.join(':')))
+    const old=draft.questions.map(({c,k,a})=>{
+      const [,kind,id]=c.split(':')
+      if(!members.has(kind+':'+id)||!c.startsWith('assess:'))return null
+      const step=attempt(()=>restoreQuestion({c,k,a}))
+      return step?.q.c===c&&step.q.a===a&&step.q.k===k?step:null
+    })
+    if(old.every(Boolean)&&new Set(old.map(s=>s.q.c)).size===old.length)return old
+  }
   if (!draft) return steps
   // Older odd-round drafts used the first syntax variant. Keep those prompts
   // (including unanswered ones) when resuming an existing test.

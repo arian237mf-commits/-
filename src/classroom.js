@@ -40,8 +40,7 @@ function readingWorkshop(r, letters, round, practice) {
     '<p>روی هر هجا بزن و بعد از گوینده تکرار کن.</p><small>برش کوتاه از گفتار پیوستهٔ فصیح • مرز صداها تقریبی است.</small>'
   const steps = [{ title: r.title, html: intro + '<p>' + esc(r.text) + '</p>' }]
   for (const l of letters) {
-    steps.push({ title: 'شکل و صدای ' + l.name, html: letterCard(l) +
-      '<details><summary>با انگشت یا قلم بنویس</summary>' + tracePad(l.l) + '</details>' })
+    steps.push({ title: 'شکل و صدای ' + l.name, html: letterCard(l) })
   }
   const groups = contrastGroups[r.id] || []
   if (groups.length) {

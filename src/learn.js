@@ -16,7 +16,7 @@ const answers = () => '<details><summary>پاسخ‌ها</summary>' + run.exam.m
   const link=practice ? btn('مرور قاعده و تمرین دیگر','go',['gram','g'+topicParent(...practice.c.split(':').slice(1))],'quiet') : ''
   const keys=modelAnswers(q)
   return '<div class="line">'+q.ask+'<p>'+(x.status==='flawed'?'گزارش اشکال':x.ok?'✓':'✕ پاسخ تو: '+esc(x.v||'نمی‌دانم'))+
-    '</p>'+detail+keys+'<small>'+esc(q.why||'')+'</small>'+link+'</div>'
+    '</p>'+detail+keys+'<small>'+esc(q.why||'')+'</small>'+link+zeroRepair(q)+'</div>'
 }).join('') + '</details>'
 const table = by => '<table><tr><th>مهارت</th><th>درست</th><th>پرسش</th></tr>' + Object.entries(by).map(([k, s]) => '<tr><td>' + SKILLS[k] + '</td><td>' + fa(s[0]) + '</td><td>' + fa(s[1]) + '</td></tr>').join('') + '</table>'
 
@@ -33,7 +33,7 @@ UNIT.place = {
   ids: () => [], info: () => ({ title: 'تعیین سطح' }),
   steps(_id,_round,_legacy,_old,_layout,draft=state.quizzes.place) {
     const out = [{ title: 'از کجا شروع کنیم؟', html: '<p>چهارده پرسش کوتاه. اگر خارج شوی، پاسخ‌ها ذخیره می‌شوند و از همان سؤال ادامه می‌دهی. حدس نزن؛ اگر بلد نیستی «نمی‌دانم» بزن. درس‌های بخشی که همه را درست جواب بدهی کنار گذاشته می‌شود و هر وقت خواستی باز هم در نقشه هست.</p>' }]
-    PLACE.forEach((p, n) => (draft?.questions?.[3]?.c.startsWith('g:') ? p.qs() : diagnostic(n)).forEach(q => { const s = examStep(q, p.name); s.q.part = n; out.push(s) }))
+    PLACE.forEach((p, n) => (draft?.questions?.[3]?.c.startsWith('g:') ? p.qs() : diagnostic(n,draft?.questions?.[0]?.c?.startsWith('assess:read:'))).forEach(q => { const s = examStep(q, p.name); s.q.part = n; out.push(s) }))
     out.push({ title: 'نتیجه', html: () => {
       const pass = PLACE.map((p, n) => { const r = run.exam.filter(x => x.q.part === n); return r.length === run.steps.filter(s => s.q?.part === n).length && r.every(x => x.ok) })
       if (!pass[1]) pass[2] = false
@@ -140,6 +140,7 @@ const examDue = () => !!state.quizzes.exam || (state.log.length > 60 &&
 /* ---------- error map: groups mistakes by what they have in common, then builds a repair session ---------- */
 function family(c) {
   const p = c.split(':')
+  if (p[0] === 'z0') return [foundation.get(p.slice(1).join(':'))?.goal || 'فصل صفر', c]
   if (p[0] === 'assess') return null
   if (p[0] === 'compose') {
     if(p[1]==='clinic') {
@@ -183,7 +184,7 @@ function weakSpots() {
   for (const e of state.log) {
     if (!['solo', 'helped', 'fixed', 'wrong'].includes(e.s)) continue
     if(pending.has(e.c)) continue
-    const sibling=grammarRepair(e.c)
+    const sibling=e.c.startsWith('assess:l0:') ? zeroPractice(e.c.split(':')[2]?.replace('.',':')) : grammarRepair(e.c)
     const c=sibling?.c || e.c, key=c+'#'+(sibling?.k || e.k)
     if (!hasReviewAudio(key)) continue
     if (e.noCard && !sibling && !attempt(() => askCard(key))) continue

@@ -51,6 +51,7 @@ function excerptTask(c,source,meaning,index,audio) {
 }
 function sourceTask(kind,id,turn) {
   const c='assess:'+kind+':'+id+':'+turn
+  if(kind==='l0') return zeroTest(id,turn)
   if(kind==='read') return testReading(id,turn)
   if(kind==='verb') return examVerb(id,turn)
   if(kind==='gram'||kind==='syntax') return newCase(kind,id,true,turn)
@@ -119,8 +120,15 @@ const placementPrompts = [
   ['با إنّ و واژه‌های الطريق و طويل تأکید کن که راه طولانی است.','إِنَّ الطَّرِيقَ^ طَوِيلٌ^','اسم إنّ منصوب و خبر آن مرفوع است.'],
   ['به دو همکار با لا و نَسِيَ و الموعد بگو «قرار را فراموش نکنید».','لَا تَنْسَيَا الْمَوْعِدَ^','تَنْسَيَانِ در نهی با حذف نون مجزوم می‌شود.']
 ]
-function diagnostic(part) {
-  if(part===0) return ['6','9','12'].map(id=>testReading(id,2))
+function diagnostic(part,previous=false) {
+  if(part===0){
+    if(previous)return ['6','9','12'].map(id=>testReading(id,2))
+    return [
+      {c:'diagnostic:cv',k:'L',audio:C.syllables['صُ'].id,optAr:true,ask:'<p>کدام آغاز را شنیدی؟</p>',a:'صُ',opts:['سُ','صُو','سُو'],why:'مصوّت کوتاه است و صاد پرحجم شنیده می‌شود.'},
+      {c:'diagnostic:blend',k:'R',optAr:true,ask:'<p>کدام صورت را «حَدْ / دَ / ثَ» می‌خوانی؟</p>',a:'حَدَّثَ',opts:['حَدَثَ','حَادَثَ','حُدُوث'],why:'بخش اول با دال بسته می‌شود و بخش دوم با دال متحرک آغاز می‌شود.'},
+      {c:'diagnostic:join',k:'R',ask:'<p>در خواندنِ پیوستهٔ وَالطَّرِيقِ بعد از واو چه می‌شنوی؟</p>',a:'طاء مشدد',opts:['همزهٔ قطع','لام آشکار','طاء کوتاه و بی‌تشدید'],why:'همزهٔ وصل در پیوستگی کنار می‌رود و لام در طاء ادغام می‌شود.'}
+    ]
+  }
   if(part===3) return C.dlg.slice(0,4).map(d=>sourceTask('speak',d.id,0))
   return placementPrompts.map((args,i)=>writing('diagnostic:'+i,...args)).slice(...(part===1?[0,3]:[3]))
 }

@@ -433,6 +433,7 @@ function validateBackup(raw) {
     const layout = UNIT[kind].layout || 2
     check(draft.layout == null || draft.layout === 2 || draft.layout === layout)
     const steps = UNIT[kind].steps(id, draft.round ?? 0, draft.layout == null || draft.layout < layout, false, draft.layout)
+    if(draft.foundation) zeroAdapt(key,steps,draft)
     check(s.pos[key] < steps.length && Object.keys(draft.results).every(i => steps[i]?.q))
     if (draft.round != null) check(countValue(draft.round))
     for (const flags of [draft.hints, draft.errors, draft.flagged]) {
@@ -726,7 +727,7 @@ addEventListener('beforeunload', stopRecording)
     let arg = null
     try { if (a) arg = decodeURIComponent(a) }
     catch { /* A broken address opens its section without an item selected. */ }
-    go(views[v] && v !== 'done' ? v : 'home', arg)
+    go(views[v] && v !== 'done' ? v : !v && document.body.dataset.start==='l0' ? 'l0' : 'home', arg)
   } catch (error) {
     console.error(error)
     window.LisanMotion.fail()

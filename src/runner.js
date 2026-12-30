@@ -30,8 +30,10 @@ function openRun(kind, id, step) {
   const oldLines = kind === 'speak' && !!prior && !prior.restoredLines
   const steps = UNIT[kind].steps(id, round, legacy, oldLines, layout)
   if(legacy && ['gram','syntax'].includes(kind)) introduce(steps,key)
+  zeroAdapt(key,steps,prior)
   let i = clamp(step ?? (course ? state.pos[key] : 0) ?? 0, 0, steps.length - 1)
   const draft = { layout, results: prior?.results || {}, hints: prior?.hints || {}, errors: prior?.errors || {}, flagged: prior?.flagged || {}, round }
+  if (foundation.has(key) && (!prior || prior.foundation)) draft.foundation = true
   if (kind === 'speak' && !oldLines) draft.restoredLines = true
   if (course && steps.some(s => s.q?.revised)) {
     // Older drafts attach answers and help to numeric slots. Reopen the
@@ -68,7 +70,7 @@ function runView() {
   if (run.course && run.results[run.i]) {
     return bar + `<section class="step">${stepHeading(s)}<div class="ask">${s.q.ask}</div>
       <div class="note good">پاسخ ثبت شد • ${STATUS[run.results[run.i]]}
-      <div class="answer">${modelAnswers(s.q)}</div>${esc(s.q.why)}${s.q.after || ''}${answerVoice(s.q)}${explainAttempt(s.q)}</div>
+      <div class="answer">${modelAnswers(s.q)}</div>${esc(s.q.why)}${s.q.after || ''}${answerVoice(s.q)}${explainAttempt(s.q)}${zeroAfter(s.q)}</div>
       ${grammarNext()}</section>`
   }
   return bar + `<section class="step" id="qbox">${stepHeading(s)}${questionHtml(s.q, run.key + run.i)}</section>`
@@ -80,6 +82,7 @@ function questionHtml(q, seed) {
   else if (q.tiles) body += `<div class="slots ar" id="slots" dir="rtl"></div><div class="opts">${mix(q.tiles.map((t, i) => [t, i]), seed).map(([t, i]) => btn(esc(t), 'tile', [t, i], 'opt ar')).join('')}</div>${btn('برگرداندن واژه', 'undoTile', [], 'quiet')} ${btn('پاک کردن', 'untile', [], 'quiet')} ${btn('بررسی', 'answerTiles', [], 'primary')}`
   else body += `<form data-do="answerForm" class="row"><input name="v" aria-label="پاسخ عربی" class="grow ar" dir="rtl" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="پاسخت را به عربی بنویس" required><button class="primary">بررسی</button></form>${q.writing && q.writing.goal!=='iraqi' ? markPad() : ''}${keyboard()}`
   const support=lessonSupport(q)
+  if(!support && zeroHelpKey(q)) body+='<div class="t-help">'+btn('توضیح درس و مثال','zeroHelp',[],'chip')+'<div class="z-hint"></div></div>'
   return `${support}<div class="ask">${q.ask}</div>${body}<div id="fb" aria-live="polite"></div><div class="foot">${q.exam ? '' : btn('راهنما', 'hint', [], 'quiet')}${btn(q.exam ? 'نمی‌دانم' : 'رد کردن', support?'previewSkip':'skipQ', ['skipped'], 'quiet')}${btn('سؤال اشکال دارد', 'skipQ', ['flawed'], 'quiet')}</div>`
 }
 const markPad = () => '<div class="row mark-pad" aria-label="علامت‌های عربی">' +
@@ -151,6 +154,11 @@ actions.hint = () => {
   const q = current()
   if(q.exam || run.draft)return
   usedHelp()
+  const z=foundation.get(zeroHelpKey(q))
+  if(z&&!teacherPages.has(teachingKey(q))){
+    $('#fb').innerHTML='<div class="note">'+esc(z.trap)+teacherExample(z.form,z.meaning)+'<details><summary>پاسخ و دلیل</summary>'+modelAnswers(q)+'<p>'+esc(q.why||z.walk)+'</p></details></div>'
+    return
+  }
   const t=teacherPages.get(teachingKey(q))
   if(t) {
     $('#fb').innerHTML='<div class="note"><b>سرنخ</b><p>'+esc(t.rule)+'</p>'+teacherExample(t.form,t.translation)+esc(t.analysis)+'</div>'
@@ -196,7 +204,7 @@ actions.answer = v => {
   }
   run.state = 'closed'
   $('#qbox').querySelectorAll('.opts,form,.kb,.foot,.mark-pad,.t-help').forEach(n => n.remove())
-  $('#fb').innerHTML = `<div class="note good">${icon('check')} <b>${STATUS[status]}</b><div class="answer">${modelAnswers(q)}</div>${q.why ? esc(q.why) : ''}${q.after || ''}${answerVoice(q)}${explainAttempt(q)}</div>${grammarNext()}`
+  $('#fb').innerHTML = `<div class="note good">${icon('check')} <b>${STATUS[status]}</b><div class="answer">${modelAnswers(q)}</div>${q.why ? esc(q.why) : ''}${q.after || ''}${answerVoice(q)}${explainAttempt(q)}${zeroAfter(q)}</div>${grammarNext()}`
   $('#fb .primary').focus()
 }
 const CAUSES = { meaning: 'معنا را نمی‌دانستم', form: 'شکل واژه', rule: 'قاعدهٔ جمله', sound: 'صدا را اشتباه شنیدم', context: 'موقعیت', persian: 'فارسی گولم زد' }
