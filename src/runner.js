@@ -31,6 +31,10 @@ function openRun(kind, id, step) {
   const steps = UNIT[kind].steps(id, round, legacy, oldLines, layout)
   if(legacy && ['gram','syntax'].includes(kind)) introduce(steps,key)
   zeroAdapt(key,steps,prior)
+  if(key==='read:1'){
+    const intro=steps[0].html
+    steps[0].html=()=>txFirst()+(typeof intro==='function'?intro():intro)
+  }
   let i = clamp(step ?? (course ? state.pos[key] : 0) ?? 0, 0, steps.length - 1)
   const draft = { layout, results: prior?.results || {}, hints: prior?.hints || {}, errors: prior?.errors || {}, flagged: prior?.flagged || {}, round }
   if (foundation.has(key) && (!prior || prior.foundation)) draft.foundation = true
@@ -80,7 +84,7 @@ function questionHtml(q, seed) {
   if (q.audio) body += `<div class="row">${btn('▶ شنیدن', 'hear', [q.audio, state.set.rate], 'say')}${btn('آهسته', 'hear', [q.audio, 0.7], 'quiet')}</div>`
   if (q.opts) body += '<div class="opts">' + mix([q.a, ...q.opts], seed).map(o => btn(esc(o), 'answer', [o], /[\u0600-\u06ff]/.test(o) && q.arabicOpts !== false && q.optAr ? 'opt ar' : 'opt')).join('') + '</div>'
   else if (q.tiles) body += `<div class="slots ar" id="slots" dir="rtl"></div><div class="opts">${mix(q.tiles.map((t, i) => [t, i]), seed).map(([t, i]) => btn(esc(t), 'tile', [t, i], 'opt ar')).join('')}</div>${btn('برگرداندن واژه', 'undoTile', [], 'quiet')} ${btn('پاک کردن', 'untile', [], 'quiet')} ${btn('بررسی', 'answerTiles', [], 'primary')}`
-  else body += `<form data-do="answerForm" class="row"><input name="v" aria-label="پاسخ عربی" class="grow ar" dir="rtl" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="پاسخت را به عربی بنویس" required><button class="primary">بررسی</button></form>${q.writing && q.writing.goal!=='iraqi' ? markPad() : ''}${keyboard()}`
+  else body += `<form data-do="answerForm" class="row"><input name="v" aria-label="پاسخ عربی" class="grow ar" dir="rtl" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="پاسخت را به عربی بنویس" required><button class="primary">بررسی</button></form>${q.txMarks || q.writing && q.writing.goal!=='iraqi' ? markPad() : ''}${keyboard()}`
   const support=lessonSupport(q)
   if(!support && zeroHelpKey(q)) body+='<div class="t-help">'+btn('توضیح درس و مثال','zeroHelp',[],'chip')+'<div class="z-hint"></div></div>'
   return `${support}<div class="ask">${q.ask}</div>${body}<div id="fb" aria-live="polite"></div><div class="foot">${q.exam ? '' : btn('راهنما', 'hint', [], 'quiet')}${btn(q.exam ? 'نمی‌دانم' : 'رد کردن', support?'previewSkip':'skipQ', ['skipped'], 'quiet')}${btn('سؤال اشکال دارد', 'skipQ', ['flawed'], 'quiet')}</div>`
@@ -168,7 +172,7 @@ actions.hint = () => {
 }
 // Keep word boundaries in production. Punctuation and Arabic/Persian keyboard differences are optional.
 const answerKey = s => String(s).trim().split(/\s+/).map(norm).filter(Boolean).join(' ')
-const correct = (q, v) => q.writing ? !writingIssue(q,v) : [q.a, ...(q.also || [])].some(a => (q.checkMarks ? verbSpelling(a,v) : q.strict ? strict(a) === strict(v) : q.opts ? a === v : answerKey(a) === answerKey(v)))
+const correct = (q, v) => q.txMarks ? txNorm(q.a,true)===txNorm(v,true) : q.writing ? !writingIssue(q,v) : [q.a, ...(q.also || [])].some(a => (q.checkMarks ? verbSpelling(a,v) : q.strict ? strict(a) === strict(v) : q.opts ? a === v : answerKey(a) === answerKey(v)))
 actions.answer = v => {
   const q = current()
   if (run.state === 'closed' || run.results[run.i]) return

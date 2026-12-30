@@ -1,0 +1,20 @@
+name: Build LISAN offline
+on:
+  push:
+    branches: [codex/lisan-l1, main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/build_course.py && python3 build.py
+      - run: python3 tools/review_pack.py LISAN-Review.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LISAN-offline
+          path: |
+            Lisan.html
+            LISAN-Review.zip

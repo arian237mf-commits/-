@@ -174,7 +174,7 @@ actions.record = async (id, label, b) => {
     if (!blob.size) return toast('صدایی ضبط نشد.')
     await vault.put(r).catch(() => toast('ضبط ذخیره نشد؛ فقط الان قابل شنیدن است.'))
     record('rec:' + (id || label), 'P', 'self')
-    if (b.isConnected) await compare(b.parentElement.querySelector('.cmp'), blob, id)
+    if (b.isConnected) await compare(b.parentElement.querySelector('.cmp'), blob, id?.startsWith('mission/')?'':id)
   }
   m.onerror = () => {
     me.cancel = true
@@ -386,6 +386,7 @@ function validateBackup(raw) {
     check(input.events.every(e => typeof e.concept === 'string' && typeof e.skill === 'string' && typeof e.status === 'string'))
   }
   const s = input.version === 2 ? input : fromV1(input)
+  txValidate(s,check)
   check(unique(s.log) && unique(s.items) && unique(raw.blobs ?? []))
   check(s.log.every(e => countValue(e.t) && typeof e.c === 'string' && Object.hasOwn(SKILLS, e.k) &&
     Object.hasOwn(STATUS, e.s) && typeof e.a === 'string' && typeof e.g === 'string'))
@@ -617,6 +618,7 @@ function merge(a, b) {
   out.quizzes = { ...b.quizzes, ...a.quizzes }
   out.study = { ...a.study }
   for (const [key, ms] of Object.entries(b.study || {})) out.study[key] = Math.max(ms, out.study[key] || 0)
+  txMerge(out,a,b)
   out.scores = by(b.scores || [], a.scores || []).sort((x, y) => x.t - y.t)
   out.practice = { ...a.practice }
   for (const [date, minutes] of Object.entries(b.practice || {})) out.practice[date] = Math.max(minutes, out.practice[date] || 0)
@@ -727,7 +729,7 @@ addEventListener('beforeunload', stopRecording)
     let arg = null
     try { if (a) arg = decodeURIComponent(a) }
     catch { /* A broken address opens its section without an item selected. */ }
-    go(views[v] && v !== 'done' ? v : !v && document.body.dataset.start==='l0' ? 'l0' : 'home', arg)
+    go(views[v] && v !== 'done' ? v : !v && ['l0','l1'].includes(document.body.dataset.start) ? document.body.dataset.start : 'home', arg)
   } catch (error) {
     console.error(error)
     window.LisanMotion.fail()

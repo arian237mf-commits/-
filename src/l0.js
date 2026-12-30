@@ -93,8 +93,7 @@ function zeroAudio(key) {
   if(kind==='listen')return zeroVoice(id)
   if(kind==='text')return '<p>صدای همراه یک موقعیت مرتبط و مستقل است و خوانش متن بالا نیست.</p>'+zeroVoice(topicData('texts',id).clip)
   if(kind==='speak'){
-    if(id==='1.2')return '<h3>دو ضبط مستقل از صبحانه و نوشیدنی</h3><p>در اولی دنبال چای همراه تخم‌مرغ و در دومی دنبال فنجان قهوه بگرد. هیچ‌کدام صدای متن دعوت نیست.</p>'+
-      zeroSoundLab('3c027')+zeroSoundLab('3c049')
+    if(id==='1.2')return '<h3>در کافه</h3><p>ضبط اصلی این مکالمه در دسترس نیست. برای دعوت بگو خلّينا نشرب چاي. برای عذرخواهی بگو آسف، هسّه ما أگدر. برای قبول و پرداخت بگو خوش فكرة، على حسابي.</p>'+txButton(key,'چهار نوبت مکالمه','primary')+txMark('tea')
     return '<h3>اول فقط نوبت‌های کوتاه را بشنو</h3>'+zeroDialogue(id)
   }
   if(kind==='read'&&id==='6')return '<div class="line">در واژهٔ مادر و پروردگار به پایان واژه گوش بده. '+['أُمّ','رَبّ'].map(w=>ar(w)+wordAudio(w)).join(' ')+'</div>'
@@ -152,7 +151,7 @@ function zeroBook(key) {
   const x=foundation.get(key), [kind,id]=key.split(':'), i=zeroKeys.indexOf(key)
   const d=kind==='speak'&&C.dlg.find(y=>y.id===id)
   const words=kind==='read'&&C.read.find(y=>y.id===id)
-  return zeroIndex()+'<h1>'+esc(zeroTitle(key))+'</h1>'+card('',zeroNote(key)+
+  return zeroIndex()+txButton(key)+'<h1>'+esc(zeroTitle(key))+'</h1>'+card('',zeroNote(key)+
     (teacherPages.has(key)?lessonText(key):'')+
     (words?zeroTable(['معنی','واژه'],words.words.map(([w,m])=>[m,w])):'')+
     (d?'<details><summary>تمام گفت‌وگو با معنی</summary>'+d.lines.map(([a,b,c])=>'<p>'+esc(a)+' • '+ar(b)+'<br>'+esc(c)+'</p>').join('')+'</details>':'')+
@@ -173,14 +172,14 @@ function zeroHub() {
   const resume=state.quizzes['checkpoint:'+t.id]
   const destination=next&&!resume?next:['checkpoint',t.id]
   return '<div class="z-home"><div class="row"><small>لسان • L0</small>'+btn('نقشهٔ مسیر','go',['path',t.id],'quiet')+btn('خطاهای من','go',['errors'],'quiet')+'</div>'+
-    '<h1>از اولین صدا تا قرار فردا</h1><p>برای فارسی‌زبانی که خط را می‌شناسد و عربی را از ابتدا یاد می‌گیرد.</p>'+
+    txButton('L0','کارنامه • پاسخ مستقل و مأموریت‌ها','primary')+'<h1>از اولین صدا تا قرار فردا</h1><p>برای فارسی‌زبانی که خط را می‌شناسد و عربی را از ابتدا یاد می‌گیرد.</p>'+
     '<section class="card z-start"><small>'+fa(done)+' درس کامل از ۵۴ • '+fa(zeroTopics.filter(x=>passed(x.id)).length)+' مبحث قبول از ۷</small>'+
     '<progress aria-label="درس‌های کامل شده" max="54" value="'+done+'"></progress><h2>'+esc(next&&!resume?foundation.get(next.join(':')).goal:t.title)+'</h2>'+
     '<div class="row">'+btn(resume?'ادامهٔ آزمون':next?(state.attempts[next.join(':')]?'ادامهٔ درس':'شروع درس'):passed('L0')?'آزمون دوباره':'شروع آزمون','open',destination,'primary')+
-    (next?zeroIndex(next.join(':'),'مطالعهٔ آزاد'):'')+(passed('L0')?btn('ورود به فصل بعد','go',['path','gram:7']):'')+'</div></section>'+
+    (next?zeroIndex(next.join(':'),'مطالعهٔ آزاد'):'')+(passed('L0')?btn('ورود به فصل بعد','go',['l1']):'')+'</div></section>'+
     '<details class="card"><summary>اولین گفت‌وگو • همین امروز</summary><p>صبح به‌خیر را بشنو. پیش از شنیدن نوبت دوم، خودت بگو «صباح النور». سپس پاسخ را پخش و مقایسه کن.</p>'+
     zeroDialogue('1.1',[0,1])+recorder('d1_1_1','جواب صبح به خیر')+'</details>'+
-    '<details class="card"><summary>برای یک ساعت چطور تمرین کنم؟</summary><p>۱۰ دقیقه یادآوری دیروز، ۲۰ دقیقه درس و مثال، ۱۰ دقیقه شنیدن و تقلید، ۱۰ دقیقه پاسخ بدون متن و ۱۰ دقیقه بررسی خطا. روز اول به جای مرور، گفت‌وگوی صبح را امتحان کن.</p><p>روی عنوان هر درس بزن تا بدون ثبت نمره بخوانی. دکمهٔ «تمرین» مسیر اصلی را باز می‌کند. در آزمون از هر پنج پاسخ دست‌کم چهار پاسخ درست لازم داری. گفتار و متن آزاد را جداگانه با نمونه مقایسه کن. پیش از جابه‌جایی فایل از تنظیمات پشتیبان بگیر.</p>'+btn('مرورهای امروز','open',['review','20'],'quiet')+btn('تنظیمات و پشتیبان','go',['settings'],'quiet')+'</details>'+
+    '<details class="card"><summary>برای یک ساعت چطور تمرین کنم؟</summary><p>۱۰ دقیقه یادآوری دیروز، ۲۰ دقیقه درس و مثال، ۱۰ دقیقه شنیدن و تقلید، ۱۰ دقیقه پاسخ بدون متن و ۱۰ دقیقه بررسی خطا. روز اول به جای مرور، گفت‌وگوی صبح را امتحان کن.</p><p>روی عنوان هر درس بزن تا بدون ثبت نمره بخوانی. دکمهٔ «تمرین» مسیر اصلی را باز می‌کند. در آزمون از هر پنج پاسخ دست‌کم چهار پاسخ درست لازم داری. هر مهارت آزمون باید ۸۰٪ باشد. برای فصل، همهٔ مأموریت‌ها و مرورهای تأخیری را در کارنامه کامل کن. پیش از جابه‌جایی فایل از تنظیمات پشتیبان بگیر.</p>'+btn('مرورهای امروز','open',['review','20'],'quiet')+btn('تنظیمات و پشتیبان','go',['settings'],'quiet')+'</details>'+
     zeroTopics.map((topic,i)=>{
       const [name,task,rubric,example]=foundationMissions[i]
       return '<details class="card z-topic" '+(topic===t?'open':'')+'><summary>'+fa(i+1)+' • '+esc(topic.title)+' <small>'+fa(topic.units.filter(u=>state.done[u.join(':')]).length)+' از '+fa(topic.units.length)+(passed(topic.id)?' • قبول':'')+'</small></summary>'+
@@ -188,12 +187,12 @@ function zeroHub() {
           const k=u.join(':')
           return '<div class="z-row"><button data-do="go" data-a="'+esc(JSON.stringify(['l0',k]))+'"><small>'+fa(zeroKeys.indexOf(k)+1)+' • '+esc(zeroTitle(k))+'</small><b>'+esc(foundation.get(k).goal)+'</b></button>'+
             btn(state.attempts[k]?'ادامه':state.done[k]?'✓ تکرار':'تمرین','open',u,'chip')+'</div>'
-        }).join('')+'<details><summary>اجرای عملی • '+esc(name)+'</summary>'+zeroActivity(task,example,name,rubric)+'</details>'+checkControls(topic)+'</details>'
+        }).join('')+'<details><summary>اجرای عملی • '+esc(name)+'</summary>'+txMark(topic.id)+'</details>'+checkControls(topic)+'</details>'
     }).join('')+card('پایان فصل • ۲۰ پرسش', '<p>بعد از هفت مبحث، یک بار شیء گمشده را توصیف کن، نشانی بپرس و برای فردا قرار بگذار. اگر برای یکی به متن نیاز داری، اجرای همان مبحث را تکرار کن.</p>'+checkControls(checkById.get('L0')))+
     '<small>درس‌های فصیح، گفتار عراقی و رسم قرآن هدف‌های جدا دارند. نوارهای آموزش عراقی قدیمی‌اند و شهر گویندگان گفتار آزاد مشخص نیست. فقط تلاوت قاری و پیوندهای بیرونی به اینترنت نیاز دارند.</small></div>'
 }
 PARENT.l0='path'
-views.l0=key=>foundation.has(key)?zeroBook(key):zeroHub()
+views.l0=key=>zeroKeys.includes(key)?zeroBook(key):zeroHub()
 
 // Stable variant numbers let us rebuild a saved response, regardless of lesson order.
 const zeroBank=new Map()
@@ -219,7 +218,17 @@ function zeroPool(kind,id,round) {
   if(!items)return independentPool(kind,id,round)
   // Rotate the two usable variants before shuffling. Both reading groups
   // have ten prompts without dictating the spelling of the target word.
-  const start=items.length===4?2*round:round
+  if(kind==='read'&&+id<=10){
+    const n=+id-1, digit=Math.floor(round/3**(n%5))%3
+    const variants=[(round+n)%4,4+(digit+round)%3,7+digit]
+    return variants.map(v=>({title:'سنجش مستقل • '+UNIT[kind].info(id).title,q:zeroTest(ref,v)}))
+  }
+  if(slotMap.has(ref)){
+    const [start,place]=slotMap.get(ref)
+    const v=start+Math.floor(round/4**place)%4
+    return [v,round%2].map(n=>({variant:n===v,title:'کاربرد • '+UNIT[kind].info(id).title,q:zeroTest(ref,n)}))
+  }
+  const start=round
   return [0,1].map(n=>({title:'سنجش مستقل • '+UNIT[kind].info(id).title,q:zeroTest(ref,start+n)}))
 }
 function zeroRepair(q){

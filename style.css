@@ -691,3 +691,11 @@ body[data-view=lab] select[data-change=vform] { width:100%; max-width:100% }
 .z-range input { width:5rem; padding:.25rem }
 .z-range label { display:inline-block; margin-block:.3rem }
 .z-range .row, .z-start .row { flex-wrap:wrap }
+
+/* Independent response and oral performance */
+body[data-view="transfer"] #app { max-width: 54rem; margin-inline: auto; }
+body[data-view="transfer"] form { display:grid; gap:.8rem; margin-block:1rem; }
+body[data-view="transfer"] :is(input,textarea,select,button) { max-width:100%; min-width:0; overflow-wrap:anywhere; }
+body[data-view="transfer"] :is(input,textarea) { width:100%; padding:.7rem; font-size:1.15rem; }
+body[data-view="transfer"] td { padding:.45rem; }
+body[data-view="transfer"] .tx-feedback { margin-block:1rem; line-height:2; }

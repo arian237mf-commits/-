@@ -51,7 +51,8 @@ function excerptTask(c,source,meaning,index,audio) {
 }
 function sourceTask(kind,id,turn) {
   const c='assess:'+kind+':'+id+':'+turn
-  if(kind==='l0') return zeroTest(id,turn)
+  if(kind==='l0') return zeroTest(id,turn);
+  if(kind==='l1')return oneTest(id,turn)
   if(kind==='read') return testReading(id,turn)
   if(kind==='verb') return examVerb(id,turn)
   if(kind==='gram'||kind==='syntax') return newCase(kind,id,true,turn)

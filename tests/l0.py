@@ -29,8 +29,7 @@ with sync_playwright() as pw:
         p.locator('[data-do=zeroSegment]').first.click()
         p.wait_for_function("player && player.currentTime>.45 && player.playbackRate===.7",timeout=12000)
         p.evaluate("go('l0','speak:1.2')")
-        p.locator('.z-lesson .say').first.click()
-        p.wait_for_function("player && !player.error && player.playbackRate===1 && player.currentTime>0",timeout=15000)
+        assert 'چهار نوبت' in p.inner_text('.z-lesson')
         p.locator('[data-do=zeroTry]').first.click()
         assert p.inner_text('.z-try').strip()
         assert p.evaluate("state.log.length===0")
@@ -45,8 +44,8 @@ with sync_playwright() as pw:
           go('l0')
           for(const d of $$('.z-home details'))d.open=true
           fit('start')
-          check(zeroTopics.length===7 && foundation.size===54 && zeroKeys.length===54,'units')
-          check(zeroBank.size===31&&[...zeroBank.values()].flat().length===82,'assessment bank')
+          check(zeroTopics.length===7 && foundation.size===184 && zeroKeys.length===54,'units')
+          check(zeroBank.size===31&&[...zeroBank.values()].flat().length===202,'assessment bank')
           check(teacherPages.has('gram:3')&&genderCases.length>=11,'gender')
           openRun('read','6');check(view==='locked','skip')
           state.set.gates=false
@@ -96,11 +95,11 @@ with sync_playwright() as pw:
           }
           for(const [ref,qs] of zeroBank)for(const i of qs.keys()){
             const q=zeroTest(ref,i)
-            check(q.a&&q.why&&q.ask&&q.opts.length&&!correct(q,q.opts[0])&&correct(q,q.a),q.c+' answers')
+            check(q.a&&q.why&&q.ask&&(q.opts?!correct(q,q.opts[0]):!correct(q,"غلط"))&&correct(q,q.a),q.c+' answers')
             check(restoreQuestion(q).q.a===q.a && !zeroHelpKey({...q,exam:true}),q.c+' saved')
             if(q.audio && window.AUDIO_INLINE)check(AUDIO_INLINE[q.audio],q.audio)
           }
-          for(const t of checkpoints.filter(t=>t.level==='L0')){
+          state.set.gates=false;for(const t of checkpoints.filter(t=>t.level==='L0')){
             for(let round=0;round<60;round++){
               const steps=checkQuestions(t,round)
               check(steps.length===(t.final?20:10)&&new Set(steps.map(s=>s.q.c)).size===steps.length,'count '+t.id)
@@ -126,7 +125,7 @@ with sync_playwright() as pw:
           openRun('listen',id)
           check(run.i===2&&run.steps.some(s=>s.q?.c==='h:2c055:analysis'),'old listening draft')
           state=fresh(); state.set.effects=false
-          for(const t of checkpoints.filter(t=>t.level==='L0')){
+          state.set.gates=false;for(const t of checkpoints.filter(t=>t.level==='L0')){
             openRun('checkpoint',t.id);actions.step(1)
             const q=current()
             check(!$('.t-help'),'exam help')
@@ -137,10 +136,10 @@ with sync_playwright() as pw:
             openRun('checkpoint',t.id)
             check(run.i===2&&current().c===saved,'exam recovery')
             while(current()){run.heard=true;actions.answer(current().a)}
-            check(passed(t.id),'pass '+t.id)
+            check(txWritten(t)&&!passed(t.id),'pass '+t.id)
           }
-          openRun('gram','7')
-          check(view==='run'&&!$('.z-lesson'),'L1 boundary')
+          state.set.gates=false;openRun('gram','7')
+          check(view==='run'&&$('.z-lesson'),'L1 boundary')
           return stats
         }"""),flush=True)
         assert not errors,errors[:3]

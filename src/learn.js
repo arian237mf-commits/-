@@ -140,7 +140,7 @@ const examDue = () => !!state.quizzes.exam || (state.log.length > 60 &&
 /* ---------- error map: groups mistakes by what they have in common, then builds a repair session ---------- */
 function family(c) {
   const p = c.split(':')
-  if (p[0] === 'z0') return [foundation.get(p.slice(1).join(':'))?.goal || 'فصل صفر', c]
+  if (p[0] === 'z0'||p[0]==='z1') return [foundation.get(p.slice(1).join(':'))?.goal || 'فصل صفر', c]
   if (p[0] === 'assess') return null
   if (p[0] === 'compose') {
     if(p[1]==='clinic') {
@@ -184,7 +184,7 @@ function weakSpots() {
   for (const e of state.log) {
     if (!['solo', 'helped', 'fixed', 'wrong'].includes(e.s)) continue
     if(pending.has(e.c)) continue
-    const sibling=e.c.startsWith('assess:l0:') ? zeroPractice(e.c.split(':')[2]?.replace('.',':')) : grammarRepair(e.c)
+    const sibling=e.c.startsWith('assess:l1:') ? onePractice(e.c.split(':')[2]?.replace('.',':')) : e.c.startsWith('assess:l0:') ? zeroPractice(e.c.split(':')[2]?.replace('.',':')) : grammarRepair(e.c)
     const c=sibling?.c || e.c, key=c+'#'+(sibling?.k || e.k)
     if (!hasReviewAudio(key)) continue
     if (e.noCard && !sibling && !attempt(() => askCard(key))) continue

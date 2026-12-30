@@ -362,6 +362,8 @@ function hasReviewAudio(id) {
 function askCard(id) {
   if (!hasReviewAudio(id)) return null
   const [c, k] = id.split('#'), p = c.split(':')
+  if(p[0]==='z1d')return oneDeepPractice(p.slice(1,-1).join(':'),+p.at(-1));
+  if(p[0]==='z1')return onePractice(p.slice(1).join(':'));
   if (p[0] === 'z0') return zeroPractice(p.slice(1).join(':'))
   if (Object.hasOwn(series, p[0])) return reconstructFollowUp(...p)
   if (p[0] === 'b') return bridgeQuestion(+p[1])

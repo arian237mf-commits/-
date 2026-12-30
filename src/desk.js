@@ -35,7 +35,7 @@ function todayDesk(plan) {
   const period = '<span>' + fa(minutes) + (limit ? ' از ' + fa(limit) : '') + ' دقیقه</span>'
   const hero = `<div class="today-title"><h1>${state.set.arabic ? 'برنامج اليوم' : 'برنامهٔ امروز'}</h1>
     <time datetime="${today()}">${new Date().toLocaleDateString('fa-IR', { weekday: 'long', month: 'long', day: 'numeric' })}</time></div>
-    ${zeroIndex(null,"فصل صفر • ۵۴ درس و ۷ اجرای عملی")}
+    ${zeroIndex(null,"فصل صفر • ۵۴ درس و ۷ اجرای عملی")}${oneIndex(null,"فصل یک • ۱۳۰ درس و ۱۶ اجرای عملی")}
     <section class="hero etching">${artImage(lisanArt.sections.home, 'city', lisanArt.sections.heritageHome[0])}<div class="hero-copy">
     <div class="rubric">${esc(head)}${next ? ' <i></i> ' + fa(next.min) + ' دقیقه' : ''}</div>
     <h2 class="${title.length > 18 ? 'long' : ''}">${esc(title)}</h2>
@@ -116,7 +116,7 @@ views.path = key => {
   const topicArt = lisanArt.route[topic.id]
   return `<div class="map-heading"><h1>${artImage([lisanArt.levels[level]], 'level-emblem')} نقشهٔ یادگیری <bdi>${topic.level}</bdi></h1>
     ${btn('چهار خروجی', 'go', ['goals'], 'quiet')}</div>
-    ${!level ? zeroIndex(null,'فصل صفر • درسنامه‌ها و تمرین عملی') : ''}
+    ${!level ? zeroIndex(null,'فصل صفر • درسنامه‌ها و تمرین عملی') : ''}${level===1 ? oneIndex(null,'فصل یک • درسنامه و تمرین عملی') : ''}
     <div class="row map-pick">${move(-1)}<select class="grow" aria-label="انتخاب مبحث" data-change="mapTopic">${options}</select>${move(1)}</div>
     <div class="railway"><section><div class="map-scene" style="--map-rows:${Math.ceil(tasks.length / 3)}">
     ${artImage([desktop, `MAP-${level}-D`, mobile, `MAP-${level}-M`], 'map-art')}
