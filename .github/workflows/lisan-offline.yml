@@ -11,6 +11,8 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    outputs:
+      sha256: ${{ steps.portable.outputs.sha256 }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,6 +33,7 @@ jobs:
         run: |
           for f in src/*.js data/*.js sw.js; do node --check "$f"; done
           node tests/verbs.mjs
+          python3 build.py
           python3 build.py --check
       - name: Install browser test dependencies
         run: |
@@ -48,6 +51,20 @@ jobs:
           python3 tools/verify_review.py "$RUNNER_TEMP/LISAN-Review.zip"
       - name: Test web and offline lessons, grading, review and backup
         run: python3 tests/browser_checks.py
+      - name: Identify the tested portable file
+        id: portable
+        run: |
+          echo "sha256=$(sha256sum Lisan.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Pass only the tested HTML to the release job
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: lisan-portable
+          path: Lisan.html
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+          compression-level: 0
   audio:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -62,3 +79,55 @@ jobs:
             sudo apt-get install -y --no-install-recommends ffmpeg
           fi
           python3 tests/audio.py
+  release:
+    needs: [verify, audio]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: lisan-releases
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      # No checkout or repository scripts in the job that can publish releases.
+      - uses: actions/download-artifact@v4
+        with:
+          name: lisan-portable
+      - name: Publish verified Lisan.html on GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EXPECTED: ${{ needs.verify.outputs.sha256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED" =~ ^[a-f0-9]{64}$ ]]
+          printf '%s  Lisan.html\n' "$EXPECTED" > Lisan.html.sha256
+          sha256sum --check Lisan.html.sha256
+          tag="lisan-${GITHUB_SHA:0:12}"
+          api="repos/$GH_REPO"
+          current=$(gh api "$api/git/ref/heads/main" --jq .object.sha)
+          if [[ "$current" != "$GITHUB_SHA" ]]; then
+            echo "A newer commit is on main. Skipping this release."
+            exit 0
+          fi
+
+          # Resume only the draft for this commit. A published release is read-only.
+          if info=$(gh release view "$tag" --json isDraft,targetCommitish); then
+            [[ $(jq -r .targetCommitish <<< "$info") == "$GITHUB_SHA" ]]
+            draft=$(jq -r .isDraft <<< "$info")
+          else
+            gh release create "$tag" --draft --target "$GITHUB_SHA" \
+              --title "لِسان · ${GITHUB_SHA:0:12}" \
+              --notes 'فایل Lisan.html را از بخش Assets دانلود کنید و با Chrome یا Edge باز کنید. اگر قبلاً از لسان استفاده کرده‌اید، پیش از جابه‌جایی از تنظیمات پشتیبان بگیرید. برای کنترل صحت دانلود، فایل Lisan.html.sha256 هم در دسترس است. شرایط استفادهٔ منابع در LICENSES.txt و درون تک‌فایل آمده است.'
+            draft=true
+          fi
+          if [[ "$draft" == true ]]; then
+            gh release upload "$tag" Lisan.html Lisan.html.sha256 --clobber
+            gh release edit "$tag" --draft=false --latest
+          fi
+          gh release download "$tag" --pattern 'Lisan.html*' --dir check
+          cmp Lisan.html.sha256 check/Lisan.html.sha256
+          (cd check && sha256sum --check Lisan.html.sha256)
+          echo "[Download Lisan.html]($GITHUB_SERVER_URL/$GH_REPO/releases/download/$tag/Lisan.html)" >> "$GITHUB_STEP_SUMMARY"
