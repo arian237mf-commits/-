@@ -738,3 +738,12 @@ body[data-view="cross"] .tx-feedback { margin-block:1rem }
  .discover-choices:has(button:nth-child(2)) { overflow-wrap:anywhere }
  .discover-welcome p { font-size:.92rem }
 }
+.studio {overflow-wrap:anywhere;line-height:1.95}
+.studio input,.studio textarea {width:100%;min-width:0;box-sizing:border-box;margin:.4rem 0}
+.studio p {margin:.65rem 0}
+.studio .partner {border-inline-start:3px solid currentColor;padding-inline:.8rem}
+.studio form button,.ear-test button,.sixty button {margin-block:.27rem}
+.studio details {padding:.5rem 0}
+.sixty summary {font-weight:700;cursor:pointer}
+.sixty progress,.sixty>button.quiet {display:block;width:100%;text-align:start;height:auto}
+.sixty progress {height:.4rem;margin-block:1rem}

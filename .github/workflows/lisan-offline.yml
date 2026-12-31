@@ -1,21 +1,27 @@
-name: Build LISAN offline
+name: Verify LISAN offline
 on:
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  build:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tools/build_course.py && python3 build.py
-      - run: python3 tools/journey_audit.py
-      - run: python3 tools/review_pack.py LISAN-Review.zip
-      - uses: actions/upload-artifact@v4
-        with:
-          name: LISAN-offline
-          path: |
-            Lisan.html
-            LISAN-Review.zip
+      - name: Rebuild course and validate lesson banks
+        run: |
+          python3 tools/build_course.py
+          python3 tools/journey_audit.py
+          git diff --exit-code -- data/course.js docs/content/learning-journey.csv
+      - name: Check scripts and portable build
+        run: |
+          for f in src/*.js data/{cross,discovery,finals,practicum,transfer}.js; do node --check "$f"; done
+          python3 build.py
+      - name: Verify reviewer materials locally without publishing recordings
+        run: |
+          python3 tools/review_pack.py "$RUNNER_TEMP/LISAN-Review.zip"
+          python3 tools/verify_review.py "$RUNNER_TEMP/LISAN-Review.zip"

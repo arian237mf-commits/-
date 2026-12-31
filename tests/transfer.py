@@ -42,7 +42,7 @@ with sync_playwright() as w, tempfile.TemporaryDirectory() as td:
     check(txIssue(txTask('gram:3'),'هو مجتهد',''),'reason')
     state=fresh();state.set.gates=false;state.set.effects=false
     for(const l of ['L0','L1']){
-      check(fieldReview[l].length===40&&fieldReview[l].every(k=>chapterKeys(l).includes(k)),'review targets '+l+' '+fieldReview[l].filter(k=>!chapterKeys(l).includes(k)))
+      check(fieldReview[l].length===80&&fieldReview[l].every(k=>chapterKeys(l).includes(k)),'review targets '+l+' '+fieldReview[l].filter(k=>!chapterKeys(l).includes(k)))
       for(const [i,x] of fieldBank[l].entries()){
         const q=fieldQuestion(l,i)
         check(fieldRepair(q.c)&&correct(q,q.a)&&!correct(q,'نادرست'),'field '+q.c)
@@ -83,7 +83,7 @@ with sync_playwright() as w, tempfile.TemporaryDirectory() as td:
         Date.now=()=>due-1;check(!txTask(id),'early '+id)
         Date.now=()=>due;const row=txTask(id)
         check(row&&!txIssue(row,row[1].split('/')[0]),'late '+id)
-        if(window.AUDIO_INLINE)for(const x of row[4])check(AUDIO_INLINE['o_'+x],x)
+        if(window.AUDIO_INLINE)for(const x of row[4])check(AUDIO_INLINE[txClipId(x)],x)
         go('transfer',id)
         const submit=value=>{
           const f=$('form[data-do=txAnswer]')
@@ -92,15 +92,21 @@ with sync_playwright() as w, tempfile.TemporaryDirectory() as td:
         }
         submit('ناصحیح')
         check(!state.proofs[id]?.ok&&state.proofs[id]?.turn===1,'false delayed pass '+id)
+        check(!txTask(id)&&!recalled(id),'immediate correction counted')
+        Date.now=()=>due+DAY
         go('transfer',id)
         const different=txTask(id)
         check(row[0]!==different[0]&&row[1]!==different[1],'same probe '+id)
         if(t.final)check(row[4][0]!==different[4][0],'same recording')
-        if(window.AUDIO_INLINE)for(const x of different[4])check(AUDIO_INLINE['o_'+x],x)
-        submit(different[1].split('/')[0])
-        check(state.proofs[id]?.ok&&state.proofs[id]?.tries===2,'alternate '+id)
-        // Also cover a first-try success for the legacy backup schema.
-        state.proofs[id]={ok:true,t:due,first:due,tries:1,turn:0,s:'test',reason:''}
+        if(window.AUDIO_INLINE)for(const x of different[4])check(AUDIO_INLINE[txClipId(x)],x)
+        submit('ناصحیح')
+        check(!txTask(id),'second immediate retry')
+        Date.now=()=>due+2*DAY
+        go('transfer',id)
+        const last=txTask(id)
+        check(new Set([row[0],different[0],last[0]]).size===3,'loop '+id)
+        submit(last[1].split('/')[0])
+        check(recalled(id)&&state.proofs[id].tries===3,'reserve '+id)
       }
     }
     Date.now=now

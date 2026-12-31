@@ -103,7 +103,10 @@ function draw() {
   document.documentElement.style.fontSize = state.set.font + 'px'
   $('#nav').innerHTML = navigation()
   $('#nav .on')?.setAttribute('aria-current', 'page')
-  $('#app').innerHTML = view === 'run' ? runView() : topbar() + (views[view] || home)(viewArg)
+  const output=view==='run'?runView():topbar()+(views[view]||home)(viewArg)
+  const notices=state.archive?.length&&(view==='settings'||(!state.archive.at(-1).seen&&['run','home','transfer','l0','l1'].includes(view)))?archiveNotice():''
+  const legacy=view==='run'&&run?.kind==='checkpoint'&&['L0','L1'].includes(run.id)&&run.steps.some(s=>s.q&&!s.q.field)
+  $('#app').innerHTML=notices+(legacy?'<div class="note">آزمون قدیمی · پاسخ‌هایت حفظ شده‌اند. این نوبت فقط برای سابقه است و برای قبولی فصل باید آزمون جدید را هم بدهی.</div>':'')+output
   $$('canvas[data-trace]').forEach(tracer)
   after[view]?.(viewArg)
   typesetExamples($('#app'))

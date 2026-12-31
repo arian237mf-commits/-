@@ -18,6 +18,7 @@ python3 tools/build_course.py
 python3 tools/journey_audit.py
 python3 build.py
 python3 tools/review_pack.py LISAN-Review.zip
+python3 tools/verify_review.py LISAN-Review.zip
 python3 -m http.server 3000 --bind 127.0.0.1
 ```
 
@@ -29,6 +30,15 @@ python3 tests/l0.py
 python3 tests/transfer.py
 python3 tests/production.py
 python3 tests/journey.py
+python3 tests/practicum.py
+python3 tests/written.py
+python3 tests/continuity.py
 ```
 
 این آزمایش‌ها با داده و پاسخ شبیه‌سازی‌شده کار می‌کنند. آزمون یادگیری با انسان و تأیید تلفظ توسط متخصص به‌صورت جداگانه انجام می‌شوند.
+
+### بررسی انتقال بین نسخه‌ها
+
+به `tests/continuity.py` مسیر ورودی هر نسخهٔ پیشین را به عنوان آرگومان بدهید. این آزمون از هر مبدأ یک پشتیبان حاوی سه پاسخ در پنج آزمون و یک ضبط ساختگی می‌گیرد، در نمایهٔ جدید وارد می‌کند و بازگشت دوباره را می‌سنجد. برگهٔ واقعی زبان‌آموز یا گزارش بازبین در آزمایش لازم نیست.
+
+ورودی چندفایلی همان `index.html` است. فایل تک‌صفحه‌ای را همیشه از روی سورس همان ثبت بسازید. گردش کار مخزن فقط ساخت و یکپارچگی را بررسی می‌کند و ضبط‌ها یا بستهٔ کامل را به‌عنوان انتشار عمومی بارگذاری نمی‌کند.

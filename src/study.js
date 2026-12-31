@@ -37,7 +37,7 @@ function startStudy(now = Date.now()) {
   let topic
   if (view === 'run' && run) {
     topic = topicOf.get(run.key)?.id || checkById.get(run.id)?.id || 'review'
-  } else if (['l0','l1','transfer','cross'].includes(view) && viewArg) {
+  } else if (['l0','l1','transfer','cross','studio'].includes(view) && viewArg) {
     topic = topicOf.get(viewArg)?.id || 'practice'
   } else if (view === 'library' && viewArg) {
     topic = topicOf.get(String(viewArg).replace('text/', 'text:'))?.id || 'library'

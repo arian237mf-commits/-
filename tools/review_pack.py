@@ -1,6 +1,6 @@
 """Assemble public teaching materials without learner recordings."""
 from pathlib import Path
-import csv, io, json, sys, zipfile
+import csv, io, json, sys, zipfile, re, ast
 
 root = Path(__file__).resolve().parents[1]
 course = json.loads((root/'data/course.js').read_text().removeprefix('window.COURSE='))
@@ -16,7 +16,9 @@ with zipfile.ZipFile(sys.argv[1], 'w', zipfile.ZIP_DEFLATED) as z:
             writer.writerow(row + ['بررسی نشده','','','','',''])
         z.writestr(name,stream.getvalue().encode('utf-8-sig'))
     z.write(root/'docs/content/REVIEW.fa.md','README.fa.md')
-    for name in ['LICENSES.txt','data/discovery.js','data/cross.js','data/finals.js',
+    z.writestr('STATUS.fa.md',(root/'docs/content/STATUS.fa.md').read_text().replace('../../LICENSES.txt','LICENSES.txt'))
+    z.write(root/'docs/content/PILOT.fa.md','PILOT.fa.md')
+    for name in ['LICENSES.txt','data/practicum.js','src/practicum.js','src/evidence.js','data/discovery.js','data/cross.js','data/finals.js',
                  'data/duets.txt','data/audio.json','src/journey.js','src/transfer.js',
                  'docs/content/learning-journey.csv','data/tajwid.txt','data/dialogues.txt','data/listen.txt','data/syllables.json','data/transfer.js','data/l0.js','data/l1.js','data/quran_units.txt','docs/content/Lisan-L1-audit.csv']:
         z.write(root/name,name)
@@ -55,12 +57,41 @@ with zipfile.ZipFile(sys.argv[1], 'w', zipfile.ZIP_DEFLATED) as z:
           [r if len(r)==6 else r+[''] for r in bank('finals')])
     sheet('cases.csv',['مبحث','موقعیت','نوبت اول','پاسخ ۱','بازخورد ۱','نوبت دوم','پاسخ ۲','بازخورد ۲'],bank('cross'))
     sheet('recall.csv',['نوبت','مبحث','۲۴ ساعت','پاسخ ۱','۷ روز','پاسخ ۲','توضیح'],
-          [[label]+r for label,i in [('اول',2),('پس از خطا',3)] for r in bank('transfer',i)])
+          [[label]+r for label,i in [('اول',2),('روز تازه',3),('نوبت سوم',4)] for r in bank('transfer',i)])
+    sheet('spoken.csv',['درس','ضبط مرتبط','موقعیت','هم‌صحبت','تکلیف','مدل','جایگزینی','شاخهٔ اول','شاخهٔ دوم'],bank('practicum'))
+    sheet('phonemes.csv',['هدف','مقایسه','محل تولید','تشخیص','واژه','معنی'],bank('practicum',1))
+    sheet('families.csv',['درس','ریشه','اسم','جنس و جمع','وزن','خانواده','هم‌آیی','فصیح','عراقی','سؤال','پاسخ'],bank('practicum',2))
+    sheet('passages.csv',['سوره','شروع','پایان','تکلیف','ساختار','سورهٔ مقایسه','آیه','انتقال'],bank('practicum',3))
+    sheet('transforms.csv',['درس','مثال','درخواست','پاسخ','تغییر','پاسخ دوم','توضیح'],bank('practicum',4))
+    raw=(root/'data/transfer.js').read_text().split('const listeningChecks=')[1].strip()
+    voices=ast.literal_eval(re.sub(r'(L[01]):',r'"\1":',raw))
+    sheet('delayed-listening.csv',['فصل','نوبت','روز','ضبط','پرسش','پاسخ','بازخورد'],
+          [[l,i+1,day]+r for l,pool in voices.items() for i,pair in enumerate(pool) for day,r in zip([1,7],pair)])
+    sheet('pilot.csv',['کد ناشناس','سطح','نوبت','فرم','مهارت','ثانیه تا پاسخ','درخواست کمک','شاهد خطا','نتیجه برنامه','ارزیاب اول','ارزیاب دوم','تعداد مرور'],
+          [['',l,n,f,k]+['']*7 for l in ['L0','L1'] for n,f in [('پیش','الف'),('پس','ب'),('هفت روز','ج')] for k in ['خواندن','شنیدن','دستور','نوشتن','گفتار','فهم قرآن','تجوید']])
     audio=[]
     for f in sorted((root/'audio').glob('*.mp3')):
         if f.stem in snippets or f.stem.startswith(('verse','q1_','phrase_')):
             z.write(f,'audio/'+f.name)
             audio.append(['audio/'+f.name,snippets.get(f.stem,'روخوانی')])
     sheet('audio.csv',['مسیر','متن یا برچسب'],audio)
+    def provenance(row):
+        path,label=row
+        stem=Path(path).stem
+        credit=course['credit'].get(stem)
+        if stem.startswith('o_'):
+            source,who,rights='Meta acm_Arab', 'شناسهٔ ضبط '+stem[2:], 'CC BY 4.0 طبق مستندات پروژه'
+        elif stem.startswith('d'):
+            source,who,rights='DLI Iraqi Arabic 1983','نقش در متن، هویت گوینده نامشخص','مجوز صریح بازنشر تأیید نشده'
+        elif stem.startswith(('cv','phrase')):
+            source,who,rights='Arabic Speech Corpus','Nawar Halabi','وضعیت کاربرد تجاری نیازمند رفع تعارض'
+        elif stem.startswith('verse'):
+            source,who,rights='Wikimedia Commons','Atcovi','CC0 طبق مستندات پروژه'
+        elif credit:
+            source,who,rights=credit[3],credit[0],credit[2]
+        else:
+            source,who,rights='LICENSES.txt','نامشخص','نیازمند بررسی'
+        return [path,label,source,who,'مستند نشده',rights]
+    sheet('provenance.csv',['فایل','برچسب','منبع','اطلاعات گوینده','شهر گوینده','وضعیت ثبت‌شده در پروژه'],[provenance(row) for row in audio])
     sheet('tajwid.csv',['سوره','پرسش','پاسخ','توضیح'],[[a[0],a[1],a[2],a[-1]] for a in (s.split('|') for s in (root/'data/tajwid.txt').read_text().splitlines() if s and not s.startswith('#')) if 'sura:'+a[0] in keys])
     print(len(audio),'audio files,',len(record),'missing lines,',len(ayat),'verses')
