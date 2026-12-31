@@ -62,11 +62,13 @@ if "--check" in sys.argv:
             for key, (mime, data) in images.items()
         })
 
+    if not portable.is_file():
+        sys.exit("Run python3 build.py before checking the local release file.")
     previous = portable.read_text(encoding="utf-8")
     if previous != html and unpack(previous) != unpack(html):
-        sys.exit("Lisan.html is stale. Rebuild with python3 build.py and commit it.")
-    if portable.stat().st_size >= 100 * 1024 * 1024:
-        sys.exit("Portable file exceeds GitHub file size limit.")
+        sys.exit("Lisan.html is stale. Rebuild with python3 build.py.")
+    if portable.stat().st_size >= 2 * 1024 ** 3:
+        sys.exit("Portable file must be smaller than the GitHub Releases asset limit of 2 GiB.")
 else:
     portable.write_text(html, encoding="utf-8", newline="\n")
 
