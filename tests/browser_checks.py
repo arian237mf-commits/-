@@ -28,7 +28,7 @@ if __name__ == "__main__":
         worker = Thread(target=server.serve_forever, daemon=True)
         worker.start()
         try:
-            for test in ("l0", "transfer", "production", "journey", "practicum", "l2"):
+            for test in ("l0", "transfer", "production", "journey", "practicum", "words", "l2"):
                 run(test, f"http://127.0.0.1:{server.server_port}/")
         finally:
             server.shutdown()

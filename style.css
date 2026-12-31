@@ -755,3 +755,30 @@ body[data-view="cross"] .tx-feedback { margin-block:1rem }
 .two-scene .two-context { font-size:.95em; margin-block:.65rem }
 .two-scene .two-attempt { white-space:pre-wrap; margin-bottom:.8rem }
 .two-scene .discover-answer { scroll-margin-block:5rem }
+
+/* Course vocabulary, contrast cards and dictionary reading */
+.word-tabs {gap:.1rem .4rem}
+.word-tabs button {font-size:.92rem;padding:.42rem .58rem}
+.word-feature {border-inline-start:4px solid var(--main)}
+.word-feature .ar {display:block;margin-bottom:.7rem}
+.word-entry {padding:.8rem .15rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.word-entry .row {margin:0 0 .25rem}
+.word-entry strong,.word-pick span,.word-pair b {font:600 1.46rem/1.85 Naskh,serif;color:var(--mint)}
+.word-entry .row small {margin-inline-start:auto}
+.word-entry summary {color:var(--main);font-size:.9rem}
+.word-entry details[open] {padding:.8rem;background:var(--card);border-radius:12px;margin-top:.55rem}
+.word-entry details .row {margin-top:.55rem}
+.word-pair,.word-grid,.lex-comparison {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.8rem}
+.word-pair>div,.word-score {padding:1rem;border:1px solid var(--line);border-radius:12px}
+.word-score b {float:left}
+.word-pair p {margin:.1rem 0}
+.word-pair .ar,.word-pick small {display:block;margin:.4rem 0}
+.word-pick {text-align:start;padding:.75rem 1rem}
+.word-pick span {font-size:1.28rem}
+.lex-comparison article {min-width:0}
+.lex-comparison .definition {max-height:55vh;overflow:auto;padding:.8rem;overflow-wrap:anywhere}
+.lex-detail .definition {display:block;overflow-wrap:anywhere}
+.lex-tools {display:flex;align-items:center;flex-wrap:wrap;gap:.4rem}
+.lex-tools input {flex:1;min-width:7rem}
+.lex-entry mark.current {background:#f7c450;color:#231708}
+.lex-search select {min-width:0;max-width:100%}

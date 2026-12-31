@@ -224,7 +224,7 @@ function contextLab(id) {
     options + '</select>' + card(esc(item.title),
       '<small>نمونه و تحلیل آموزشی • بازبینی تخصصی در انتظار است</small><div class="contrasts">' +
       item.models.map(modelCard).join('') + '</div><p>' + esc(item.note) + '</p>' +
-      btn('تمرین این تمایز', 'open', ['sense', item.id], 'primary') +
+      btn('تمرین این تمایز', 'open', ['sense', item.id], 'primary')+senseRoots(item).map(r=>wordLink(r,'واژه‌نامه · '+r)).join('') +
       btn('یادداشت من', 'noteOn', [item.title], 'quiet')) +
     card('ساخت جمله • ' + esc(grammar.title), '<div class="contrasts">' + grammar.models.map(modelCard).join('') +
       '</div><p>' + esc(grammar.note) + '</p>' + btn('تمرین دستور', 'open', ['syntax', item.focus])) +

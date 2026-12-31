@@ -23,11 +23,12 @@ jobs:
           python3 tools/build_course.py
           python3 tools/content_audit.py
           python3 tools/journey_audit.py
+          python3 tools/words_audit.py
       - name: Check scripts and portable build
         run: |
           for f in src/*.js data/*.js sw.js; do node --check "$f"; done
           node tests/verbs.mjs
-          python3 build.py
+          python3 build.py --check
       - name: Install browser test dependencies
         run: |
           python3 -m pip install playwright==1.62.0
@@ -55,6 +56,6 @@ jobs:
         run: |
           if ! command -v ffmpeg >/dev/null; then
             sudo apt-get update
-            sudo apt-get install -y ffmpeg
+            sudo apt-get install -y --no-install-recommends ffmpeg
           fi
           python3 tests/audio.py

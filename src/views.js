@@ -117,7 +117,7 @@ const card = (title, body, cls = '') => `<section class="card ${cls}">${title ? 
 /* ---------- home ---------- */
 function home() {
   const P = plan()
-  const active = ['place', 'exam'].filter(k => state.quizzes[k]?.responses.length)
+  const active = ['place', 'exam', 'words'].filter(k => state.quizzes[k]?.responses.length)
   const unfinished = Object.keys(state.attempts).filter(key =>
     state.pos[key] > 0 && !P.some(a => a.kind + ':' + a.id === key))
   const continuing = unfinished.length ? '<details class="card"><summary>درس‌های نیمه‌کاره • ' +
@@ -211,7 +211,7 @@ ${seriesCatalog('exchange')}
 ${recallCard()}
 ${C.dlg.map(d => `<div class="item" style="--c:${TRACKS.speak.color}"><div class="grow"><b>${esc(d.title)}</b><small>${esc(d.ctx)}</small><small>${d.clips ? fa(d.clips.filter(Boolean).length) + ' برش صوتی از ' + fa(d.lines.length) + ' سطر' : 'فقط متن'}</small></div>${btn(d.clips ? 'پخش و تکرار' : 'گفتار هم‌موضوع', 'go', ['listening', d.clips ? 'd' + d.id.replace('.', '_') : 'o_2c056'], 'quiet')}${d.clips ? btn('سایه‌خوانی', 'go', ['shadow', d.id], 'quiet') + btn('نقش', 'go', ['role', d.id], 'quiet') : btn('نقش متنی', 'go', ['role', d.id], 'quiet')}${btn('درس', 'open', ['speak', d.id])}</div>`).join('')}
 ${card('صرف فعل در بغدادی', baghdadiVerbs())}
-${card('واژه‌نامهٔ بغدادی و فصیح', '<table><tr><th>بغدادی</th><th>فصیح</th><th>فارسی</th></tr>' + allVocab().map(v => `<tr><td class="ar">${esc(v.ir)}</td><td class="ar">${esc(v.ms)}</td><td>${esc(v.fa)}</td></tr>`).join('') + '</table>')}
+${card('واژه‌نامهٔ بغدادی و فصیح',btn('جست‌وجوی سه‌زبانه','go',['lexicon','@iraq'],'primary')+toQuiz())}
 ${card('نجفی و کربلایی', '<p>هنوز برای این دو گونه صدای دارای مجوز و گویندهٔ مشخص ندارم، برای همین درسی هم نساخته‌ام.</p>')}`
 views.shadow = id => {
   const d = C.dlg.find(x => x.id === id)
@@ -277,7 +277,7 @@ actions.word = (s, a, i) => {
   $$('.w.on').forEach(n => n.classList.remove('on'))
   const box = $('#sheet')
   box.innerHTML = `${btn('✕ بستن', 'closeSheet', [], 'quiet close')}<div class="ar q">${esc(w)}</div>${g ? '<b>' + esc(g) + '</b>' : ''}<dl><dt>تحلیل صرفی پیکره</dt><dd>${esc(explainTag(x.tag))}${verbNote(s, a, i)}</dd><dt>واژهٔ پایه</dt><dd>${ar(x.lemma || '—')}</dd><dt>ریشه</dt><dd>${x.root ? ar([...x.root].join(' ')) : 'ندارد'}</dd><dt>ترجمهٔ آیه</dt><dd>${esc(QURAN.suras[s - 1][a - 1][2])}</dd><dt>تفسیر</dt><dd>در برنامه نیست.</dd></dl><small>تحلیل: Quranic Arabic Corpus. خودش ممکن است خطا داشته باشد.</small><div class="row">${x.root ? btn('همهٔ کاربردهای ریشه', 'go', ['lab', 'root/' + x.root]) : ''}${e ? btn('ریشه‌شناسی', 'go', ['lab', 'ety/' + e.root]) : ''}${btn('ساخت کارت', 'cardFrom', [w, g || x.lemma])}</div>`
-  box.insertAdjacentHTML('beforeend', btn('معجم عربی', 'go', ['lexicon', x.root || w]) + (x.root ? sensesForRoot(x.root) : ''))
+  box.insertAdjacentHTML('beforeend', wordLink(w)+bookLink(x.root||w) + (x.root ? sensesForRoot(x.root) : ''))
   showSheet()
 }
 function showSheet() {
@@ -288,7 +288,7 @@ function showSheet() {
   field?.focus()
 }
 actions.closeSheet = () => $('#sheet').close()
-actions.cardFrom = (t, back) => { $('#sheet').innerHTML = `${btn('✕ بستن', 'closeSheet', [], 'quiet close')}<h2>کارت تازه</h2><form data-do="newCard"><label>عربی<input name="title" class="ar" dir="rtl" value="${esc(t)}" required></label><label>معنا به فارسی، یا جمله‌ای که در آن دیدی<input name="text" value="${esc(/[پچژگ]/.test(back) ? back : '')}" required></label><button class="primary">ذخیره</button></form>`; showSheet() }
+actions.cardFrom = (t, back) => { $('#sheet').innerHTML = `${btn('✕ بستن', 'closeSheet', [], 'quiet close')}<h2>کارت تازه</h2><form data-do="newCard"><label>عربی<input name="title" class="ar" dir="rtl" value="${esc(t)}" required></label><label>معنا به فارسی، یا جمله‌ای که در آن دیدی<input name="text" value="${esc(back || '')}" required></label><button class="primary">ذخیره</button></form>`; showSheet() }
 actions.newCard = f => {
   const it = { id: uid(), kind: 'card', title: f.get('title').trim(), text: f.get('text').trim(), t: Date.now() }
   if (!norm(it.title) || !it.text) return toast('واژه و معنی یا جمله را کامل کن.')
@@ -430,7 +430,7 @@ actions.lookup = w => {
   allVocab().forEach(v => norm(v.ir) === norm(w) && out.push(ar(v.ir) + ' ' + esc(v.fa) + ' <small>بغدادی</small>'))
   hits.forEach(h => { const x = ana(...h), g = C.suras.find(q => +q.id === h[0])?.w[h[1] - 1][h[2]]; const key = x.lemma + (g || ''); if (!uniq.has(key)) uniq.set(key, [x, h, g]) })
   $('#sheet').innerHTML = `${btn('✕ بستن', 'closeSheet', [], 'quiet close')}<div class="ar q">${esc(w)}</div>${[...new Set(out)].map(x => '<p>' + x + '</p>').join('')}${[...uniq.values()].slice(0, 5).map(([x, h, g]) => `<p>${ar(x.lemma || '')} ${g ? esc(g) : ''} <small>${esc(explainTag(x.tag))}</small><br>${x.root ? btn('ریشهٔ ' + [...x.root].join(' '), 'go', ['lab', 'root/' + x.root], 'chip') : ''}${btn(SURA[h[0] - 1] + ' ' + fa(h[1]), 'go', ['quran', h[0] + ':' + h[1]], 'chip')}</p>`).join('')}${out.length || uniq.size ? '<small>این‌ها احتمال‌های هم‌شکل‌اند؛ معنای درست را از جمله تشخیص بده.</small>' : '<p>این شکل در واژه‌نامهٔ آفلاین نیست. پسوند و پیشوندش را جدا کن و دوباره جست‌وجو کن.</p>'}<div class="row">${btn('ساخت کارت', 'cardFrom', [w, ''])}${btn('پرسش از معلم', 'askAbout', [w], 'quiet')}</div>`
-  $('#sheet').insertAdjacentHTML('beforeend', btn('جست‌وجو در شش معجم', 'go', ['lexicon', w], 'primary'))
+  $('#sheet').insertAdjacentHTML('beforeend', wordLink(w,'واژه‌نامهٔ آموزشی')+bookLink(w))
   showSheet()
 }
 actions.delItem = id => { state.items = state.items.filter(x => x.id !== id); for (const k of Object.keys(state.cards)) if (k.startsWith('i:' + id + '#')) delete state.cards[k]; save(); draw() }

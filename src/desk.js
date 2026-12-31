@@ -324,7 +324,7 @@ actions.studyTab = tab => {
       (meaning ? '<details><summary>معنی در این جمله</summary>' + esc(meaning) + '</details>' : '') +
       '<div class="row">' + btn('افزودن به مرور', 'cardFrom', [word, meaning], 'primary') +
       btn('معجم عربی', 'go', ['lexicon', root || word], 'quiet') +
-      btn('هم‌شکل‌ها', 'lookup', [word], 'quiet') + '</div><small>برای بررسی، واژه‌ای از متن را انتخاب کن.</small>'
+      wordLink(word)+btn('هم‌شکل‌ها', 'lookup', [word], 'quiet') + '</div><small>برای بررسی، واژه‌ای از متن را انتخاب کن.</small>'
   }
   typesetExamples(box)
 }

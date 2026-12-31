@@ -57,7 +57,7 @@ function openRun(kind, id, step) {
     run.missed = !!draft.errors[i]
     state.pos[key] = i
   }
-  if (kind === 'place' || kind === 'exam' || kind === 'checkpoint') startQuiz()
+  if (['place','exam','checkpoint','words'].includes(kind)) startQuiz()
   if (course || run.draft) save()
   go('run')
 }
@@ -133,6 +133,7 @@ function finishRun() {
   const solo = Object.values(results).filter(x => x === 'solo').length
   run = null
   if (course && !incomplete) feedbackSound('finish')
+  if (kind === 'words'||kind==='wordRecall') return go('lexicon','@quiz')
   if (kind === 'wordReview') return go('lexicon', '@mine')
   if (roleAfter && !incomplete) return go('role', roleAfter)
   go('done', { key, title: UNIT[kind].info(id).title, next, incomplete, flagged, solo, all: questions.length - flagged, xp: xpOf(mine) })
@@ -159,6 +160,7 @@ actions.answerForm = f => actions.answer(f.get('v'))
 actions.hint = () => {
   const q = current()
   if(q.exam || run.draft)return
+  if(q.extra?.wordRecall&&!run.helped)record(q.c,q.k,'skipped',q.a,'',q.extra)
   usedHelp()
   const z=foundation.get(zeroHelpKey(q))
   if(z&&!teacherPages.has(teachingKey(q))){
@@ -203,7 +205,7 @@ actions.answer = v => {
     if (!q.opts) {
       const left = answerKey(v).split(' '), right = answerKey(q.a).split(' ')
       const index = right.findIndex((word, i) => left[i] !== word)
-      const msg = q.writing ? problem : index < 0 ? 'در انتهای پاسخ واژهٔ اضافه هست.' : 'واژهٔ ' + fa(index + 1) + ' را دوباره بررسی کن.'
+      const msg = q.writing ? problem : q.txMarks&&norm(v)===norm(q.a)?'به حرکت‌ها و تشدید دقت کن.':index < 0 ? 'در انتهای پاسخ واژهٔ اضافه هست.' : 'واژهٔ ' + fa(index + 1) + ' را دوباره بررسی کن.'
       $('#fb').insertAdjacentHTML('afterbegin', '<p>' + esc(msg) + '</p>')
     }
     return
