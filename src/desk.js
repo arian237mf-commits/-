@@ -118,6 +118,7 @@ views.path = key => {
   return `<div class="map-heading"><h1>${artImage([lisanArt.levels[level]], 'level-emblem')} نقشهٔ یادگیری <bdi>${topic.level}</bdi></h1>
     ${btn('چهار خروجی', 'go', ['goals'], 'quiet')}</div>
     ${!level ? zeroIndex(null,'فصل صفر • درسنامه‌ها و تمرین عملی') : ''}${level===1 ? oneIndex(null,'فصل یک • درسنامه و تمرین عملی') : ''}
+    ${level===2 ? l2Index() : ""}
     ${level<2&&current.id===topic.id?routePanel(topic.level,true):''}
     <div class="row map-pick">${move(-1)}<select class="grow" aria-label="انتخاب مبحث" data-change="mapTopic">${options}</select>${move(1)}</div>
     <div class="railway"><section><div class="map-scene" style="--map-rows:${Math.ceil(tasks.length / 3)}">

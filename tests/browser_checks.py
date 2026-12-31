@@ -1,4 +1,4 @@
-"""Run the L0/L1 browser suite against localhost and the portable file."""
+"""Run the browser suite against localhost and the portable file."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -28,7 +28,7 @@ if __name__ == "__main__":
         worker = Thread(target=server.serve_forever, daemon=True)
         worker.start()
         try:
-            for test in ("l0", "transfer", "production", "journey", "practicum"):
+            for test in ("l0", "transfer", "production", "journey", "practicum", "l2"):
                 run(test, f"http://127.0.0.1:{server.server_port}/")
         finally:
             server.shutdown()

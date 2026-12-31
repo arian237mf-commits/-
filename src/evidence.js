@@ -75,6 +75,7 @@ function pendingPanel(l){
 function needsReader(x){
  if(x.ok||!x.q.field||x.q.k!=='W'||!x.v||x.status==='flawed')return false
  const words=txNorm(x.v).split(' ')
+ if(x.q.c.startsWith('assess:field:L2:'))return words.length>=2&&/[ء-ي]/.test(x.v)
  return words.length>=2&&words.some(w=>txNorm(x.q.a).split(' ').includes(w))
 }
 function writtenReviewControls(x){
