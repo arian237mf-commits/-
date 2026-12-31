@@ -140,12 +140,15 @@ const UNIT = {
     }
   },
   root: {
-    track: 'form', min: 3, owns: c => /^r:/.test(c),
+    layout:3, track: 'form', min: 3, owns: c => /^r:/.test(c),
     ids: () => C.lex.map(x => x.root),
     info: id => ({ title: 'خانوادهٔ واژه • ' + [...id].join(' ') }),
-    steps(id) {
+    steps(id,round=0,legacy=false) {
       const x = C.lex.find(l => l.root === id)
-      return [{ title: 'خانوادهٔ ' + [...id].join(' '), html: rootCard(x) }, ...mix(x.fam.map((f, i) => i), id).slice(0, 2).map(i => ({ title: 'عضو خانواده', q: askRoot(x, i) }))]
+      const cycle=mix(x.fam.map((_,i)=>i),id)
+      const start=legacy?0:round*2%cycle.length
+      const selected=cycle.slice(start).concat(cycle.slice(0,start)).slice(0,2)
+      return [{ title: 'خانوادهٔ ' + [...id].join(' '), html: rootCard(x) }, ...selected.map(i => ({ title: 'عضو خانواده', q: askRoot(x, i) }))]
     }
   },
   text: {
@@ -335,7 +338,7 @@ function askStudy(study, index) {
 }
 function askRoot(x, i) {
   const f = x.fam[i], c = `r:${x.root}:${i}`
-  return { c, k: 'R', ask: `<p>از ریشهٔ ${[...x.root].join(' ')}، وزن ${esc(f[2])}</p>${ar(f[0])}`, a: f[1], opts: distract(f[1], C.lex.flatMap(y => y.fam.map(z => z[1])), 3, c) }
+  return { c, k: 'R', ask: `<p>${familyKey(x.root)} ${esc(rootLetters(x.root))}${f[2]==='—'?'':'، وزن '+esc(f[2])}</p>${ar(f[0])}`, a:f[1],why:x.core+' · '+f[0]+' در این تمرین یعنی '+f[1], opts: [...new Set([...distract(f[1],x.fam.map(z=>z[1]),2,c),...distract(f[1],C.lex.flatMap(y=>y.fam.map(z=>z[1])),3,c)])].slice(0,3) }
 }
 const askRule = sura => ({ c: 'j:' + sura.id, k: 'G', ...sura.check, ask: '<p>' + esc(sura.check.ask) + '</p>' })
 function firstQuestion(i) {

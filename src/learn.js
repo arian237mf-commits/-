@@ -25,7 +25,7 @@ const answers = () => '<details><summary>پاسخ‌ها</summary>' + run.exam.m
   const q=x.q, practice=!x.ok && x.status!=='flawed' && grammarRepair(q.c)
   const detail=needsReader(x)?'':q.field&&!x.ok&&x.v?'<p>'+esc(txIssue(['',[q.a,...q.also].join('/').replace(/^/,q.txMarks?'*':''),'',q.c],x.v))+'</p>':practice && x.v ? '<p>'+esc(writingIssue(q,x.v))+'</p>' : ''
   const lesson=assessmentLesson(q.c)
-  const link=q.field&&!x.ok?fieldRepair(q.c):!x.ok&&lesson?
+  const link=q.wordTopic&&!x.ok?wordRepair(q):q.field&&!x.ok?fieldRepair(q.c):!x.ok&&lesson?
     btn('برگشت به درس · '+esc(short(lesson.split(':'))),'open',lesson.split(':'),'quiet'):practice ? btn('مرور قاعده و تمرین دیگر','go',['gram','g'+topicParent(...practice.c.split(':').slice(1))],'quiet') : ''
   const keys=modelAnswers(q)+(q.audio?say(q.audio,'بازشنوی'):'')
   return '<div class="line">'+q.ask+'<p>'+(x.status==='flawed'?'گزارش اشکال':x.ok?'✓':(needsReader(x)?'نیازمند ارزیابی · ':'✕ پاسخ تو · ')+esc(x.v||'نمی‌دانم'))+
@@ -170,6 +170,7 @@ UNIT.exam = {
 // Store identifiers and plain answers only. Always rebuild markup from the course.
 function restoreQuestion({ c, k, a, index, turn, round }) {
   const [type, id, n, pos] = c.split(':')
+  if(type==='lex')return examStep(wordQuestion(c),'سنجش واژه')
   if(type==='assess') return examStep(sourceTask(id,n,+pos||0),'سنجش مستقل')
   if (Object.hasOwn(series, type)) return examStep(reconstructFollowUp(type, id, n), series[type].name)
   if (type === 'x' && C.suras.some(s => s.w.some(words => words.includes(a)))) {
@@ -187,13 +188,17 @@ function restoreQuestion({ c, k, a, index, turn, round }) {
   if (type === 'h') return examStep({ ...askHeard(C.listen.find(x => x.id === id), 'q'), extra: { unseen: true } }, 'صدای تازه')
   throw Error('Unknown exam question')
 }
+// Honor the comparison used for already-submitted legacy answers only.
+function quizCorrect(q,v,draft){
+  return correct(q.rootMarks&&!draft.rootMarks?{...q,txMarks:false}:q,v)
+}
 function startQuiz() {
   const questions = run.steps.filter(s => s.q).map(({ q }) => ({
     c: q.c, k: q.k, a: q.a, index: q.index, turn: q.turn, round: state.cards[q.c + '#' + q.k]?.n || 0
   }))
   if (!questions.length) return
   run.quizKey = run.kind === 'checkpoint' ? run.key : run.kind
-  const initial = { questions, responses: [], round: run.steps[0].round }
+  const initial = { questions, responses: [], round: run.steps[0].round, rootMarks:1 }
   let draft = state.quizzes[run.quizKey] ||= initial
   if (draft.questions.length !== questions.length || questions.some((q, i) => q.c !== draft.questions[i].c || q.a !== draft.questions[i].a)) {
     preserveQuiz(state,run.quizKey,draft,[])
@@ -201,9 +206,9 @@ function startQuiz() {
     toast('محتوای آزمون تغییر کرده است. از ابتدا شروع کن.')
   }
   run.draft = draft
-  draft.responses.forEach(({ v, status }, i) => {
+  draft.responses.forEach(({ v, status, marked }, i) => {
     const q = run.steps[i + 1].q
-    if (v.trim()) status = correct(q, v) ? 'solo' : 'wrong'
+    if (v.trim()) status = quizCorrect(q,v,marked?{rootMarks:1}:draft) ? 'solo' : 'wrong'
     run.exam.push({ q, v, ok: status === 'solo', status })
     run.results[i + 1] = status
   })
@@ -213,7 +218,7 @@ function startQuiz() {
 function submitQuiz(q, v, status) {
   run.results[run.i] = status
   run.exam.push({ q, v, ok: status === 'solo', status })
-  run.draft.responses.push({ v, status })
+  run.draft.responses.push({ v, status, ...(q.rootMarks?{marked:true}:{}) })
   record(q.c, q.k, status, q.a, v, q.extra)
   actions.step(1)
 }

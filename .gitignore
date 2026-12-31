@@ -3,7 +3,6 @@ __pycache__/
 .DS_Store
 
 # Local builds and reviewer packages
-/Lisan.html
 /Lisan-L0*.html
 /LISAN-*.html
 /LISAN-*.zip

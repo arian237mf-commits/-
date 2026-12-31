@@ -9,6 +9,7 @@
 | codex/lisan-l1 | فصل یک، کارنامه و مأموریت‌ها | [9192e42](https://github.com/arian237mf-commits/-/commit/9192e421bd6a9538bc9ad78deaadca52a99d8af4) |
 | codex/lisan-journey | مسیر اکتشافی و سنجش ترکیبی | [4e0c218](https://github.com/arian237mf-commits/-/commit/4e0c2184097b7aac60d8b1cb9bb39d2ec2d0c71b) |
 | codex/lisan-assessment | سنجش Field، بایگانی آزمون‌ها و تمرین عملی | [a43a03b](https://github.com/arian237mf-commits/-/commit/a43a03be90d91609d87d7d5167ff092be041d70b) |
+| codex/lisan-l2 | درس‌های فصل دو و آزمون‌های مبحث و فصل | [a846b53](https://github.com/arian237mf-commits/-/commit/a846b530ff334dbb00504776c987b7e56cc64953) |
 
 ## اجرا و ساخت
 
@@ -19,7 +20,7 @@ python3 build.py
 python3 -m http.server 3000 --bind 127.0.0.1
 ```
 
-فایل تک‌صفحه‌ای و بستهٔ بازبین خروجی ساخت‌اند. نسخه‌های پشتیبان، صدای زبان‌آموز و برگه‌های فردی را در مخزن قرار ندهید.
+پس از هر تغییر برنامه، `python3 build.py` را اجرا و `Lisan.html` و `sw.js` را همراه کد ثبت کنید. فرمان `python3 build.py --check` هماهنگی تک‌فایل و منابع را کنترل می‌کند. بسته‌های بازبینی را محلی نگه دارید. نسخه‌های پشتیبان، صدای زبان‌آموز و برگه‌های فردی را در مخزن قرار ندهید.
 
 ## به‌روزرسانی محتوا و آزمون‌ها
 
@@ -31,6 +32,7 @@ python3 -m playwright install --only-shell chromium
 python3 tools/build_course.py
 python3 tools/content_audit.py
 python3 tools/journey_audit.py
+python3 tools/words_audit.py
 python3 build.py
 python3 tools/grammar_audit.py
 python3 tools/l1_audit.py

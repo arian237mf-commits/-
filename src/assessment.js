@@ -85,7 +85,9 @@ function sourceTask(kind,id,turn) {
   }
   if(kind==='root') {
     const x=C.lex.find(x=>x.root===id), [a,meaning,pattern]=x.fam[turn%x.fam.length]
-    return {c,k:'G',a,ask:'<p>از خانوادهٔ '+ar(rootLetters(id))+' صورتِ متناظر با «'+esc(meaning)+'» را بنویس.</p><small>'+esc(pattern)+'</small>',why:x.core}
+    const rootMarks=x.fam.some(([b])=>a!==b&&norm(a)===norm(b))
+    const cue='<p>از خانوادهٔ '+ar(rootLetters(id))+' صورتِ متناظر با «'+esc(meaning)+'» را بنویس.</p><small>'+esc(pattern)+'</small>'
+    return {c,k:'G',a,rootMarks,txMarks:rootMarks,ask:cue+(rootMarks?'<p>این املا چند خوانش دارد. همهٔ حرکت‌های الگوی بالا را بگذار، بدون تنوین یا حرکت اعرابی اضافه.</p>':''),why:x.core}
   }
   if(kind==='sura') {
     const x=C.suras.find(x=>x.id===id)

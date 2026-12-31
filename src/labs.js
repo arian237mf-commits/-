@@ -1,7 +1,7 @@
 'use strict'
 /* ---------- labs ---------- */
 const rootLetters = r => [...r].join(' ')
-const rootCard = x => `${graph(x.root)}<p><b>${esc(x.core)}</b></p><table><tr><th>واژه</th><th>معنا</th><th>وزن</th></tr>${x.fam.map(f => `<tr><td class="ar">${esc(f[0])}</td><td>${esc(f[1])}</td><td class="ar">${esc(f[2])}</td></tr>`).join('')}</table>
+const rootCard = x => `${familyLink(x.root,'واژه‌شناسی در جمله')}${wordLink(x.root)}${bookLink(x.root)}<details><summary>نمودار خانواده</summary>${graph(x.root)}</details><p><b>${esc(x.core)}</b></p><table><tr><th>واژه</th><th>معنا</th><th>وزن</th></tr>${x.fam.map(f => `<tr><td class="ar">${esc(f[0])}</td><td>${esc(f[1])}</td><td class="ar">${esc(f[2])}</td></tr>`).join('')}</table>
 <dl><dt>در بغدادی</dt><dd>${ar(x.ir)}</dd><dt>نزدیک / مقابل</dt><dd>${ar(x.syn || '—')}</dd><dt>دام فارسی</dt><dd>${esc(x.trap)}</dd></dl>
 <div class="note"><b>خاستگاه تاریخی</b> <span class="grade">${esc(x.claim.grade)}</span><p>${esc(x.claim.text)}</p><p>${esc(x.claim.cog)}</p><small>منبع: ${esc(x.claim.src)}
 ${['فردوس', 'سرج'].includes(x.root) ? link('https://www.iranicaonline.org/articles/arabic-ii/', 'وام‌واژه‌های ایرانی در عربی') : ''}
@@ -21,7 +21,7 @@ function graph(root) {
   if (x) { N.push([x.ir.split('،')[0], 'بغدادی', '#b4572e', null]); x.claim.cog.split(/[؛;]/).filter(Boolean).slice(0, 3).forEach(c => N.push([c.trim().length > 20 ? c.trim().slice(0, 19) + '…' : c.trim(), 'هم‌ریشه/مقایسه', '#8a6d1f', null])) }
   if (!N.length) return ''
   const W = 640, H = 420, pos = N.map((_, i) => { const t = (2 * Math.PI * i) / N.length - Math.PI / 2; return [W / 2 + Math.cos(t) * 235, H / 2 + Math.sin(t) * 165] })
-  return `<svg class="graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="گراف خانوادهٔ ${rootLetters(root)}">${pos.map(([a, b], i) => `<line x1="${W / 2}" y1="${H / 2}" x2="${a}" y2="${b}" stroke="${N[i][2]}"/>`).join('')}<circle cx="${W / 2}" cy="${H / 2}" r="46" class="core"/><text x="${W / 2}" y="${H / 2 + 8}" class="gr">${rootLetters(root)}</text>${pos.map(([a, b], i) => `<g ${N[i][3] ? `data-do="go" data-a="${esc(JSON.stringify(N[i][3]))}" class="hot"` : ''}><rect x="${a - 72}" y="${b - 26}" width="144" height="52" rx="12" stroke="${N[i][2]}"/><text x="${a}" y="${b}" class="gn">${esc(N[i][0])}</text><text x="${a}" y="${b + 18}" class="gs">${esc(N[i][1])}</text></g>`).join('')}</svg>`
+  return `<svg class="graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="گراف خانوادهٔ ${esc(rootLetters(root))}">${pos.map(([a, b], i) => `<line x1="${W / 2}" y1="${H / 2}" x2="${a}" y2="${b}" stroke="${N[i][2]}"/>`).join('')}<circle cx="${W / 2}" cy="${H / 2}" r="46" class="core"/><text x="${W / 2}" y="${H / 2 + 8}" class="gr">${esc(rootLetters(root))}</text>${pos.map(([a, b], i) => `<g ${N[i][3] ? `data-do="go" data-a="${esc(JSON.stringify(N[i][3]))}" class="hot"` : ''}><rect x="${a - 72}" y="${b - 26}" width="144" height="52" rx="12" stroke="${N[i][2]}"/><text x="${a}" y="${b}" class="gn">${esc(N[i][0])}</text><text x="${a}" y="${b + 18}" class="gs">${esc(N[i][1])}</text></g>`).join('')}</svg>`
 }
 const LABS = [['context', 'واژه در بافت'], ['voices', 'دو گفتار'], ['bridge', 'چهار گونه'], ['sand', 'جمله‌ساز'], ['root', 'کاوش ریشه'], ['ety', 'ریشه‌شناسی'], ['verb', 'صرف فعل'], ['sound', 'تلفظ'], ['traps', 'دام‌های فارسی']]
 views.lab = arg => {
@@ -29,7 +29,15 @@ views.lab = arg => {
   if (!LABS.some(([key]) => key === k)) return views.lab('root')
   return `${btn('← تمرین', 'go', ['practice'], 'quiet')}<h1>آزمایشگاه</h1><div class="tabs">${LABS.map(([x, t]) => btn(t, 'go', ['lab', x], x === k ? 'on' : '')).join('')}</div>` + { context: contextLab, voices: voiceLab, bridge: labBridge, sand: labSand, root: labRoot, ety: labEty, verb: labVerb, sound: labSound, traps: labTraps }[k](v)
 }
-actions.findRoot = f => { const q = norm(f.get('q')), r = QURAN.roots.find(x => x && norm(x) === q) || C.lex.find(x => norm(x.root) === q)?.root || C.lex.find(x => x.fam.some(y => norm(y[0]) === q))?.root || (index().get(bareWord(f.get('q'))) || []).map(h => ana(...h).root).find(Boolean); r ? go('lab', 'root/' + r) : toast('این ریشه یا واژه در دادهٔ برنامه نیست.') }
+actions.findRoot = (f,form) => {
+  const word=f.get('q').trim(),q=lexKey(word)
+  if(!q)return toast('واژه یا ریشه را بنویس.')
+  const possible=[...new Set([...QURAN.roots,...C.lex.map(x=>x.root),...usages.keys()].filter(r=>r&&lexKey(r)===q).concat(plausibleRoots(word)))]
+  if(possible.length===1)return go('lab','root/'+possible[0])
+  const el=$('#rootChoices')
+  el.innerHTML=(possible.length?'چند احتمال وجود دارد. با توجه به جمله انتخاب کن.':'ریشهٔ قابل اتکایی پیدا نشد.')+
+    possible.map(r=>btn(esc(rootLetters(r)),'go',['lab','root/'+r],'chip')).join('')+wordLink(word)+bookLink(word)
+}
 let rootRefs = [], selectedRefs = []
 const reference = ([s, a, i]) => SURA[s - 1] + ' ' + fa(a) + '، واژهٔ ' + fa(i + 1)
 function verseContext([s, a, i], full = true) {
@@ -80,7 +88,7 @@ function labRoot(r = 'سلم') {
   QURAN.suras.forEach((S, s) => S.forEach((A, a) => { for (let i = 0; i < A[3].length; i += 3) if (QURAN.roots[A[3][i]] === r) refs.push([s + 1, a + 1, i / 3]) }))
   rootRefs = refs
   selectedRefs = []
-  return `<form data-do="findRoot" class="row"><input name="q" class="grow ar" dir="rtl" placeholder="ریشه یا واژه: علم، مكتوب" required><button class="primary">بیاب</button></form><h2>${ar(rootLetters(r))} <small>${fa(refs.length)} بار در قرآن</small></h2>${sensesForRoot(r)}${graph(r)}${C.lex.some(x => x.root === r) ? btn('خاستگاه و مقایسه', 'go', ['lab', 'ety/' + r], 'primary') : '<p><small>برای این ریشه هنوز مدخل تاریخی ننوشته‌ام. این گراف فقط خانوادهٔ قرآنی را نشان می‌دهد.</small></p>'}
+  return `<form data-do="findRoot" class="row"><input name="q" class="grow ar" dir="rtl" placeholder="ریشه یا واژه: علم، مكتوب" required><button class="primary">بیاب</button></form><div id="rootChoices" role="status"></div><h2>${ar(rootLetters(r))} <small>${fa(refs.length)} بار در قرآن</small></h2>${wordLink(r)}${bookLink(r)}${usages.has(r)?familyLink(r,'کاربرد در جمله'):''}${sensesForRoot(r)}<details><summary>نمودار خانواده</summary>${graph(r)}</details>${C.lex.some(x => x.root === r) ? btn('خاستگاه و مقایسه', 'go', ['lab', 'ety/' + r], 'primary') : '<p><small>برای این ریشه هنوز مدخل تاریخی ننوشته‌ام. این گراف فقط خانوادهٔ قرآنی را نشان می‌دهد.</small></p>'}
   ${L.length ? '<table><tr><th>واژهٔ پایه</th><th>تعداد</th></tr>' + L.map(([l, e]) => `<tr><td class="ar">${esc(l)}</td><td>${fa(e[0])}</td></tr>`).join('') + '</table>' : ''}
   ${refs.length ? '<h2>در بافت</h2><p>دو شاهد را انتخاب کن تا ساخت واژه و ترجمهٔ آیه‌ها را کنار هم ببینی.</p><section id="compare" aria-live="polite"></section><section id="examples">' + rootPage(0) + '</section>' : ''}`
 }
@@ -387,6 +395,7 @@ function validateBackup(raw) {
   }
   const s = input.version === 2 ? input : fromV1(input)
   check(Array.isArray(s.trials||[])&&(s.trials||[]).every(x=>x&&typeof x.id==='string'&&countValue(x.t)&&typeof x.kind==='string'&&typeof x.key==='string'&&typeof x.value==='string'&&[true,false,null].includes(x.ok)))
+  check(Array.isArray(s.wordTests||[])&&unique(s.wordTests||[])&&(s.wordTests||[]).every(x=>countValue(x.t)&&validWordSet(x.items)))
   validateHistory(s,check)
   txValidate(s,check)
   validateCross(s,check)
@@ -451,8 +460,9 @@ function validateBackup(raw) {
     for (const [kind, draft] of Object.entries(s.quizzes)) {
       const topic = kind.startsWith('checkpoint:') && checkById.get(kind.slice(11))
       if (topic) check(countValue(draft.round) && draft.questions?.length === (topic.final ? 20 : 10))
-      check((topic || ['place', 'exam'].includes(kind)) && Array.isArray(draft.questions) && draft.questions.length >= 6 &&
+      check((topic || ['place', 'exam', 'words'].includes(kind)) && Array.isArray(draft.questions) && draft.questions.length >= 6 &&
         draft.questions.length <= 24 && Array.isArray(draft.responses) && draft.responses.length <= draft.questions.length)
+      if(kind==='words')check(validWordSet(draft.questions.map(q=>[q.c,false])))
       check(draft.examId === undefined || countValue(draft.examId))
       check(draft.responses.every(r => typeof r.v === 'string' && ['solo', 'wrong', 'flawed', 'skipped'].includes(r.status)))
       for (const q of draft.questions) {
@@ -468,7 +478,7 @@ function validateBackup(raw) {
         const response = draft.responses[i]
         if (!response) return
         if (['flawed', 'skipped'].includes(response.status)) check(response.v === '')
-        else check(response.v.trim() && correct(expected, response.v) === (response.status === 'solo'))
+        else check(response.v.trim() && quizCorrect(expected,response.v,response.marked?{rootMarks:1}:draft) === (response.status === 'solo'))
       })
     }
   }
@@ -621,6 +631,7 @@ function merge(a, b) {
   out.set = { ...a.set, marks: { ...b.set?.marks, ...a.set.marks } }
   if (b.set?.listening) out.set.listening = { ...b.set.listening, ...a.set.listening }
   out.attempts = { ...b.attempts, ...a.attempts }
+  out.wordTests=by(a.wordTests||[],b.wordTests||[]).sort((x,y)=>x.t-y.t)
   out.trials=by(a.trials||[],b.trials||[]).sort((x,y)=>x.t-y.t)
   out.archive=by(a.archive||[],b.archive||[])
   out.pendingWork=by(b.pendingWork||[],a.pendingWork||[])

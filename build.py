@@ -1,5 +1,5 @@
 """Build Lisan.html (one offline file) and sw.js (offline cache for the hosted copy). Standard library only."""
-import base64, gzip, hashlib, json, re
+import base64, gzip, hashlib, json, re, sys
 from mimetypes import guess_type
 from pathlib import Path
 
@@ -49,7 +49,26 @@ for n in names:
     code = rd(n).replace("</script", "<\\/script").replace("<!--", "<\\!--")
     html = html.replace(f'<script src="{n}"></script>', payloads.get(n, "") + "<script>" + code + "</script>")
 html += "\n<!--\n" + rd("LICENSES.txt").replace("--", "- -") + "\n-->\n"
-(R / "Lisan.html").write_text(html, encoding="utf-8")
+portable = R / "Lisan.html"
+if "--check" in sys.argv:
+    # Python/zlib versions can produce different gzip headers or streams.
+    # Compare the decoded artwork and every other byte of the actual download.
+    def unpack(source):
+        start = source.index("<script>window.LISAN_ASSETS=") + len("<script>window.LISAN_ASSETS=")
+        stop = source.index("</script>", start)
+        images = json.loads(source[start:stop])
+        return (source[:start], source[stop:], {
+            key: (mime, hashlib.sha256(gzip.decompress(base64.b64decode(data))).digest())
+            for key, (mime, data) in images.items()
+        })
+
+    previous = portable.read_text(encoding="utf-8")
+    if previous != html and unpack(previous) != unpack(html):
+        sys.exit("Lisan.html is stale. Rebuild with python3 build.py and commit it.")
+    if portable.stat().st_size >= 100 * 1024 * 1024:
+        sys.exit("Portable file exceeds GitHub file size limit.")
+else:
+    portable.write_text(html, encoding="utf-8", newline="\n")
 
 files = list(dict.fromkeys([
     "index.html", "style.css", "manifest.webmanifest", *installation, *names, *assets,
