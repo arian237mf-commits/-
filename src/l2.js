@@ -135,7 +135,7 @@ function l2Case(ref,n){
     ask:'<p>'+esc(prompt)+'</p>',contextual:true}
 }
 function pairedTopicForm(t,round){
-  const probe=t.level==='L3'?l3Case:l2Case
+  const probe=t.level==='L4'?l4Case:t.level==='L3'?l3Case:l2Case
   const seed=t.id+'/pair/'+Math.floor(round/2)
   const units=txKeys(t)
   // Draw from both syntax variants and several speaker/verb turns. The
@@ -148,11 +148,12 @@ function pairedTopicForm(t,round){
   })
   const previous=new Set()
   function draw(n){
-    const chosen=[n,n+2].map(i=>probe(t.id.replace(':','.'),i))
-    const counts={[chosen[0].k]:1,[chosen[1].k]:1}
+    const chosen=(t.level==='L4'?[n,n+2,n+4]:[n,n+2]).map(i=>probe(t.id.replace(':','.'),i))
+    const counts={}
+    for(const q of chosen)counts[q.k]=(counts[q.k]||0)+1
     const used=new Set(chosen.map(q=>q.ask))
     const visited=new Set()
-    const sounds=new Set([chosen[1].audio])
+    const sounds=new Set(chosen.map(q=>q.audio).filter(Boolean))
     while(chosen.length<10){
       let best, cost=Infinity, index
       for(const i of mix(pool.map((_,i)=>i),seed+n+chosen.length)){
@@ -178,7 +179,7 @@ function pairedTopicForm(t,round){
 
 function earlierDraft(t,draft){
   // A pre-L2 draft has neither a context item nor a Field item.
-  if(draft.questions.some(q=>/^assess:(l2|l3|field):/.test(q.c)))return
+  if(draft.questions.some(q=>/^assess:(l2|l3|l4|field):/.test(q.c)))return
   const keys=new Set(txKeys(t))
   const restored=draft.questions.map(q=>{
     const [tag,kind,id]=q.c.split(':')

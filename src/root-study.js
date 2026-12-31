@@ -112,7 +112,7 @@ function rootStudy(key){
     sensesForRoot(root)+(course?btn('درس خانواده','open',course.split(':'),'primary'):'')+rootSearchBox()
 }
 
-const meaningCases=txRows(senseTrials)
+const meaningCases=txRows(senseTrials+'\n'+l4Meanings)
 function meaningTrial(id){
   if(!meaningCases.has(id))return ''
   const [prompt,first,other]=meaningCases.get(id)
@@ -143,7 +143,7 @@ function meaningRows(query){
   const topics=C.senses.filter(t=>[t.title,...senseRoots(t),...t.models.flatMap(m=>[m.fa,m.parts.join('')])].some(s=>lexKey(s).includes(key)))
   const group=(title,rows)=>rows.length?'<h3>'+title+' · '+fa(rows.length)+'</h3><div class="word-grid">'+rows.join('')+'</div>':''
   const buttons=items=>items.map(t=>btn(esc(t.title)+'<small>'+esc(t.level)+'</small>','go',['lab','context/'+t.id],'word-pick'))
-  return group('معنا و استدلال در فصل سه',buttons(topics.filter(t=>meaningCases.has(t.id))))+
+  return group('معنا و استدلال در فصل سه و چهار',buttons(topics.filter(t=>meaningCases.has(t.id))))+
     group('مقایسه و ساخت واژه',pairs.map(([k,row])=>btn(ar(useTitle(k))+'<small>'+esc(row[1])+' · '+esc(row[4])+'</small>','go',['lexicon','@family/'+k],'word-pick')))+
     group('واژه در بافت در فصل‌های دیگر',buttons(topics.filter(t=>!meaningCases.has(t.id))))||
     '<p>مقایسه‌ای پیدا نشد.</p>'+wordLink(query)+bookLink(query)+rootLink()

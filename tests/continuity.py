@@ -10,7 +10,7 @@ with sync_playwright() as w,tempfile.TemporaryDirectory() as td:
   p.goto(Path(arg).resolve().as_uri(),timeout=90000)
   p.evaluate("""()=>{
    state=fresh();state.set.gates=false;state.set.effects=false
-   for(const key of ['read:1','gram:2','gram:9','L0','L1','gram:29','L2','gram:21','L3']){
+   for(const key of ['read:1','gram:2','gram:9','L0','L1','gram:29','L2','gram:21','L3','syntax:nested','L4']){
     openRun('checkpoint',key);actions.step(1)
     for(let i=0;i<3;i++){run.heard=true;actions.answer(current().a)}
     actions.leave()
@@ -29,7 +29,7 @@ with sync_playwright() as w,tempfile.TemporaryDirectory() as td:
   with p.expect_download() as d:p.evaluate('actions.backup(true)')
   f=Path(td)/'transfer.json';d.value.save_as(f)
   raw=json.loads(f.read_text());p.context.close()
-  assert len(raw['blobs'])==1 and len(raw['state']['quizzes'])==11
+  assert len(raw['blobs'])==1 and len(raw['state']['quizzes'])==13
   p=b.new_page(offline=True,viewport={'width':360,'height':780})
   p.goto((root/'Lisan.html').as_uri(),timeout=90000)
   result=p.evaluate("""async raw=>{

@@ -19,8 +19,8 @@ function skillFloor(score){
 function meetsPolicy(score,t){
   if(score.pending||score.total<=0||score.right*5<score.total*4)return false
   if(!['skills-1','skills-2'].includes(score.policy))return true
-  if(t.level==='L3'&&t.final&&score.policy==='skills-1')return skillFloor(score)
-  return ['L2','L3'].includes(t.level)&&t.final?txQualified(score,t):skillFloor(score)
+  if(['L3','L4'].includes(t.level)&&t.final&&score.policy==='skills-1')return skillFloor(score)
+  return ['L2','L3','L4'].includes(t.level)&&t.final?txQualified(score,t):skillFloor(score)
 }
 const passed = id => ['L0','L1'].includes(checkById.get(id)?.level) ? txPass(checkById.get(id)) : state.scores.some(s => s.topic === id && meetsPolicy(s,checkById.get(id)))
 const nextCheck = () => checkpoints.find(t => !studyCleared(t))
@@ -37,7 +37,7 @@ function checkControls(t) {
   const scores = state.scores.filter(x => x.topic === t.id)
   const best = Math.max(0, ...scores.map(x => x.right / x.total))
   const legacy = scores.some(s=>!s.policy&&s.right*5>=s.total*4)&&!scores.some(s=>s.policy&&meetsPolicy(s,t))
-  const minimum = ['L2','L3'].includes(t.level)&&t.final?'۴ از ۵ در هر مهارت':'۸۰٪ کل و دست‌کم نصف هر مهارت حاضر'
+  const minimum = ['L2','L3','L4'].includes(t.level)&&t.final?'۴ از ۵ در هر مهارت':'۸۰٪ کل و دست‌کم نصف هر مهارت حاضر'
   const status = ['L0','L1'].includes(t.level) ? (passed(t.id)?'قبول':txWritten(t)?'کتبی قبول • الزامات عملی باقی است':'حداقل ۸۰٪ در هر مهارت آزمون') : scores.length ? 'بهترین نمره ' + fa(best * 100, 1) + '٪ • ' + (passed(t.id) ? (legacy?'قبولی نسخهٔ قبل':'قبول') : scores.at(-1).pending?'در انتظار بازبینی':'نیاز به مرور')+' · '+minimum : minimum
   return (['L0','L1'].includes(t.level)?'<div class="row">'+txMissing(t)+(t.final?'':crossLink(t))+txButton(t.level,'کارنامه و اجراها')+'</div>':'')+'<div class="check-panel"><small>' + (t.final ? 'پایان فصل' : 'پایان مبحث') + ' • ' + status + '</small><div class="row">' +
     btn('مرور ' + (t.final ? 'فصل' : 'مبحث'), 'open', ['recap', t.id], 'quiet') +
@@ -56,8 +56,8 @@ views.locked = id => {
 
 // One question per lesson first. Finals sample across topics before revisiting any topic.
 function checkQuestions(t, round, review = false, previous = false) {
-  if(!review&&!previous&&['L2','L3'].includes(t.level)&&!t.final)return pairedTopicForm(t,round)
-  if(t.final&&!review&&!previous&&['L0','L1','L2','L3'].includes(t.level))return fieldExam(t,round)
+  if(!review&&!previous&&['L2','L3','L4'].includes(t.level)&&!t.final)return pairedTopicForm(t,round)
+  if(t.final&&!review&&!previous&&['L0','L1','L2','L3','L4'].includes(t.level))return fieldExam(t,round)
   const poolFor=t.level==='L0'&&!previous ? zeroPool : t.level==='L1' ? onePool : independentPool
   const seed = t.id + '/' + round + (review ? '/practice' : '/test')
   let units = t.units
@@ -114,11 +114,11 @@ function checkQuestions(t, round, review = false, previous = false) {
 // A saved test stores responses as a prefix. Match each answer to at most one
 // current question, then put replacements after the retained answers.
 function checkpointSteps(topic, round, draft, owner=state) {
-  if(draft&&['L2','L3'].includes(topic.level)){
+  if(draft&&['L2','L3','L4'].includes(topic.level)){
     const old=earlierDraft(topic,draft)
     if(old)return old
   }
-  if(draft&&topic.final&&['L0','L1','L2','L3'].includes(topic.level)&&draft.questions?.length===20){
+  if(draft&&topic.final&&['L0','L1','L2','L3','L4'].includes(topic.level)&&draft.questions?.length===20){
     const items=draft.questions.map(q=>attempt(()=>restoreQuestion(q)))
     const own=new Set(topic.units.map(u=>u.join(':')))
     const valid=items.every((s,i)=>{
@@ -129,10 +129,10 @@ function checkpointSteps(topic, round, draft, owner=state) {
     })
     // Fully restorable old quizzes remain playable for history only. Never mix
     // legacy multiple-choice evidence into a current no-options grade.
-    if(valid&&(!['L2','L3'].includes(topic.level)||items.every(x=>x.q.field))&&new Set(items.map(x=>x.q.c)).size===20&&
+    if(valid&&(!['L2','L3','L4'].includes(topic.level)||items.every(x=>x.q.field))&&new Set(items.map(x=>x.q.c)).size===20&&
        (items.every(x=>x.q.field)||items.every(x=>!x.q.field)))return items
   }
-  if(draft&&topic.final&&['L0','L1','L2','L3'].includes(topic.level)){
+  if(draft&&topic.final&&['L0','L1','L2','L3','L4'].includes(topic.level)){
     const pool=fieldExam(topic,round), answered=[], kept=[], used=new Set()
     draft.responses.forEach((response,i)=>{
       const old=draft.questions[i], q=attempt(()=>restoreQuestion(old))?.q
@@ -210,9 +210,9 @@ UNIT.checkpoint = {
     const draft = state.quizzes['checkpoint:' + id]
     const round = draft?.round ?? state.scores.filter(s => s.topic === id).length
     const steps = checkpointSteps(t, round, draft)
-    const legacyFinal=t.final&&['L0','L1','L2','L3'].includes(t.level)&&!steps.every(s=>s.q.field)
+    const legacyFinal=t.final&&['L0','L1','L2','L3','L4'].includes(t.level)&&!steps.every(s=>s.q.field)
     return [{ title: t.title, round, html: '<p>' + fa(steps.length) + ' سؤال • حد قبولی ۸۰٪، دست‌کم ' +
-      fa(Math.ceil(.8 * steps.length)) + ' پاسخ درست.</p>'+(['L2','L3'].includes(t.level)&&t.final?
+      fa(Math.ceil(.8 * steps.length)) + ' پاسخ درست.</p>'+(['L2','L3','L4'].includes(t.level)&&t.final?
         '<p>'+(legacyFinal?'این نوبت قدیمی فقط در سابقه ثبت می‌شود. برای سنجش تازه دوباره آزمون بده.':'خواندن، شنیدن، دستور و نوشتن هر کدام ۵ سؤال دارند. برای قبولی در هر چهار مهارت همین نوبت ۴ پاسخ درست لازم است. در پاسخ‌های چندجمله‌ای فاصله و ترتیب واژه‌ها را رعایت کن.')+'</p>':
         ['L0','L1'].includes(t.level)?'<p>هر مهارتِ آزمون باید جداگانه دست‌کم ۸۰٪ باشد.'+(legacyFinal?' این آزمون از نسخهٔ قبل باقی مانده است. نتیجه ذخیره می‌شود و برای تکمیل فصل آزمون تازه هم لازم است.':t.final?' از هر مهارت ۵ سؤال بدون گزینه داری. برای هر مهارت ۴ جواب درست لازم است.':'')+' شرط نهایی فصل شامل اجراهای تأییدشده و بازیابی تأخیری است.</p>':'<p>دست‌کم نصف سؤال‌های هر مهارت حاضر را هم درست پاسخ بده.</p>')+'<p>برای هر سؤال یک فرصت داری. رد کردن و گزارش اشکال امتیاز ندارند. پاسخ‌ها تا پایان آزمون ذخیره می‌شوند.</p>' },
       ...steps, { title: 'نتیجهٔ آزمون', html: checkpointResult }]
@@ -222,11 +222,11 @@ function checkpointResult() {
   const right = run.exam.filter(x => x.ok).length
   const total = run.steps.length - 2
   const by=examResult(), topic=checkById.get(run.id), enhanced=['L0','L1'].includes(topic.level)
-  const fieldFinal=topic.final&&(enhanced||['L2','L3'].includes(topic.level))
+  const fieldFinal=topic.final&&(enhanced||['L2','L3','L4'].includes(topic.level))
   const format=fieldFinal&&run.exam.every(x=>x.q.field)?'field-2':undefined
   const held=run.exam.filter(x=>needsReader(x))
   const pending=held.length
-  const result={topic:run.id,by,right,total,format,pending,policy:topic.level==='L3'?'skills-2':'skills-1'}
+  const result={topic:run.id,by,right,total,format,pending,policy:['L3','L4'].includes(topic.level)?'skills-2':'skills-1'}
   const ok = enhanced ? txQualified(result,topic) : meetsPolicy(result,topic)
   if (!run.scored && run.exam.length === total) {
     const repair=format?run.exam.filter(x=>!x.ok).map(x=>x.q.c):undefined
@@ -240,6 +240,6 @@ function checkpointResult() {
   }
   const notice=pending?'<p class="note">نیازمند ارزیابی · '+fa(pending)+' نوشته در کارنامه ثبت شد. عدد زیر فقط پاسخ‌های قطعی را می‌شمارد. این نوبت قبولی خودکار ندارد.</p>':''
   return notice+'<p class="big-fa">' + fa(right * 100 / total, 1) + '٪ • ' + (fieldFinal&&!format?'آزمون قدیمی ثبت شد. آزمون جامع تازه را هم انجام بده.':pending?'منتظر ارزیابی نوشته':enhanced?(ok?passed(run.id)?'قبول شدی':'کتبی قبول • تکمیل کارنامه لازم است':'حداقل ۸۰٪ در هر مهارت آزمون لازم است'):(ok?'قبول شدی':fieldFinal?'۴ پاسخ درست از ۵ در هر مهارت لازم است':'حد نصاب کل یا یکی از مهارت‌ها کامل نشده است')) + '</p>' +
-    '<p>' + fa(right) + ' پاسخ درست از ' + fa(total) + '</p>' + table(by) + (format?latestFocus(topic.level):'') + (enhanced?txMissing(topic)+(topic.final?'':crossLink(topic))+btn('ادامهٔ مسیر','go',[topic.level.toLowerCase()],'primary')+txButton(topic.level,'کارنامهٔ عملی'):'') + (topic.level==='L3'?l3Index():topic.level==='L2'?l2Index(null,pending?'بازبینی نوشته‌ها در فصل دو':'درس‌ها و مرورهای فصل دو'):'') + answers() +
+    '<p>' + fa(right) + ' پاسخ درست از ' + fa(total) + '</p>' + table(by) + (format?latestFocus(topic.level):'') + (enhanced?txMissing(topic)+(topic.final?'':crossLink(topic))+btn('ادامهٔ مسیر','go',[topic.level.toLowerCase()],'primary')+txButton(topic.level,'کارنامهٔ عملی'):'') + (topic.level==='L4'?l4Index():topic.level==='L3'?l3Index():topic.level==='L2'?l2Index(null,pending?'بازبینی نوشته‌ها در فصل دو':'درس‌ها و مرورهای فصل دو'):'') + answers() +
     '<div class="row">' + btn('مرور', 'open', ['recap', run.id]) + btn('آزمون دوباره', 'open', ['checkpoint', run.id]) + '</div>'
 }

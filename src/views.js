@@ -104,8 +104,8 @@ function draw() {
   $('#nav').innerHTML = navigation()
   $('#nav .on')?.setAttribute('aria-current', 'page')
   const output=view==='run'?runView():topbar()+(views[view]||home)(viewArg)
-  const notices=state.archive?.length&&(view==='settings'||(!state.archive.at(-1).seen&&['run','home','transfer','l0','l1','l2','l3'].includes(view)))?archiveNotice():''
-  const legacy=view==='run'&&run?.kind==='checkpoint'&&['L0','L1','L2','L3'].includes(run.id)&&run.steps.some(s=>s.q&&!s.q.field)
+  const notices=state.archive?.length&&(view==='settings'||(!state.archive.at(-1).seen&&['run','home','transfer','l0','l1','l2','l3','l4'].includes(view)))?archiveNotice():''
+  const legacy=view==='run'&&run?.kind==='checkpoint'&&['L0','L1','L2','L3','L4'].includes(run.id)&&run.steps.some(s=>s.q&&!s.q.field)
   $('#app').innerHTML=notices+(legacy?'<div class="note">آزمون قدیمی · پاسخ‌هایت حفظ شده‌اند. این نوبت فقط برای سابقه است و برای قبولی فصل باید آزمون جدید را هم بدهی.</div>':'')+output
   $$('canvas[data-trace]').forEach(tracer)
   after[view]?.(viewArg)
@@ -138,9 +138,9 @@ function home() {
 }
 views.home = home
 actions.busy = () => { state.set.busy = !state.set.busy; save(); draw() }
-views.done = a => a&&!a.incomplete&&(l2Lessons.has(a.key)||l3Lessons.has(a.key))?card('پیش از درس بعدی',
-  '<p>'+esc(a.title)+' · '+fa(a.solo)+' پاسخ مستقل از '+fa(a.all)+'</p>'+(l3Lessons.has(a.key)?l3Card:l2Card)(a.key,'change')+
-  btn('ادامه از نقشه','go',['path',topicOf.get(a.key).id],'primary')+(l3Lessons.has(a.key)?l3Index():l2Index())+lessonListening(a.key)+linkedLessons(a.key)):
+views.done = a => a&&!a.incomplete&&(l2Lessons.has(a.key)||l3Lessons.has(a.key)||l4Lessons.has(a.key))?card('پیش از درس بعدی',
+  '<p>'+esc(a.title)+' · '+fa(a.solo)+' پاسخ مستقل از '+fa(a.all)+'</p>'+(l4Lessons.has(a.key)?l4Card:l3Lessons.has(a.key)?l3Card:l2Card)(a.key,'change')+
+  btn('ادامه از نقشه','go',['path',topicOf.get(a.key).id],'primary')+(l4Lessons.has(a.key)?l4Index():l3Lessons.has(a.key)?l3Index():l2Index())+lessonListening(a.key)+linkedLessons(a.key)):
   a&&!a.incomplete&&freeRows.has(a.key)?card('نوبت توست', '<p>'+esc(a.title)+'</p><p>درس را تمام کردی. حالا بدون نگاه به متن، از حافظه یک پاسخ بساز.</p>'+txButton(a.key,'پاسخ مستقل','primary')+btn('فهرست درس‌ها','go',[topicOf.get(a.key).level.toLowerCase()],'quiet')+'<details><summary>نتیجهٔ تمرین و پیوندها</summary><p>'+fa(a.solo)+' پاسخ مستقل از '+fa(a.all)+'</p>'+lessonListening(a.key)+linkedLessons(a.key)+'</details>') : a?.key?.startsWith('checkpoint:')&&['L0','L1'].includes(checkById.get(a.key.slice(11))?.level)?routePanel(checkById.get(a.key.slice(11)).level):'<section class="hero finish">' + artImage([lisanArt.states[a.incomplete ? 'unfinished' : 'complete']], 'finish-art') + '<h1>' + (a.incomplete ? 'هنوز تمرین بی‌پاسخ داری' : 'تمام شد') + '</h1><p>' + esc(a.title) + '</p>' + (a.flagged ? '<p>' + fa(a.flagged) + ' پرسش را اشکال‌دار زدی. از آمار پاسخ‌ها کنار رفتند و برای بازبینی باز مانده‌اند.</p>' : '') + (a.all ? '<div class="stats"><div><b>' + fa(a.xp) + '</b><small>امتیاز</small></div><div><b>' + fa(a.solo) + ' از ' + fa(a.all) + '</b><small>درست، بدون کمک</small></div></div>' : '') + (a.next ? btn((a.incomplete ? 'ادامهٔ ' : 'بعدی: ') + esc(UNIT[a.next.kind].info(a.next.id).title), 'open', [a.next.kind, a.next.id], 'primary big-btn') : '<p>برنامهٔ امروز تمام شد.</p>') + (freeRows.has(a.key)?txButton(a.key,'پاسخ مستقل این درس','primary'):'') + grammarReturn(a.key) + zeroReturn(a.key) + btn('خانه', 'go', ['home'], 'quiet') + '</section>' + (a.incomplete ? '' : lessonListening(a.key) + linkedLessons(a.key))
 
 /* ---------- path ---------- */

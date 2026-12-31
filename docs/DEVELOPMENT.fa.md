@@ -10,6 +10,7 @@
 | codex/lisan-journey | مسیر اکتشافی و سنجش ترکیبی | [4e0c218](https://github.com/arian237mf-commits/-/commit/4e0c2184097b7aac60d8b1cb9bb39d2ec2d0c71b) |
 | codex/lisan-assessment | سنجش Field، بایگانی آزمون‌ها و تمرین عملی | [a43a03b](https://github.com/arian237mf-commits/-/commit/a43a03be90d91609d87d7d5167ff092be041d70b) |
 | codex/lisan-l2 | درس‌های فصل دو و آزمون‌های مبحث و فصل | [a846b53](https://github.com/arian237mf-commits/-/commit/a846b530ff334dbb00504776c987b7e56cc64953) |
+| codex/lisan-l3-roots | فصل سه و پیوند ریشه‌ها به معجم | [70bdc44](https://github.com/arian237mf-commits/-/commit/70bdc44aea90957503114aee3e21058418cc2941) |
 
 ## اجرا و ساخت
 
@@ -37,6 +38,8 @@ python3 tools/build_course.py
 python3 tools/content_audit.py
 python3 tools/journey_audit.py
 python3 tools/words_audit.py
+python3 tools/l3_audit.py
+python3 tools/l4_audit.py
 python3 build.py
 python3 tools/grammar_audit.py
 python3 tools/l1_audit.py
@@ -54,6 +57,8 @@ python3 tests/browser_checks.py
 | `lessons.csv` و `recording-queue.csv` | ثبت همهٔ سطوح و صف ضبط با `tools/content_audit.py` |
 | `learning-journey.csv` | بررسی مسیر دو فصل و بانک آزمون با `tools/journey_audit.py` |
 | `L2-audit.csv`، `L2-exams.csv` و `L2-audio.csv` | تطبیق ۲۰۷ درس، ۱۸۰ سؤال و ۱۳۸ ضبط با مسیر فصل دو در `tools/l2_audit.py` |
+| `L3-*.csv` و `root-*.csv` | تطبیق ۹۵ درس فصل سه و شواهد واژه‌ها در `tools/l3_audit.py` |
+| `L4-*.csv` | تطبیق ۴۹ درس فصل چهار، ۱۱۶ سؤال و ۳۰ ضبط در `tools/l4_audit.py` |
 | `sw.js` و `Lisan.html` | ساخت مجدد با `build.py` پس از تغییر برنامه، داده، صدا یا تصویر |
 | `grammar-coverage.csv` و `Lisan-L1-audit.csv` | استخراج از آخرین نسخهٔ تک‌فایلی با دو ابزار ممیزی مرورگر |
 
