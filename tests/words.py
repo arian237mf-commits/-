@@ -19,6 +19,46 @@ with sync_playwright() as pw:
         page.evaluate("""()=>{
           state=fresh();state.set.gates=false;state.set.effects=false;go('lexicon')
         }""")
+        page.fill('#wordQ', 'اصم')
+        page.press('#wordQ', 'Enter')
+        page.wait_for_selector('#studyBooks .excerpt mark')
+        assert 'ناشنوا' in page.inner_text('#studyMatches')
+        page.evaluate("go('lexicon','@books')")
+        page.fill('#lexForm [name=query]', 'اصم')
+        page.click('#lexForm [type=submit]')
+        assert 'ناشنوا' in page.inner_text('#lexResults .lex-gloss')
+        assert 'صمم' in page.locator('.lex-entry summary').first.inner_text()
+        assert page.locator('.lex-gloss').bounding_box()['y'] < 640
+        page.locator('.lex-entry summary').first.click()
+        page.wait_for_selector('.definition mark.current', state='attached')
+        assert page.evaluate("lexKey($('.definition mark.current').textContent)") == 'اصم'
+        page.fill('#lexForm [name=query]', 'أَحْمَر')
+        page.wait_for_function("()=>$('.lex-gloss')?.textContent.includes('قرمز')")
+        page.fill('#lexForm [name=query]', 'الأصمّ')
+        page.select_option('#lexForm [name=source]', 'misbah')
+        page.wait_for_function("()=>$('.lex-gloss')?.textContent.includes('ناشنوا')")
+        assert 'الأصم' in page.locator('.lex-entry .excerpt').first.inner_text()
+        page.evaluate("""()=>{
+          if($$('.lex-entry').some(el=>lexIndex()[el.dataset.entry].book[0]!=='misbah'))throw Error('book')
+          for(const w of ['اصم','أَصَمُّ','الأصم','صماء','الصُّمّ']){
+            const first=lexLookup(w).slice(0,6)
+            if(new Set(first.map(h=>h.row.book[0])).size!==6||first.some(h=>h.row.root!=='صمم'))throw Error(w)
+          }
+          if(lexPostings('اصم').length!==41||lexPostings('الاصم').length!==48)throw Error('index offsets')
+          for(const [word,root] of Object.entries({
+            'اصمّ':'صمم','والأصم':'صمم','أحمر':'حمر','مکتوب':'كتب','كِتَاب':'كتب','مكتبة':'كتب',
+            'وَبِكِتَابِهِمْ':'كتب','المؤمنون':'أمن','استغفار':'غفر','مسئول':'سأل','مسؤول':'سأل',
+            'معلمون':'علم','معلمات':'علم','دراسات':'درس','مدرسة':'درس','سميع':'سمع',
+            'مصباح':'صبح','أعمى':'عمي','المدارس':'درس','الأشجار':'شجر','مستشفى':'شفي'
+          })){
+            const list=lexLookup(word)
+            if(list[0]?.row.root!==root||new Set(list.map(x=>x.row.i)).size!==list.length)throw Error(word)
+          }
+          if(lexLookup('اصم','','literal').length||lexLookup('اصم','','root').length)throw Error('exact mode')
+          if(lexLookup('زززززززز').length)throw Error('invented entry')
+          if(document.documentElement.scrollWidth>innerWidth)throw Error('mobile overflow')
+        }""")
+        page.evaluate("go('lexicon')")
         page.fill('#wordQ', 'کتابخانه')
         page.click('#studySearch button')
         assert 'مَكْتَبَة' in page.inner_text('#studyMatches')

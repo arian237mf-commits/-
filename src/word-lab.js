@@ -50,6 +50,8 @@ actions.wordTry=(data,form)=>{
 // Keep exact written forms ahead of every speculative segmentation.
 function wordBases(w){
   const t=lexKey(w),set=new Set([t])
+  if(t.startsWith('ال')&&t.length>=4)set.add(t.slice(2))
+  if(t.includes('ئ'))set.add(t.replace(/ئ/g,'ؤ'))
   if(t.length<4||/\s/.test(w.trim()))return set
   for(const prefix of ['وال','فال','بال','كال','لل','وبال','ولل','وب','ول','فب','فل','ال','و','ف','ب','ل']){
     if(t.startsWith(prefix)&&t.length>=prefix.length+3)set.add(t.slice(prefix.length))
@@ -60,6 +62,16 @@ function wordBases(w){
       set.add(stem)
       if(stem.endsWith('ت'))set.add(stem.slice(0,-1)+'ة')
     }
+  }
+  // Look for attested singulars, including a restored ة for the feminine plural.
+  for(const word of [...set]){
+    const plural=word.match(/^(.{3,}?)(تان|تين|ون|ين|ان|ات)$/u)
+    if(plural){
+      const [,stem,ending]=plural
+      if(['ات','تان','تين'].includes(ending))set.add(stem+'ة')
+      set.add(stem)
+    }
+    if(word.includes('ئ'))set.add(word.replace(/ئ/g,'ؤ'))
   }
   return set
 }
@@ -106,21 +118,24 @@ function studyWords(){
     const root=n===3&&key==='صرط'?'طرق':['خوش','فردوس'].includes(key)?'':key
     add('usage:'+key+':'+n,{word:row[n],gloss:row[n+1],root,source:'واژه‌شناسی',context:row[n+2]},{family:key})
   }
+  for(const [word,[gloss,root,context,note]] of txRows(lookupGlosses)){
+    add('gloss:'+word,{word,gloss,root,context,note,source:'راهنمای معجم'})
+  }
   studyIndex=[...entries.values()]
   return studyIndex
 }
 function wordSearch(q,source=''){
-  const key=lexKey(q), bases=wordBases(q)
+  const key=lexKey(q), bases=wordBases(q),base=key.replace(/^[وف]?[بك]?ال(?=..)/,'')
   const out=[]
   for(const row of studyWords()){
     if(source&&row.source!==source)continue
     const [word,standard,meaning,root]=row.terms
-    const rank=!key?0:strict(row.word)===strict(q)?0:word===key?1:standard===key?2:meaning===key?3:
-      root===key?4:bases.has(word)&&word.length>=3?5:word.startsWith(key)||standard.startsWith(key)?6:
+    const rank=!key?0:strict(row.word)===strict(q)?0:word===key?1:word===base?1.5:standard===key?2:meaning===key?3:
+      root===key?4:bases.has(word)&&word.length>=2?5:word.startsWith(key)||standard.startsWith(key)?6:
       meaning.includes(key)?7:word.includes(key)||standard.includes(key)?8:99
     if(rank<99)out.push({row,rank})
   }
-  return out.sort((a,b)=>a.rank-b.rank)
+  return out.sort((a,b)=>a.rank-b.rank||(a.rank===5?b.row.terms[0].length-a.row.terms[0].length:0))
 }
 function wordRow({row:x,rank}){
   const family=x.family||(usages.has(x.root)?x.root:null)
@@ -128,7 +143,7 @@ function wordRow({row:x,rank}){
     '<div>'+esc(x.gloss)+'</div>'+(x.standard?'<div>فصیح · '+ar(x.standard)+'</div>':'')+
     (x.root?'<small>'+familyKey(x.root)+' · '+esc(rootLetters(x.root))+' '+esc(x.pattern||'')+'</small>':'')+
     '<details><summary>کاربرد و تمرین</summary>'+(x.context?ar(x.context):'')+
-    (x.translation?'<p>'+esc(x.translation)+'</p>':'')+(x.clip?say(x.clip,'شنیدن در جمله'):wordSamples(x.word))+
+    (x.note?'<p>'+esc(x.note)+'</p>':'')+(x.translation?'<p>'+esc(x.translation)+'</p>':'')+(x.clip?say(x.clip,'شنیدن در جمله'):wordSamples(x.word))+
     '<div class="row">'+btn('ساخت کارت','cardFrom',[x.word,x.gloss],'chip')+
     (family?familyLink(family,'مقایسه در جمله'):'')+(x.lesson?btn('درس','open',x.lesson,'quiet'):'')+
     bookLink(x.root||x.word)+(x.root&&roots().has(x.root)?btn('شواهد قرآن','go',['lab','root/'+x.root],'quiet'):'')+
@@ -140,22 +155,44 @@ function studyDictionary(q){
     '<form id="studySearch" class="card" data-do="studyFind" role="search"><label for="wordQ">عربی، فارسی، بغدادی یا ریشه</label>'+
     '<div class="row"><input id="wordQ" name="query" class="grow" type="search" dir="auto" placeholder="مثلاً کتابخانه، باچر، مکتوب" maxlength="90" value="'+esc(q)+'"><button class="primary">بیاب</button></div>'+
     '<select name="source" aria-label="فیلتر واژه"><option value="">همهٔ بخش‌ها</option>'+[...sources].map(s=>'<option>'+esc(s)+'</option>').join('')+'</select></form>'+
-    '<div class="row">'+['کتابخانه','عَالِم','وين','دَیْن','پس‌فردا'].map(w=>btn(w,'studyExample',[w],'chip')).join('')+'</div>'+
-    mineReviewButton()+'<div id="studyMatches" aria-live="polite"></div>'
+    '<div class="row">'+['أصمّ','کتابخانه','عَالِم','وين','دَیْن','پس‌فردا'].map(w=>btn(w,'studyExample',[w],'chip')).join('')+'</div>'+
+    mineReviewButton()+'<div id="lexSelection"></div><div id="studyMatches" aria-live="polite"></div>'
 }
 actions.studyExample=word=>{const f=$('#studySearch');f.elements.query.value=word;f.elements.source.value='';showStudy(f)}
-actions.studyFind=(_,f)=>showStudy(f)
-function showStudy(f){
+actions.studyFind=(_,f)=>{
+  showStudy(f,true)
+  f.elements.query.blur()
+  $('#studyMatches').scrollIntoView({block:'start'})
+}
+function studyBooks(box,q){
+  if(!box?.isConnected)return
+  const list=lexLookup(q)
+  if(!list.length&&wordSearch(q).length){box.remove();return}
+  box.innerHTML=list.length?'<div class="row"><b>معجم عربی</b>'+bookLink(q,'همهٔ نتایج · '+fa(list.length))+'</div>'+
+    list.slice(0,3).map(hit=>lexPreview(hit,q)).join(''):
+    '<p>این املا در فهرست معجم‌ها پیدا نشد. برای عبارت یا بخشی از یک واژه، جست‌وجو در متن را امتحان کن.</p>'+bookLink(q,'رفتن به معجم')
+}
+function showStudy(f,submit=false){
+  clearTimeout(f.pending)
   const q=f.elements.query.value.trim(),s=f.elements.source.value,b=$('#studyMatches')
   if(q&&!lexKey(q)){b.textContent='یک واژه یا بخشی از آن را بنویس.';return}
   const list=wordSearch(q,s)
   const family=list.find(x=>x.row.family&&x.rank<=5)?.row.family
   const total=fa(list.length)
+  const preview=!s&&lexKey(q).length>=2&&!/\s/.test(q)&&(!list.length||list[0].rank>5||list.some(x=>x.row.note&&x.rank<=5)||submit)
+  const books='<div id="studyBooks" aria-live="polite"></div>'
   const page=n=>{
     b.innerHTML=(!q&&!s?card('چرا یک املا دو معنی دارد؟',ar('سألتُ عالِماً عن العالَم.')+familyLink('علم','عَالِم یا عَالَم؟')+toQuiz(),'word-feature'):'')+
-      '<div class="row"><b>'+total+' کاربرد</b>'+(q&&family?familyLink(family,'تفاوت کاربردها'):'')+(q?bookLink(q):'')+'</div>'+
-      (list.length?list.slice(n,n+10).map(wordRow).join(''):'<p>در این بخش پیدا نشد. جست‌وجو را با صورت ساده‌تر یا در معجم عربی ادامه بده.</p>')+
+      '<div class="row"><b>'+(list.length?total+' کاربرد آموزشی':'جست‌وجوی واژه')+'</b>'+(q&&family?familyLink(family,'تفاوت کاربردها'):'')+(q?bookLink(q):'')+'</div>'+
+      (preview&&!n&&list.length&&list[0].rank>5?books:'')+
+      (list.length?list.slice(n,n+10).map(wordRow).join(''):preview?'':'<p>در این بخش پیدا نشد. جست‌وجو را با صورت ساده‌تر یا در معجم عربی ادامه بده.</p>')+
+      (preview&&!n&&(!list.length||list[0].rank<=5)?books:'')+
       '<div class="row">'+(n?'<button id="wordPrev">قبلی</button>':'')+(n+10<list.length?'<button id="wordNext">بعدی</button>':'')+'</div>'
+    const box=$('#studyBooks',b)
+    if(box){
+      if(submit)studyBooks(box,q)
+      else f.pending=setTimeout(()=>studyBooks(box,q),260)
+    }
     const move=i=>{page(i); b.scrollIntoView({block:'start'})}
     $('#wordPrev')?.addEventListener('click',()=>move(n-10))
     $('#wordNext')?.addEventListener('click',()=>move(n+10))
