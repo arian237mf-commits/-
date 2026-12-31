@@ -791,3 +791,9 @@ body[data-view="cross"] .tx-feedback { margin-block:1rem }
 #studyMatches,#lexResults {scroll-margin-top:4.7rem}
 .lex-library {margin:.5rem 0 0;font-size:.88rem}
 .lex-library[open] .lex-covers {margin-top:.6rem}
+.three-scene textarea {width:100%;min-height:5.5rem;resize:vertical}
+.three-scene .mine {overflow-wrap:anywhere;white-space:pre-wrap}
+.root-try .grow,form[data-do=findFamily] input,form[data-do=meaningSearch] input {min-width:0}
+.three-scene [hidden],.root-try [hidden] {display:none}
+.sense-trial {margin-block:1rem}
+#meaningList {scroll-margin-top:4rem}

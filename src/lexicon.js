@@ -60,7 +60,7 @@ function lexEntry(row, excerpt = '', query = '', reason = '') {
     <div class="lex-detail"><small>${esc(book[2])} · ${fa(book[3])} ق · <bdi>${esc(id)}</bdi>
     ${variants.length ? ' · کلیدهای دیگر: ' + esc(variants.join('، ')) : ''}</small>
     ${head ? wordSamples(head) : ''}<div class="row">
-    ${wordLink(head||root,'معنی آموزشی')}${btn('مقایسه با مدخل دیگر','lexPick',[i],'chip')}${btn('ساخت کارت مرور', 'cardFrom', [head || root, ''], 'quiet')}
+    ${root?rootLink(rootFileKey(root),'کاوش ریشه'):''}${wordLink(head||root,'معنی آموزشی')}${btn('مقایسه با مدخل دیگر','lexPick',[i],'chip')}${btn('ساخت کارت مرور', 'cardFrom', [head || root, ''], 'quiet')}
     ${btn('یادداشت با مأخذ', 'noteOn', [book[1] + '، ' + book[2] + ' · ' + head + ' · ' + id], 'quiet')}
     ${root && QURAN.roots.includes(root) ? btn('شواهد قرآن', 'go', ['lab', 'root/' + root], 'quiet') : ''}
     ${link(book[6], 'اصل کتاب')}</div>
@@ -279,7 +279,7 @@ function lexSuggestions(word){
   const roots=plausibleRoots(word)
   return '<div class="row">'+wordLink(word,'جست‌وجو در دوره')+
     (roots.length?'<small>ریشه‌های احتمالی بر پایهٔ دوره و قرآن</small>'+
-      roots.map(r=>btn(esc(r),'lexRoot',[r],'chip')).join(''):'')+'</div>'
+      roots.map(r=>btn(esc(r),'lexRoot',[r],'chip')+rootLink(rootFileKey(r),'ساخت '+r)).join(''):'')+'</div>'
 }
 actions.lexRoot=r=>{
   const f=$('#lexForm')

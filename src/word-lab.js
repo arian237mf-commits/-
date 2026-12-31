@@ -15,8 +15,8 @@ const familyLink=(id='',label='واژه‌شناسی')=>btn(esc(label),'go',['le
 const bookLink=(q,label='شش معجم')=>btn(esc(label),'go',['lexicon',q||'@books'],'quiet')
 const toQuiz=()=>btn(state.quizzes.words?'ادامهٔ آزمون واژه':'آزمون واژه','go',['lexicon','@quiz'],'quiet')
 const wordTabs=active=>'<div class="tabs lex-tabs word-tabs">'+[
-  ['@words/','واژه‌نامه'],['@family/','واژه‌شناسی'],['@books','معجم عربی'],['@mine','واژه‌های من'],['@quiz','آزمون']
-].map(([route,label])=>btn(label,'go',['lexicon',route],active===route?'on':'')).join('')+'</div>'
+  ['@words/','واژه‌نامه'],['@family/','واژه‌شناسی'],['@roots','ریشه‌شناسی'],['@books','معجم عربی'],['@mine','واژه‌های من'],['@quiz','آزمون']
+].map(([route,label])=>btn(label,'go',route==='@roots'?['lab','ety']:['lexicon',route],active===route?'on':'')).join('')+'</div>'
 const useTitle=key=>[usages.get(key)[0],usages.get(key)[3]].join(' و ')
 const usePairs=key=>{
   const row=usages.get(key)
@@ -27,14 +27,13 @@ function familyPage(id){
   const head='<h1>واژه‌شناسی</h1>'+wordTabs('@family/')
   if(!usages.has(id))return head+'<p>دو کاربرد را در جمله مقایسه کن، سپس خودت یک واژه بساز. بعضی جفت‌ها نزدیک‌معنا هستند و ریشهٔ مشترک ندارند.</p>'+
     '<div class="row">'+wordLink()+btn('شاهد قرآنی','go',['lab','root'],'quiet')+btn('خاستگاه تاریخی','go',['lab','ety'],'quiet')+toQuiz()+'</div>'+
-    '<div class="word-grid">'+[...usages].map(([key,row])=>btn('<span lang="ar">'+esc(useTitle(key))+'</span><small>'+esc(row[1])+' · '+esc(row[4])+'</small>','go',['lexicon','@family/'+key],'word-pick')).join('')+'</div>'
+    meaningCatalog()
   const {ask,forms,why}=guidedWord(id)
-  const item=C.lex.find(x=>x.root===id)
   const root=lexAliases[id]||id
   return head+familyLink('','همهٔ مقایسه‌ها')+card(familyKey(id)+' · '+rootLetters(id),usePairs(id)+
     '<div class="row">'+wordLink(id,'واژه‌های مرتبط')+bookLink(root)+
     (roots().has(root)?btn('شواهد قرآن','go',['lab','root/'+root],'quiet'):'')+
-    (item?btn('خانواده و خاستگاه','go',['lab','ety/'+id],'quiet'):'')+sensesForRoot(root)+'</div>')+
+    rootLink(id,'ساخت و شواهد معجم')+sensesForRoot(root)+'</div>')+
     card('حالا خودت بساز','<p>'+esc(ask)+'</p><form data-do="wordTry" data-family="'+esc(id)+'"><div class="row"><input class="grow ar" name="v" aria-label="پاسخ تمرینی" maxlength="90" required><button class="primary">بررسی</button></div>'+ (forms.startsWith('*')?markPad():'')+'</form><div role="status" id="wordFeedback"></div>'+
     '<details><summary>دیدن پاسخ و دلیل</summary>'+ar(forms.replace(/^\*/,''))+'<p>'+esc(why)+'</p></details><small>تمرین بدون نمره است.</small>')+toQuiz()
 }
@@ -146,7 +145,7 @@ function wordRow({row:x,rank}){
     (x.note?'<p>'+esc(x.note)+'</p>':'')+(x.translation?'<p>'+esc(x.translation)+'</p>':'')+(x.clip?say(x.clip,'شنیدن در جمله'):wordSamples(x.word))+
     '<div class="row">'+btn('ساخت کارت','cardFrom',[x.word,x.gloss],'chip')+
     (family?familyLink(family,'مقایسه در جمله'):'')+(x.lesson?btn('درس','open',x.lesson,'quiet'):'')+
-    bookLink(x.root||x.word)+(x.root&&roots().has(x.root)?btn('شواهد قرآن','go',['lab','root/'+x.root],'quiet'):'')+
+    bookLink(x.root||x.word)+(x.root?rootLink(rootFileKey(x.root)):'')+(x.root&&roots().has(x.root)?btn('شواهد قرآن','go',['lab','root/'+x.root],'quiet'):'')+
     '</div></details></article>'
 }
 function studyDictionary(q){

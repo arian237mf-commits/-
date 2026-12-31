@@ -1,11 +1,11 @@
 'use strict'
 /* ---------- labs ---------- */
 const rootLetters = r => [...r].join(' ')
-const rootCard = x => `${familyLink(x.root,'واژه‌شناسی در جمله')}${wordLink(x.root)}${bookLink(x.root)}<details><summary>نمودار خانواده</summary>${graph(x.root)}</details><p><b>${esc(x.core)}</b></p><table><tr><th>واژه</th><th>معنا</th><th>وزن</th></tr>${x.fam.map(f => `<tr><td class="ar">${esc(f[0])}</td><td>${esc(f[1])}</td><td class="ar">${esc(f[2])}</td></tr>`).join('')}</table>
+const rootCard = (x,detail=false) => `${detail?'':rootLink(x.root,'ساخت واژه و شواهد معجم')}${familyLink(x.root,'واژه‌شناسی در جمله')}${wordLink(x.root)}${bookLink(x.root)}<details><summary>نمودار خانواده</summary>${graph(x.root)}</details><p><b>${esc(x.core)}</b></p><table><tr><th>واژه</th><th>معنا</th><th>وزن</th></tr>${x.fam.map(f => `<tr><td class="ar">${esc(f[0])}</td><td>${esc(f[1])}</td><td class="ar">${esc(f[2])}</td></tr>`).join('')}</table>
 <dl><dt>در بغدادی</dt><dd>${ar(x.ir)}</dd><dt>نزدیک / مقابل</dt><dd>${ar(x.syn || '—')}</dd><dt>دام فارسی</dt><dd>${esc(x.trap)}</dd></dl>
-<div class="note"><b>خاستگاه تاریخی</b> <span class="grade">${esc(x.claim.grade)}</span><p>${esc(x.claim.text)}</p><p>${esc(x.claim.cog)}</p><small>منبع: ${esc(x.claim.src)}
+<div class="note"><b>خاستگاه تاریخی</b> <span class="grade">${esc(x.claim.grade)}</span>${x.claim.grade==='نیازمند شاهد'?'<p>دربارهٔ منشأ یا مسیر تاریخی این واژه شاهد مستقیم کافی نداریم.</p><details><summary>فرضیه برای بررسی بیشتر</summary>':''}<p>${esc(x.claim.text)}</p><p>${esc(x.claim.cog)}</p><small>مأخذ و وضعیت بررسی · ${esc(x.claim.src)}
 ${['فردوس', 'سرج'].includes(x.root) ? link('https://www.iranicaonline.org/articles/arabic-ii/', 'وام‌واژه‌های ایرانی در عربی') : ''}
-${x.root === 'فردوس' ? link('https://www.iranicaonline.org/articles/paradise/', 'تاریخ واژهٔ پردیس') : ''}</small></div><small>«ریشه» نظم درون عربی را نشان می‌دهد و به‌تنهایی دلیل خاستگاه تاریخی واژه نیست.</small>`
+${x.root === 'فردوس' ? link('https://www.iranicaonline.org/articles/paradise/', 'تاریخ واژهٔ پردیس') : ''}</small>${x.claim.grade==='نیازمند شاهد'?'</details>':''}</div><small>«ریشه» نظم درون عربی را نشان می‌دهد و به‌تنهایی دلیل خاستگاه تاریخی واژه نیست.</small>`
 let rootStats
 /** root → Map(lemma → [count, first location]) over the whole Quran. */
 function roots() {
@@ -32,7 +32,7 @@ views.lab = arg => {
 actions.findRoot = (f,form) => {
   const word=f.get('q').trim(),q=lexKey(word)
   if(!q)return toast('واژه یا ریشه را بنویس.')
-  const possible=[...new Set([...QURAN.roots,...C.lex.map(x=>x.root),...usages.keys()].filter(r=>r&&lexKey(r)===q).concat(plausibleRoots(word)))]
+  const possible=[...new Set(rootChoices(word).map(k=>lexAliases[k]||k))]
   if(possible.length===1)return go('lab','root/'+possible[0])
   const el=$('#rootChoices')
   el.innerHTML=(possible.length?'چند احتمال وجود دارد. با توجه به جمله انتخاب کن.':'ریشهٔ قابل اتکایی پیدا نشد.')+
@@ -88,13 +88,13 @@ function labRoot(r = 'سلم') {
   QURAN.suras.forEach((S, s) => S.forEach((A, a) => { for (let i = 0; i < A[3].length; i += 3) if (QURAN.roots[A[3][i]] === r) refs.push([s + 1, a + 1, i / 3]) }))
   rootRefs = refs
   selectedRefs = []
-  return `<form data-do="findRoot" class="row"><input name="q" class="grow ar" dir="rtl" placeholder="ریشه یا واژه: علم، مكتوب" required><button class="primary">بیاب</button></form><div id="rootChoices" role="status"></div><h2>${ar(rootLetters(r))} <small>${fa(refs.length)} بار در قرآن</small></h2>${wordLink(r)}${bookLink(r)}${usages.has(r)?familyLink(r,'کاربرد در جمله'):''}${sensesForRoot(r)}<details><summary>نمودار خانواده</summary>${graph(r)}</details>${C.lex.some(x => x.root === r) ? btn('خاستگاه و مقایسه', 'go', ['lab', 'ety/' + r], 'primary') : '<p><small>برای این ریشه هنوز مدخل تاریخی ننوشته‌ام. این گراف فقط خانوادهٔ قرآنی را نشان می‌دهد.</small></p>'}
+  return `<form data-do="findRoot" class="row"><input name="q" class="grow ar" dir="rtl" placeholder="ریشه یا واژه: علم، مكتوب" required><button class="primary">بیاب</button></form><div id="rootChoices" role="status"></div><h2>${ar(rootLetters(r))} <small>${fa(refs.length)} بار در قرآن</small></h2>${rootLink(rootFileKey(r),'ساخت و شواهد معجم')}${wordLink(r)}${bookLink(r)}${usages.has(r)?familyLink(r,'کاربرد در جمله'):''}${sensesForRoot(r)}<details><summary>نمودار خانواده</summary>${graph(r)}</details>${C.lex.some(x => x.root === r) ? btn('خاستگاه و مقایسه', 'go', ['lab', 'ety/' + r], 'primary') : '<p><small>برای این ریشه هنوز مدخل تاریخی ننوشته‌ام. این گراف فقط خانوادهٔ قرآنی را نشان می‌دهد.</small></p>'}
   ${L.length ? '<table><tr><th>واژهٔ پایه</th><th>تعداد</th></tr>' + L.map(([l, e]) => `<tr><td class="ar">${esc(l)}</td><td>${fa(e[0])}</td></tr>`).join('') + '</table>' : ''}
   ${refs.length ? '<h2>در بافت</h2><p>دو شاهد را انتخاب کن تا ساخت واژه و ترجمهٔ آیه‌ها را کنار هم ببینی.</p><section id="compare" aria-live="polite"></section><section id="examples">' + rootPage(0) + '</section>' : ''}`
 }
 function labEty(r) {
-  const x = C.lex.find(l => l.root === r)
-  return x ? `<h2>${ar(rootLetters(r))}</h2>${sensesForRoot(r)}${rootCard(x)}${btn('همهٔ ریشه‌ها', 'go', ['lab', 'ety'], 'quiet')}` : `<p>${fa(C.lex.length)} خانواده. «نیازمند شاهد» یعنی مدرک مستقیم کافی در این مدخل نداریم. «محتمل» و «فرضیهٔ تاریخی» پیشنهادند. «اختلافی» یعنی چند تحلیل مطرح است.</p>` + C.lex.map(l => btn(`${ar(rootLetters(l.root))} ${esc(l.core)} <small>${esc(l.claim.grade)}</small>`, 'go', ['lab', 'ety/' + l.root], 'list')).join('')
+  lexSelection=[]
+  return rootStudy(r)
 }
 let vform = 1
 function labVerb(r = 'كتب') {

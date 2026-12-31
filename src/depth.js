@@ -221,10 +221,10 @@ function contextLab(id) {
   const options = C.senses.map(x => '<option value="' + x.id + '"' + (item === x ? ' selected' : '') +
     '>' + x.level + ' • ' + esc(x.title) + '</option>').join('')
   return '<h2>واژه در بافت</h2><select class="sense-choice" aria-label="انتخاب مقایسه" data-change="sense">' +
-    options + '</select>' + card(esc(item.title),
+    options + '</select>' + meaningTrial(item.id)+familyLink('','همهٔ مقایسه‌ها')+card(esc(item.title),
       '<small>نمونه و تحلیل آموزشی • بازبینی تخصصی در انتظار است</small><div class="contrasts">' +
       item.models.map(modelCard).join('') + '</div><p>' + esc(item.note) + '</p>' +
-      btn('تمرین این تمایز', 'open', ['sense', item.id], 'primary')+senseRoots(item).map(r=>wordLink(r,'واژه‌نامه · '+r)).join('') +
+      btn('تمرین این تمایز', 'open', ['sense', item.id], 'primary')+senseRoots(item).map(r=>wordLink(r,'واژه‌نامه · '+r)+rootLink(r,'ریشه · '+r)).join('') +
       btn('یادداشت من', 'noteOn', [item.title], 'quiet')) +
     card('ساخت جمله • ' + esc(grammar.title), '<div class="contrasts">' + grammar.models.map(modelCard).join('') +
       '</div><p>' + esc(grammar.note) + '</p>' + btn('تمرین دستور', 'open', ['syntax', item.focus])) +

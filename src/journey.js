@@ -149,9 +149,9 @@ function journeyHome(){
  const cards=dueCards().length
  const missing=['L0','L1'].filter(n=>studyCleared(checkById.get(n))&&!passed(n))
  return '<div class="journey-home">'+artImage(lisanArt.sections.home,'journey-city',lisanArt.sections.heritageHome[0])+'<div class="today-title"><h1>'+(state.log.length?'ادامهٔ یادگیری':'عربی را از یک موقعیت شروع کن')+'</h1></div>'+
-  '<div class="row">'+zeroIndex(null,'فصل صفر · صدا و مکالمه')+oneIndex(null,'فصل یک · کاربرد جمله')+l2Index()+'</div>'+
+  '<div class="row">'+zeroIndex(null,'فصل صفر · صدا و مکالمه')+oneIndex(null,'فصل یک · کاربرد جمله')+l2Index()+l3Index()+'</div>'+
   (due.length?'<div class="note">'+txButton(due[0].id,'وقت بازیابی • '+due[0].t.title,'primary')+' <small>'+fa(due.length)+' نوبت آماده</small></div>':'')+
-  (!state.log.length?'<p class="first-visit">یک صدا را مقایسه کن، یک سلام عراقی جواب بده و اولین واژه‌ات را بساز. لازم نیست از قبل چیزی بلد باشی.</p>':'')+(studyCleared(checkById.get('L1'))?l2Home():routePanel(l,true)+practicalDay(l))+
+  (!state.log.length?'<p class="first-visit">یک صدا را مقایسه کن، یک سلام عراقی جواب بده و اولین واژه‌ات را بساز. لازم نیست از قبل چیزی بلد باشی.</p>':'')+(studyCleared(checkById.get('L2'))&&studyCleared(checkById.get('L1'))?l3Home():studyCleared(checkById.get('L1'))?l2Home():routePanel(l,true)+practicalDay(l))+
   (cards?btn('مرور واژه‌ها و خطاها • '+fa(cards),'open',['review','due'],'chip'):'')+
   missing.filter(x=>x!==l||studyCleared(checkById.get(l))).map(x=>txButton(x,'تکمیل ارزیابی '+x,'chip')).join('')+'</div>'
 }
@@ -324,7 +324,7 @@ function fieldExam(t,round){
  const steps=['R','W','L','G'].flatMap(k=>{
   const ids=bank.map((x,i)=>x.skill===k?i:-1).filter(i=>i>=0)
   // The first eight L2 reading and listening items each require two facts.
-  const group=t.id==='L2'&&['R','L'].includes(k)?i=>i%20<8:
+  const group=['L2','L3'].includes(t.id)&&['R','L'].includes(k)?i=>i%20<8:
     k==='R'&&t.id==='L1'?i=>bank[i].ask.startsWith('@'):k==='W'?i=>i>=70:null
   let chosen
   if(group){
@@ -347,6 +347,7 @@ function fieldReviewKey(c){
 }
 function fieldRepair(c){
  const key=fieldReviewKey(c)
+ if(l3Lessons.has(key))return l3Index(key,'تمرین مرتبط · '+short(key.split(':')))
  if(l2Lessons.has(key))return l2Index(key,'تمرین مرتبط · '+short(key.split(':')))
  if(!key||!foundation.has(key))return ''
  return (oneHas(key)?oneIndex:zeroIndex)(key,'تمرین مرتبط • '+esc(foundation.get(key).goal))

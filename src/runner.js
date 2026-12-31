@@ -69,6 +69,7 @@ function runView() {
   if (!run) return home()
   const s = run.steps[run.i], u = UNIT[run.kind].info(run.id)
   const bar = `<div class="runbar">${btn('✕ خروج', 'leave', [], 'quiet')}<div class="grow"><small>${esc(u.title)}</small><progress aria-label="پیشرفت درس" max="${run.steps.length}" value="${run.i + 1}"></progress></div><small>${fa(run.i + 1)}/${fa(run.steps.length)}</small>${soundSwitch()}</div>`
+  if(!run.i&&run.course&&l3Lessons.has(run.key)&&!s.q)return l3First(bar,s)
   if(!run.i&&run.course&&l2Lessons.has(run.key)&&!s.q)return l2First(bar,s)
   if(!run.i&&run.course&&encounters.has(run.key)&&!s.q)return discoveryStart(bar,s)
   const dialogue = !run.i && run.kind === 'speak' && lisanArt.dialogues[run.id]

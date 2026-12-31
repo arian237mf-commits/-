@@ -134,7 +134,8 @@ function l2Case(ref,n){
   return {c:'assess:l2:'+ref+':'+n,k:n?'G':'R',a,also,why,txMarks:forms.startsWith('*'),
     ask:'<p>'+esc(prompt)+'</p>',contextual:true}
 }
-function l2TopicForm(t,round){
+function pairedTopicForm(t,round){
+  const probe=t.level==='L3'?l3Case:l2Case
   const seed=t.id+'/pair/'+Math.floor(round/2)
   const units=txKeys(t)
   // Draw from both syntax variants and several speaker/verb turns. The
@@ -147,8 +148,8 @@ function l2TopicForm(t,round){
   })
   const previous=new Set()
   function draw(n){
-    const chosen=[n,n+2].map(i=>l2Case(t.id.replace(':','.'),i))
-    const counts={[chosen[0].k]:1,L:1}
+    const chosen=[n,n+2].map(i=>probe(t.id.replace(':','.'),i))
+    const counts={[chosen[0].k]:1,[chosen[1].k]:1}
     const used=new Set(chosen.map(q=>q.ask))
     const visited=new Set()
     const sounds=new Set([chosen[1].audio])
@@ -175,9 +176,9 @@ function l2TopicForm(t,round){
   return round%2?draw(1):first
 }
 
-function l2Legacy(t,draft){
+function earlierDraft(t,draft){
   // A pre-L2 draft has neither a context item nor a Field item.
-  if(draft.questions.some(q=>/^assess:(l2|field):/.test(q.c)))return
+  if(draft.questions.some(q=>/^assess:(l2|l3|field):/.test(q.c)))return
   const keys=new Set(txKeys(t))
   const restored=draft.questions.map(q=>{
     const [tag,kind,id]=q.c.split(':')
