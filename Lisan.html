@@ -2427,6 +2427,7 @@ function runView() {
   if (!run) return home()
   const s = run.steps[run.i], u = UNIT[run.kind].info(run.id)
   const bar = `<div class="runbar">${btn('✕ خروج', 'leave', [], 'quiet')}<div class="grow"><small>${esc(u.title)}</small><progress aria-label="پیشرفت درس" max="${run.steps.length}" value="${run.i + 1}"></progress></div><small>${fa(run.i + 1)}/${fa(run.steps.length)}</small>${soundSwitch()}</div>`
+  if(!run.i&&run.course&&l4Lessons.has(run.key)&&!s.q)return l4First(bar,s)
   if(!run.i&&run.course&&l3Lessons.has(run.key)&&!s.q)return l3First(bar,s)
   if(!run.i&&run.course&&l2Lessons.has(run.key)&&!s.q)return l2First(bar,s)
   if(!run.i&&run.course&&encounters.has(run.key)&&!s.q)return discoveryStart(bar,s)
@@ -3701,8 +3702,8 @@ function draw() {
   $('#nav').innerHTML = navigation()
   $('#nav .on')?.setAttribute('aria-current', 'page')
   const output=view==='run'?runView():topbar()+(views[view]||home)(viewArg)
-  const notices=state.archive?.length&&(view==='settings'||(!state.archive.at(-1).seen&&['run','home','transfer','l0','l1','l2','l3'].includes(view)))?archiveNotice():''
-  const legacy=view==='run'&&run?.kind==='checkpoint'&&['L0','L1','L2','L3'].includes(run.id)&&run.steps.some(s=>s.q&&!s.q.field)
+  const notices=state.archive?.length&&(view==='settings'||(!state.archive.at(-1).seen&&['run','home','transfer','l0','l1','l2','l3','l4'].includes(view)))?archiveNotice():''
+  const legacy=view==='run'&&run?.kind==='checkpoint'&&['L0','L1','L2','L3','L4'].includes(run.id)&&run.steps.some(s=>s.q&&!s.q.field)
   $('#app').innerHTML=notices+(legacy?'<div class="note">آزمون قدیمی · پاسخ‌هایت حفظ شده‌اند. این نوبت فقط برای سابقه است و برای قبولی فصل باید آزمون جدید را هم بدهی.</div>':'')+output
   $$('canvas[data-trace]').forEach(tracer)
   after[view]?.(viewArg)
@@ -3735,9 +3736,9 @@ function home() {
 }
 views.home = home
 actions.busy = () => { state.set.busy = !state.set.busy; save(); draw() }
-views.done = a => a&&!a.incomplete&&(l2Lessons.has(a.key)||l3Lessons.has(a.key))?card('پیش از درس بعدی',
-  '<p>'+esc(a.title)+' · '+fa(a.solo)+' پاسخ مستقل از '+fa(a.all)+'</p>'+(l3Lessons.has(a.key)?l3Card:l2Card)(a.key,'change')+
-  btn('ادامه از نقشه','go',['path',topicOf.get(a.key).id],'primary')+(l3Lessons.has(a.key)?l3Index():l2Index())+lessonListening(a.key)+linkedLessons(a.key)):
+views.done = a => a&&!a.incomplete&&(l2Lessons.has(a.key)||l3Lessons.has(a.key)||l4Lessons.has(a.key))?card('پیش از درس بعدی',
+  '<p>'+esc(a.title)+' · '+fa(a.solo)+' پاسخ مستقل از '+fa(a.all)+'</p>'+(l4Lessons.has(a.key)?l4Card:l3Lessons.has(a.key)?l3Card:l2Card)(a.key,'change')+
+  btn('ادامه از نقشه','go',['path',topicOf.get(a.key).id],'primary')+(l4Lessons.has(a.key)?l4Index():l3Lessons.has(a.key)?l3Index():l2Index())+lessonListening(a.key)+linkedLessons(a.key)):
   a&&!a.incomplete&&freeRows.has(a.key)?card('نوبت توست', '<p>'+esc(a.title)+'</p><p>درس را تمام کردی. حالا بدون نگاه به متن، از حافظه یک پاسخ بساز.</p>'+txButton(a.key,'پاسخ مستقل','primary')+btn('فهرست درس‌ها','go',[topicOf.get(a.key).level.toLowerCase()],'quiet')+'<details><summary>نتیجهٔ تمرین و پیوندها</summary><p>'+fa(a.solo)+' پاسخ مستقل از '+fa(a.all)+'</p>'+lessonListening(a.key)+linkedLessons(a.key)+'</details>') : a?.key?.startsWith('checkpoint:')&&['L0','L1'].includes(checkById.get(a.key.slice(11))?.level)?routePanel(checkById.get(a.key.slice(11)).level):'<section class="hero finish">' + artImage([lisanArt.states[a.incomplete ? 'unfinished' : 'complete']], 'finish-art') + '<h1>' + (a.incomplete ? 'هنوز تمرین بی‌پاسخ داری' : 'تمام شد') + '</h1><p>' + esc(a.title) + '</p>' + (a.flagged ? '<p>' + fa(a.flagged) + ' پرسش را اشکال‌دار زدی. از آمار پاسخ‌ها کنار رفتند و برای بازبینی باز مانده‌اند.</p>' : '') + (a.all ? '<div class="stats"><div><b>' + fa(a.xp) + '</b><small>امتیاز</small></div><div><b>' + fa(a.solo) + ' از ' + fa(a.all) + '</b><small>درست، بدون کمک</small></div></div>' : '') + (a.next ? btn((a.incomplete ? 'ادامهٔ ' : 'بعدی: ') + esc(UNIT[a.next.kind].info(a.next.id).title), 'open', [a.next.kind, a.next.id], 'primary big-btn') : '<p>برنامهٔ امروز تمام شد.</p>') + (freeRows.has(a.key)?txButton(a.key,'پاسخ مستقل این درس','primary'):'') + grammarReturn(a.key) + zeroReturn(a.key) + btn('خانه', 'go', ['home'], 'quiet') + '</section>' + (a.incomplete ? '' : lessonListening(a.key) + linkedLessons(a.key))
 
 /* ---------- path ---------- */
@@ -4437,7 +4438,7 @@ function assessmentLesson(c){
     const key=l2Keys.find(k=>l2Clips(k).some(clip=>clip===audio||audio?.startsWith(clip+'_')))
     if(key)return key
   }
-  const key=['l2','l3'].includes(kind)?id.replace('.',':'):kind+':'+id
+  const key=['l2','l3','l4'].includes(kind)?id.replace('.',':'):kind+':'+id
   return topicOf.has(key)?key:null
 }
 const answers = () => '<details><summary>پاسخ‌ها</summary>' + run.exam.map(x => {
@@ -4959,8 +4960,8 @@ function skillFloor(score){
 function meetsPolicy(score,t){
   if(score.pending||score.total<=0||score.right*5<score.total*4)return false
   if(!['skills-1','skills-2'].includes(score.policy))return true
-  if(t.level==='L3'&&t.final&&score.policy==='skills-1')return skillFloor(score)
-  return ['L2','L3'].includes(t.level)&&t.final?txQualified(score,t):skillFloor(score)
+  if(['L3','L4'].includes(t.level)&&t.final&&score.policy==='skills-1')return skillFloor(score)
+  return ['L2','L3','L4'].includes(t.level)&&t.final?txQualified(score,t):skillFloor(score)
 }
 const passed = id => ['L0','L1'].includes(checkById.get(id)?.level) ? txPass(checkById.get(id)) : state.scores.some(s => s.topic === id && meetsPolicy(s,checkById.get(id)))
 const nextCheck = () => checkpoints.find(t => !studyCleared(t))
@@ -4977,7 +4978,7 @@ function checkControls(t) {
   const scores = state.scores.filter(x => x.topic === t.id)
   const best = Math.max(0, ...scores.map(x => x.right / x.total))
   const legacy = scores.some(s=>!s.policy&&s.right*5>=s.total*4)&&!scores.some(s=>s.policy&&meetsPolicy(s,t))
-  const minimum = ['L2','L3'].includes(t.level)&&t.final?'۴ از ۵ در هر مهارت':'۸۰٪ کل و دست‌کم نصف هر مهارت حاضر'
+  const minimum = ['L2','L3','L4'].includes(t.level)&&t.final?'۴ از ۵ در هر مهارت':'۸۰٪ کل و دست‌کم نصف هر مهارت حاضر'
   const status = ['L0','L1'].includes(t.level) ? (passed(t.id)?'قبول':txWritten(t)?'کتبی قبول • الزامات عملی باقی است':'حداقل ۸۰٪ در هر مهارت آزمون') : scores.length ? 'بهترین نمره ' + fa(best * 100, 1) + '٪ • ' + (passed(t.id) ? (legacy?'قبولی نسخهٔ قبل':'قبول') : scores.at(-1).pending?'در انتظار بازبینی':'نیاز به مرور')+' · '+minimum : minimum
   return (['L0','L1'].includes(t.level)?'<div class="row">'+txMissing(t)+(t.final?'':crossLink(t))+txButton(t.level,'کارنامه و اجراها')+'</div>':'')+'<div class="check-panel"><small>' + (t.final ? 'پایان فصل' : 'پایان مبحث') + ' • ' + status + '</small><div class="row">' +
     btn('مرور ' + (t.final ? 'فصل' : 'مبحث'), 'open', ['recap', t.id], 'quiet') +
@@ -4996,8 +4997,8 @@ views.locked = id => {
 
 // One question per lesson first. Finals sample across topics before revisiting any topic.
 function checkQuestions(t, round, review = false, previous = false) {
-  if(!review&&!previous&&['L2','L3'].includes(t.level)&&!t.final)return pairedTopicForm(t,round)
-  if(t.final&&!review&&!previous&&['L0','L1','L2','L3'].includes(t.level))return fieldExam(t,round)
+  if(!review&&!previous&&['L2','L3','L4'].includes(t.level)&&!t.final)return pairedTopicForm(t,round)
+  if(t.final&&!review&&!previous&&['L0','L1','L2','L3','L4'].includes(t.level))return fieldExam(t,round)
   const poolFor=t.level==='L0'&&!previous ? zeroPool : t.level==='L1' ? onePool : independentPool
   const seed = t.id + '/' + round + (review ? '/practice' : '/test')
   let units = t.units
@@ -5054,11 +5055,11 @@ function checkQuestions(t, round, review = false, previous = false) {
 // A saved test stores responses as a prefix. Match each answer to at most one
 // current question, then put replacements after the retained answers.
 function checkpointSteps(topic, round, draft, owner=state) {
-  if(draft&&['L2','L3'].includes(topic.level)){
+  if(draft&&['L2','L3','L4'].includes(topic.level)){
     const old=earlierDraft(topic,draft)
     if(old)return old
   }
-  if(draft&&topic.final&&['L0','L1','L2','L3'].includes(topic.level)&&draft.questions?.length===20){
+  if(draft&&topic.final&&['L0','L1','L2','L3','L4'].includes(topic.level)&&draft.questions?.length===20){
     const items=draft.questions.map(q=>attempt(()=>restoreQuestion(q)))
     const own=new Set(topic.units.map(u=>u.join(':')))
     const valid=items.every((s,i)=>{
@@ -5069,10 +5070,10 @@ function checkpointSteps(topic, round, draft, owner=state) {
     })
     // Fully restorable old quizzes remain playable for history only. Never mix
     // legacy multiple-choice evidence into a current no-options grade.
-    if(valid&&(!['L2','L3'].includes(topic.level)||items.every(x=>x.q.field))&&new Set(items.map(x=>x.q.c)).size===20&&
+    if(valid&&(!['L2','L3','L4'].includes(topic.level)||items.every(x=>x.q.field))&&new Set(items.map(x=>x.q.c)).size===20&&
        (items.every(x=>x.q.field)||items.every(x=>!x.q.field)))return items
   }
-  if(draft&&topic.final&&['L0','L1','L2','L3'].includes(topic.level)){
+  if(draft&&topic.final&&['L0','L1','L2','L3','L4'].includes(topic.level)){
     const pool=fieldExam(topic,round), answered=[], kept=[], used=new Set()
     draft.responses.forEach((response,i)=>{
       const old=draft.questions[i], q=attempt(()=>restoreQuestion(old))?.q
@@ -5150,9 +5151,9 @@ UNIT.checkpoint = {
     const draft = state.quizzes['checkpoint:' + id]
     const round = draft?.round ?? state.scores.filter(s => s.topic === id).length
     const steps = checkpointSteps(t, round, draft)
-    const legacyFinal=t.final&&['L0','L1','L2','L3'].includes(t.level)&&!steps.every(s=>s.q.field)
+    const legacyFinal=t.final&&['L0','L1','L2','L3','L4'].includes(t.level)&&!steps.every(s=>s.q.field)
     return [{ title: t.title, round, html: '<p>' + fa(steps.length) + ' سؤال • حد قبولی ۸۰٪، دست‌کم ' +
-      fa(Math.ceil(.8 * steps.length)) + ' پاسخ درست.</p>'+(['L2','L3'].includes(t.level)&&t.final?
+      fa(Math.ceil(.8 * steps.length)) + ' پاسخ درست.</p>'+(['L2','L3','L4'].includes(t.level)&&t.final?
         '<p>'+(legacyFinal?'این نوبت قدیمی فقط در سابقه ثبت می‌شود. برای سنجش تازه دوباره آزمون بده.':'خواندن، شنیدن، دستور و نوشتن هر کدام ۵ سؤال دارند. برای قبولی در هر چهار مهارت همین نوبت ۴ پاسخ درست لازم است. در پاسخ‌های چندجمله‌ای فاصله و ترتیب واژه‌ها را رعایت کن.')+'</p>':
         ['L0','L1'].includes(t.level)?'<p>هر مهارتِ آزمون باید جداگانه دست‌کم ۸۰٪ باشد.'+(legacyFinal?' این آزمون از نسخهٔ قبل باقی مانده است. نتیجه ذخیره می‌شود و برای تکمیل فصل آزمون تازه هم لازم است.':t.final?' از هر مهارت ۵ سؤال بدون گزینه داری. برای هر مهارت ۴ جواب درست لازم است.':'')+' شرط نهایی فصل شامل اجراهای تأییدشده و بازیابی تأخیری است.</p>':'<p>دست‌کم نصف سؤال‌های هر مهارت حاضر را هم درست پاسخ بده.</p>')+'<p>برای هر سؤال یک فرصت داری. رد کردن و گزارش اشکال امتیاز ندارند. پاسخ‌ها تا پایان آزمون ذخیره می‌شوند.</p>' },
       ...steps, { title: 'نتیجهٔ آزمون', html: checkpointResult }]
@@ -5162,11 +5163,11 @@ function checkpointResult() {
   const right = run.exam.filter(x => x.ok).length
   const total = run.steps.length - 2
   const by=examResult(), topic=checkById.get(run.id), enhanced=['L0','L1'].includes(topic.level)
-  const fieldFinal=topic.final&&(enhanced||['L2','L3'].includes(topic.level))
+  const fieldFinal=topic.final&&(enhanced||['L2','L3','L4'].includes(topic.level))
   const format=fieldFinal&&run.exam.every(x=>x.q.field)?'field-2':undefined
   const held=run.exam.filter(x=>needsReader(x))
   const pending=held.length
-  const result={topic:run.id,by,right,total,format,pending,policy:topic.level==='L3'?'skills-2':'skills-1'}
+  const result={topic:run.id,by,right,total,format,pending,policy:['L3','L4'].includes(topic.level)?'skills-2':'skills-1'}
   const ok = enhanced ? txQualified(result,topic) : meetsPolicy(result,topic)
   if (!run.scored && run.exam.length === total) {
     const repair=format?run.exam.filter(x=>!x.ok).map(x=>x.q.c):undefined
@@ -5180,7 +5181,7 @@ function checkpointResult() {
   }
   const notice=pending?'<p class="note">نیازمند ارزیابی · '+fa(pending)+' نوشته در کارنامه ثبت شد. عدد زیر فقط پاسخ‌های قطعی را می‌شمارد. این نوبت قبولی خودکار ندارد.</p>':''
   return notice+'<p class="big-fa">' + fa(right * 100 / total, 1) + '٪ • ' + (fieldFinal&&!format?'آزمون قدیمی ثبت شد. آزمون جامع تازه را هم انجام بده.':pending?'منتظر ارزیابی نوشته':enhanced?(ok?passed(run.id)?'قبول شدی':'کتبی قبول • تکمیل کارنامه لازم است':'حداقل ۸۰٪ در هر مهارت آزمون لازم است'):(ok?'قبول شدی':fieldFinal?'۴ پاسخ درست از ۵ در هر مهارت لازم است':'حد نصاب کل یا یکی از مهارت‌ها کامل نشده است')) + '</p>' +
-    '<p>' + fa(right) + ' پاسخ درست از ' + fa(total) + '</p>' + table(by) + (format?latestFocus(topic.level):'') + (enhanced?txMissing(topic)+(topic.final?'':crossLink(topic))+btn('ادامهٔ مسیر','go',[topic.level.toLowerCase()],'primary')+txButton(topic.level,'کارنامهٔ عملی'):'') + (topic.level==='L3'?l3Index():topic.level==='L2'?l2Index(null,pending?'بازبینی نوشته‌ها در فصل دو':'درس‌ها و مرورهای فصل دو'):'') + answers() +
+    '<p>' + fa(right) + ' پاسخ درست از ' + fa(total) + '</p>' + table(by) + (format?latestFocus(topic.level):'') + (enhanced?txMissing(topic)+(topic.final?'':crossLink(topic))+btn('ادامهٔ مسیر','go',[topic.level.toLowerCase()],'primary')+txButton(topic.level,'کارنامهٔ عملی'):'') + (topic.level==='L4'?l4Index():topic.level==='L3'?l3Index():topic.level==='L2'?l2Index(null,pending?'بازبینی نوشته‌ها در فصل دو':'درس‌ها و مرورهای فصل دو'):'') + answers() +
     '<div class="row">' + btn('مرور', 'open', ['recap', run.id]) + btn('آزمون دوباره', 'open', ['checkpoint', run.id]) + '</div>'
 }
 </script>
@@ -6433,7 +6434,7 @@ views.path = key => {
   return `<div class="map-heading"><h1>${artImage([lisanArt.levels[level]], 'level-emblem')} نقشهٔ یادگیری <bdi>${topic.level}</bdi></h1>
     ${btn('چهار خروجی', 'go', ['goals'], 'quiet')}</div>
     ${!level ? zeroIndex(null,'فصل صفر • درسنامه‌ها و تمرین عملی') : ''}${level===1 ? oneIndex(null,'فصل یک • درسنامه و تمرین عملی') : ''}
-    ${level===2 ? l2Index() : level===3 ? l3Index() : ""}
+    ${level===2 ? l2Index() : level===3 ? l3Index() : level===4 ? l4Index() : ""}
     ${level<2&&current.id===topic.id?routePanel(topic.level,true):''}
     <div class="row map-pick">${move(-1)}<select class="grow" aria-label="انتخاب مبحث" data-change="mapTopic">${options}</select>${move(1)}</div>
     <div class="railway"><section><div class="map-scene" style="--map-rows:${Math.ceil(tasks.length / 3)}">
@@ -11801,6 +11802,7 @@ function sourceTask(kind,id,turn) {
   const c='assess:'+kind+':'+id+':'+turn
   if(kind==='field')return fieldQuestion(id,turn)
   if(kind==='l0') return zeroTest(id,turn);
+  if(kind==='l4')return l4Case(id,turn)
   if(kind==='l3')return l3Case(id,turn)
   if(kind==='l2')return l2Case(id,turn)
   if(kind==='l1')return oneTest(id,turn)
@@ -13032,8 +13034,8 @@ function txValidate(s,check){
  }
  for(const score of s.scores||[])if(score.by!==undefined){
    check(dictionary(score.by))
-   if(score.repair!==undefined)check(['L0','L1','L2','L3'].includes(score.topic)&&Array.isArray(score.repair)&&
-     score.repair.length<=20&&score.repair.every(c=>typeof c==='string'&&c.startsWith('assess:field:'+score.topic+':')&&(score.topic==='L3'?l3Lessons:score.topic==='L2'?l2Lessons:foundation).has(fieldReviewKey(c))))
+   if(score.repair!==undefined)check(['L0','L1','L2','L3','L4'].includes(score.topic)&&Array.isArray(score.repair)&&
+     score.repair.length<=20&&score.repair.every(c=>typeof c==='string'&&c.startsWith('assess:field:'+score.topic+':')&&(score.topic==='L4'?l4Lessons:score.topic==='L3'?l3Lessons:score.topic==='L2'?l2Lessons:foundation).has(fieldReviewKey(c))))
    let n=0,d=0
    for(const [k,p] of Object.entries(score.by)){
      check(Object.hasOwn(SKILLS,k)&&Array.isArray(p)&&p.length===2&&p.every(countValue)&&p[1]>0&&p[0]<=p[1])
@@ -14201,9 +14203,9 @@ function journeyHome(){
  const cards=dueCards().length
  const missing=['L0','L1'].filter(n=>studyCleared(checkById.get(n))&&!passed(n))
  return '<div class="journey-home">'+artImage(lisanArt.sections.home,'journey-city',lisanArt.sections.heritageHome[0])+'<div class="today-title"><h1>'+(state.log.length?'ادامهٔ یادگیری':'عربی را از یک موقعیت شروع کن')+'</h1></div>'+
-  '<div class="row">'+zeroIndex(null,'فصل صفر · صدا و مکالمه')+oneIndex(null,'فصل یک · کاربرد جمله')+l2Index()+l3Index()+'</div>'+
+  '<div class="row">'+zeroIndex(null,'فصل صفر · صدا و مکالمه')+oneIndex(null,'فصل یک · کاربرد جمله')+l2Index()+l3Index()+l4Index()+'</div>'+
   (due.length?'<div class="note">'+txButton(due[0].id,'وقت بازیابی • '+due[0].t.title,'primary')+' <small>'+fa(due.length)+' نوبت آماده</small></div>':'')+
-  (!state.log.length?'<p class="first-visit">یک صدا را مقایسه کن، یک سلام عراقی جواب بده و اولین واژه‌ات را بساز. لازم نیست از قبل چیزی بلد باشی.</p>':'')+(studyCleared(checkById.get('L2'))&&studyCleared(checkById.get('L1'))?l3Home():studyCleared(checkById.get('L1'))?l2Home():routePanel(l,true)+practicalDay(l))+
+  (!state.log.length?'<p class="first-visit">یک صدا را مقایسه کن، یک سلام عراقی جواب بده و اولین واژه‌ات را بساز. لازم نیست از قبل چیزی بلد باشی.</p>':'')+(studyCleared(checkById.get('L2'))&&studyCleared(checkById.get('L1'))?(studyCleared(checkById.get('L3'))?l4Home():l3Home()):studyCleared(checkById.get('L1'))?l2Home():routePanel(l,true)+practicalDay(l))+
   (cards?btn('مرور واژه‌ها و خطاها • '+fa(cards),'open',['review','due'],'chip'):'')+
   missing.filter(x=>x!==l||studyCleared(checkById.get(l))).map(x=>txButton(x,'تکمیل ارزیابی '+x,'chip')).join('')+'</div>'
 }
@@ -14379,9 +14381,9 @@ function fieldExam(t,round){
  const bank=fieldBank[t.id]
  const steps=['R','W','L','G'].flatMap(k=>{
   const ids=bank.map((x,i)=>x.skill===k?i:-1).filter(i=>i>=0)
-  // Reserve one Quran passage per L3 form. Balance the two-part listening tasks.
-  const group=t.id==='L3'&&k==='R'?i=>bank[i].ask.startsWith('@'):
-    ['L2','L3'].includes(t.id)&&['R','L'].includes(k)?i=>i%20<8:
+  // Reserve one Quran passage per L3/L4 form. Balance the two-part listening tasks.
+  const group=['L3','L4'].includes(t.id)&&k==='R'?i=>bank[i].ask.startsWith('@'):
+    ['L2','L3','L4'].includes(t.id)&&['R','L'].includes(k)?i=>i%20<8:
     k==='R'&&t.id==='L1'?i=>bank[i].ask.startsWith('@'):k==='W'?i=>i>=70:null
   let chosen
   if(group){
@@ -14406,6 +14408,7 @@ function fieldReviewKey(c){
 }
 function fieldRepair(c){
  const key=fieldReviewKey(c)
+ if(l4Lessons.has(key))return l4Index(key,'تمرین مرتبط · '+short(key.split(':')))
  if(l3Lessons.has(key))return l3Index(key,'تمرین مرتبط · '+short(key.split(':')))
  if(l2Lessons.has(key))return l2Index(key,'تمرین مرتبط · '+short(key.split(':')))
  if(!key||!foundation.has(key))return ''
@@ -14502,7 +14505,7 @@ function pendingPanel(l){
 function needsReader(x){
  if(x.ok||!x.q.field||x.q.k!=='W'||!x.v||x.status==='flawed')return false
  const words=txNorm(x.v).split(' ')
- if(/^assess:field:L[23]:/.test(x.q.c))return words.length>=2&&/[ء-ي]/.test(x.v)
+ if(/^assess:field:L[234]:/.test(x.q.c))return words.length>=2&&/[ء-ي]/.test(x.v)
  return words.length>=2&&words.some(w=>txNorm(x.q.a).split(' ').includes(w))
 }
 function writtenReviewControls(x){
@@ -14968,7 +14971,7 @@ function l2Case(ref,n){
     ask:'<p>'+esc(prompt)+'</p>',contextual:true}
 }
 function pairedTopicForm(t,round){
-  const probe=t.level==='L3'?l3Case:l2Case
+  const probe=t.level==='L4'?l4Case:t.level==='L3'?l3Case:l2Case
   const seed=t.id+'/pair/'+Math.floor(round/2)
   const units=txKeys(t)
   // Draw from both syntax variants and several speaker/verb turns. The
@@ -14981,11 +14984,12 @@ function pairedTopicForm(t,round){
   })
   const previous=new Set()
   function draw(n){
-    const chosen=[n,n+2].map(i=>probe(t.id.replace(':','.'),i))
-    const counts={[chosen[0].k]:1,[chosen[1].k]:1}
+    const chosen=(t.level==='L4'?[n,n+2,n+4]:[n,n+2]).map(i=>probe(t.id.replace(':','.'),i))
+    const counts={}
+    for(const q of chosen)counts[q.k]=(counts[q.k]||0)+1
     const used=new Set(chosen.map(q=>q.ask))
     const visited=new Set()
-    const sounds=new Set([chosen[1].audio])
+    const sounds=new Set(chosen.map(q=>q.audio).filter(Boolean))
     while(chosen.length<10){
       let best, cost=Infinity, index
       for(const i of mix(pool.map((_,i)=>i),seed+n+chosen.length)){
@@ -15011,7 +15015,7 @@ function pairedTopicForm(t,round){
 
 function earlierDraft(t,draft){
   // A pre-L2 draft has neither a context item nor a Field item.
-  if(draft.questions.some(q=>/^assess:(l2|l3|field):/.test(q.c)))return
+  if(draft.questions.some(q=>/^assess:(l2|l3|l4|field):/.test(q.c)))return
   const keys=new Set(txKeys(t))
   const restored=draft.questions.map(q=>{
     const [tag,kind,id]=q.c.split(':')
@@ -15215,116 +15219,285 @@ sense:heart|«لا أريد حلاً بل أذناً تسمعني». چه چیز
 listen:2p034|«التاريخ مهمّ للباحثين». گروه را با ال بدون حرف جر بنویس.|الباحثين|اهمیت به گروه معینی نسبت داده شده است.|از أرض جمع معرفه با یای پایانی بساز.|الأراضي|یای اسم منقوص در معرفه ثابت است.|با كاد و بدأ و الدرس بگو نزدیک بود درس شروع شود. اسم پیش از خبر.|كاد الدرس يبدأ|خبر فعل مضارع است.|با نفهم و رأيك همدلی گروه را بیان کن.|نفهم رأيك|فاعل اول شخص جمع است.
 root:حمد|«وضع السراج على الطاولة». چه چیزی را گذاشت؟ با ال.|السراج|الف میان راء و جیم نشانهٔ چراغ است.|جمع مکسر فردوس را بدون ال بنویس.|فراديس|جمع، مسیر تاریخی را تعیین نمی‌کند.|با نعم و الصديق و حامد دوست خوب را بستای.|نعم الصديق حامد|حامد مخصوص به مدح است.|«مهمان را گرامی داشت» با أكرم و الضيف بساز.|أكرم الضيف|باب افعال در این معنی متعدی است.`
 </script>
-<script>'use strict'
-const l3Topics=C.route.filter(t=>t.level==='L3')
-const l3Keys=l3Topics.flatMap(txKeys)
-const l3Lessons=txRows(l3Scenes),l3Tasks=txRows(l3Probes)
-const l3Index=(key=null,label='فصل سه · بلاغت و استدلال')=>btn(esc(label),'go',['l3',key],'quiet')
-PARENT.l3='path'
+<script>// Unit, discovery, interpretation, clue, new context, example, unseen weekly task, example.
+const l4Scenes = `syntax:nested|در «زارني الطبيبُ الذي عالجَ أخي» چه کسی به دیدنم آمد؟ اگر بخش «الذي عالج أخي» را برداری، چه می‌ماند؟|زارني الطبيبُ. همان پزشک برادرم را درمان کرده است.|«الذي» پزشک را مشخص می‌کند. جملهٔ پس از آن صله است و خودش محل اعرابی ندارد.|همین فعل درمان را خبر «الطبيب» کن. چه تفاوتی در نقش جملهٔ فعلیه پیدا شد؟|الطبيبُ عالجَ أخي. اکنون «عالج أخي» در محل رفع خبر است.|جملهٔ «تكتبُ» در «رأيتُ فتاةً تكتبُ» کدام اسم را توصیف می‌کند و در چه محلی است؟|صفتِ فتاةً و در محل نصب است. فاعل پنهانِ «تكتب» به همان دختر برمی‌گردد.
+text:n12|در «أعجزُ الناسِ مَن عجزَ عن اكتسابِ الإخوانِ، وأعجزُ منه مَن ضيّعَ مَن ظفِرَ به منهم» دو نفر را از هم جدا کن. چه کسی فرصت بیشتری داشته؟|نفر دوم دوستانی داشته و آنها را از دست داده است.|«منه» به شخص اول برمی‌گردد. «أعجز» دوم کوتاهی فرد دوم را شدیدتر می‌شمارد.|مقایسه را به حفظ دانش منتقل کن. با «أعجز منه» از کسی بگو که آموخته‌اش را هدر داده.|عجزَ عن التعلّم، وأعجزُ منه مَن ضيّع ما تعلّم.|در «أكرمُ منه مَن أعطى في السرّ» کدام طرف سخاوتمندتر توصیف می‌شود؟ جمله را ساده کن.|مَن أعطى في السرّ أكرمُ. معیار مقایسه همان مرجع «ه» است.
+text:pairtaste|به صدا گوش کن. گوینده دربارهٔ رفتار مطلوب دیگران با خودش حرف می‌زند یا دربارهٔ شخصیت خودش؟ نشانۀ شنیداری‌ات چیست؟|دربارهٔ رفتار مطلوب دیگران با اوست. «ويايا» یعنی با من.|«يكونون» جمع است. داشتن یک ترجیح ثابت نمی‌کند همهٔ آشنایان چنین‌اند.|یکی از دو ویژگی را از زبان خودت با «أحبّ» و «معي» به فصیح بگو.|أحبّ أن يكون الناسُ متسامحين معي.|«أريدهم أن يتعاونوا معنا» را از زبان یک گروه بازگو کن و مشخص کن چه کسی باید همکاری کند.|نريدهم أن يتعاونوا معنا. همکاری از گروهِ «هم» خواسته شده است.
+text:dua1|در «الأوّلِ بلا أوّلٍ كان قبله» اگر «بلا» را جا بیندازی چه اتفاقی برای معنی می‌افتد؟|نفیِ وجودِ پیشینی از دست می‌رود.|«الأوّل» وصف است. «أوّلٍ» پس از بلا در ساختی می‌آید که وجود پیشین را نفی می‌کند.|در «دخل بلا موعدٍ» بخش منفی را با جمله‌ای مستقل بازگو کن.|دخل ولم يكن له موعدٌ.|کسی «خرج بلا دليل» را «راهنما خارج شد» فهمیده است. با فرض اینکه دلیل به معنی راهنماست، ترجمه را اصلاح کن.|او بدون راهنما خارج شد. راهنما فاعلِ خرج نیست.
+sense:report|دو سردبیر نوشتند «قال الشاهدُ إنّ الباب مفتوح» و «زعم الشاهدُ أنّ الباب مفتوح». کدام تیتر در این بافت فاصلهٔ بیشتری با گفته دارد؟|دومی معمولاً فاصلهٔ بیشتری نشان می‌دهد.|در خبر امروز «زعم» می‌تواند لحن تردید بدهد. خود این فعل دروغ بودن ادعا را قطعی نمی‌کند.|ادعای آماده بودن طرح را بدون برجسته کردن شک از مدیر نقل کن.|قال المدير إنّ الخطّة جاهزة.|در متنی کهن «زعم النحويّ» آمده است. پیش از نسبت دادن اتهام چه چیزی را بررسی می‌کنی؟|کاربرد همان نویسنده در نقل آرای دیگران و رد یا تأییدِ بعد از نقل را می‌سنجم.
+text:f1659|در «يقول العلماء إنّ الانفجار الناجم عن الاصطدام كان مهولًا» کدام رویداد علت دانسته شده و این گزارش به چه کسانی نسبت داده شده؟|برخورد علت انفجار دانسته شده است. گزارش به دانشمندان منسوب است.|«الناجم عن» جهت رابطه را نشان می‌دهد. فعل آغازین مرز صدای گزارشگر و منبع است.|صدای عراقی را بشنو. پیش‌بینیِ آن را در یک جمله به فصیح گزارش کن و درجهٔ اطمینان را نگه دار.|يرى المتحدّث أنّ الآلات قد تنتج الفنّ مستقبلًا.|«يؤكّد الأطبّاء أنّ الإرهاق الناجم عن السهر مؤقّت» را به دو ادعای منبع بشکن.|السهر يسبّب الإرهاق في هذه الحالة. ويرى الأطبّاء أنّ هذا الإرهاق مؤقّت.
+text:pairproof|از «بنفس الوقت» تا آخر صدا را دنبال کن. چه چیزی ممکن است در آینده رخ دهد؟|ماشین‌ها ممکن است هنر تولید کنند.|«قد يمكن» و «بالمستقبل» سرنخ‌اند. این بخش با نظر او دربارهٔ کوشش انسانی جمع شده است.|ادعا را به شکل خبری دربارهٔ رویدادی که واقعاً رخ داده بازنویسی کن و بگو کدام احتیاط را حذف کردی.|أنتجت الآلاتُ فنًّا. زمان و میزان قطعیت عوض شد و دیگر نقل دقیق نیست.|در «قد يُنشر البحث غدًا» چرا نمی‌توان نوشت «نُشر البحث»؟|احتمالِ انتشار آینده به خبرِ انجام‌شده تبدیل می‌شود.
+syntax:separator|در «إنّ الباحثةَ هي الفائزةُ» اگر هي را به نویسندهٔ دیگری برگردانی چه ناسازگاری پیش می‌آید؟|در خوانش ضمیر فصل، الباحثة و الفائزة یک نفرند.|ضمیر میان دو معرفه مرز اسم و خبر را روشن می‌کند. در تحلیل فصل، خودش محل اعرابی ندارد.|با «إنّ» و ضمیر فصل، دو دانشجوی پسر را برنده معرفی کن.|إنّ الطالبَيْنِ هما الفائزانِ.|«كنتُ أنا المسؤولَ» را برای گروهی از مردان بازنویسی کن و نقش «المسؤولين» را بگو.|كنّا نحن المسؤولين. خبر كان منصوب به یاء است.
+syntax:occupation|در «الرسالةَ قرأتُها» فعل به ضمیر وصل شده است. اگر خودِ فعل فقط همان ضمیر را مفعول گرفته، فتحهٔ اسم اول از کجاست؟|در تحلیل اشتغال، فعلِ حذف‌شده‌ای مانند قرأتُ آن را نصب می‌دهد.|فعلِ آشکار به «ها» مشغول شده است و فعلِ محذوف را توضیح می‌دهد.|همین جمله را با رفع اسم آغاز کن و نقش جملهٔ پس از آن را بگو.|الرسالةُ قرأتُها. جملهٔ فعلیه خبر مبتداست.|در «المفتاحَ وجدتُه» ضمیر را حذف کن و مفعول را پس از فعل بیاور.|وجدتُ المفتاحَ. دیگر نیازی به فرض فعل محذوف نیست.
+text:n14|در «مَن ضيّعه الأقربُ أُتيح له الأبعدُ» چه کسی کوتاهی کرده و چه کسی ممکن است جای او را بگیرد؟|نزدیک‌تر او را وانهاده و دورتر برایش فراهم شده است.|هاء در «ضيّعه» مفعول است و «الأقرب» فاعل. «الأبعد» پس از فعل مجهول نائب فاعل است.|با فعل معلومِ ساعد از کمکِ فرد دورتر به همان شخص بگو.|ساعدَه الأبعدُ.|در «مَن نسيه الصديقُ ذكَرَه الغريبُ» مرجع هر دو هاء را با یک اسم روشن جایگزین کن.|نسي الصديقُ زيدًا وذكر الغريبُ زيدًا. هر دو ضمیر به مَن برمی‌گردند.
+text:dua3|«لا يفترون من تسبيحك ولا يسأمون من تقديسك». آیا دو فعل فقط یک نوع توقف را نفی می‌کنند؟|یکی سستی و دیگری ملال را نفی می‌کند.|تکرار «لا» هر دو گزاره را در بر می‌گیرد. واو جمع فاعل است و کاف مخاطب.|با «لا يفتر» و «لا يسأم» دربارهٔ پژوهشگری کوشا بنویس.|لا يفتر عن البحث ولا يسأم من المراجعة.|در «لا يضعفان ولا يملّان» چند نفر توصیف شده‌اند؟ هر دو فعل را برای گروه زنان بساز.|دو نفر. لا يضعُفْنَ ولا يَمْلَلْنَ.
+verb:كون-imperative|در «كُنْ حذرًا» چه کسی باید محتاط باشد و چرا حذرًا منصوب است؟|مخاطب مرد مفرد است و حذرًا خبرِ كن است.|اسم فعل ناقص ضمیر پنهان «أنتَ» است. فعل امر را با «تكونُ» بسنج.|به دو زن بگو در نقل خبر محتاط باشند.|كونا حذرتَيْنِ في نقل الخبر.|با همین فعل از گروهی از مردان بخواه منصف باشند.|كونوا منصفين. واو جمع اسمِ كونوا است.
+text:f628|در «يرتبط هذا النوع من التفكير بعلمٍ معيّن» آیا ثابت شده آن علم علت ایجاد این شیوهٔ تفکر است؟|فقط وجود پیوند بیان شده است.|«يرتبط بـ» به خودی خود جهت علت و معلول را مشخص نمی‌کند.|جملهٔ «قلّة النوم تسبّب القلق» را به گزارش محتاطانهٔ رابطه تغییر بده.|ترتبط قلّة النوم بالقلق.|پژوهشگر فقط هم‌زمانی دو تغییر را دیده است. با تزامن از افزایش قیمت و کاهش تقاضا بگو.|تزامن ارتفاع الأسعار مع انخفاض الطلب.
+text:pairsignal|در صدا برای آشنایی با ریاضی چه حداقلی تعیین می‌شود؟ آیا لازم است همه متخصص باشند؟|آشنایی هرچند ساده کافی دانسته شده است.|«لازم» ضرورت و «حتى لو بسيطة» سطح مورد نظر را مشخص می‌کند.|«عدهم دراية» را برای ما به فصیح تبدیل کن و قید حداقل را نگه دار.|ينبغي أن تكون لدينا دراية ولو بسيطة.|در «على كلّ باحث أن يعرف المبادئ ولو إجمالًا» چه کسی مستثنا شده است؟|کسی مستثنا نشده است. «ولو إجمالًا» میزان شناخت را محدود می‌کند.
+text:dua7|در «يا مَن تُحَلُّ به عُقَدُ المكاره» چه چیزی باز می‌شود؟ چرا «مَن» را فاعل آشکار نمی‌گیری؟|گره‌های سختی گشوده می‌شوند. «عُقَد» نائب فاعل است.|«تُحَلّ» مجهول است. هاء در به به مخاطب ندا برمی‌گردد.|با تبدیل به معلوم، خداوند را فاعل صریح قرار بده.|يَحُلُّ اللهُ عُقَدَ المكاره.|«تُفتَحُ به الأبوابُ» را با «المفتاح» به عنوان ابزار بازگو کن.|تُفتَحُ الأبوابُ بالمفتاح. الأبواب نائب فاعل است.
+text:f706|در «يبدو الأمر وكأنّه طريقة لخداع الناس» اگر مترجم «قطعاً» اضافه کند چه تغییری در ادعا داده است؟|برداشت ظاهری را به حکم قطعی تبدیل کرده است.|«يبدو» و «كأنّ» نشان می‌دهند گزارشگر از ظاهر امر سخن می‌گوید.|در فایل صوتی کدام واژه دیدگاه شخصی دربارهٔ شغل را نشان می‌دهد؟ همان دیدگاه را با أظنّ بازگو کن.|أتصوّر. أظنّ أنّني أستطيع أن أبدع في عمل قياديّ.|از ظاهر یک سند با «يبدو» بگو که نسخه‌ای قدیمی است.|يبدو أنّ الوثيقة نسخة قديمة.
+syntax:specialize|«نحنُ المعلّمينَ نراجعُ الأوراق». چرا المعلّمين با یاء آمده، با اینکه «نحن» مرفوع است؟|گوینده گروه خود را با اسم منصوب به اختصاص معرفی کرده است.|می‌توان فعلی مانند «أخصّ» را در تقدیر گرفت. خبر را جملهٔ «نراجع الأوراق» می‌دهد.|فقط هویت گروه را خبر بده و بخش مربوط به برگه‌ها را بردار.|نحن المعلّمون. این بار اسم خبر مرفوع است.|در «نحنُ الباحثينَ نطلب الدليل» گروه را با «الطبيبات» عوض کن و حرکت آخر را نشان بده.|نحنُ الطبيباتِ نطلب الدليل. جمع مؤنث سالم در نصب کسره می‌گیرد.
+syntax:particle|در «لا تَسرَعْ فَتَنْدَمَ» گوینده از کدام پیامد می‌ترساند؟ فتحهٔ میم چه کمکی می‌کند؟|پشیمانی پیامد احتمالیِ شتاب است.|پس از نهی، فاء سببیه نتیجه را پیوند می‌دهد و مضارع به «أن» مقدّر منصوب می‌شود.|به یک نفر هشدار بده کم‌کاری نکند مبادا فرصت را از دست بدهد. از ضيّع استفاده کن.|لا تُهمِلْ فتُضَيِّعَ الفرصةَ.|«لا ترفعْ صوتَك فتُزعجَ الجيران» را با دو نهی مستقیم بازنویسی کن.|لا ترفعْ صوتك ولا تُزعِجْ الجيرانَ. دومی اکنون نهی مستقل است.
+text:n10|در «إن متّم معها بكوا عليكم وإن عشتم حنّوا إليكم» کدام گروه زنده می‌ماند و دلتنگ می‌شود؟ نقشِ واو و «تم» را جدا کن.|در شرط دوم مخاطبان زنده‌اند و مردم به آنان اشتیاق دارند.|واو «حنّوا» فاعل جمع غایب است. «تم» در «عشتم» مخاطبان‌اند.|هشدار مستقیم را به توصیه‌ای خطاب به یک مرد تبدیل کن. با إن عشتَ شروع کن.|إن عشتَ حنّوا إليك.|در «إن سافرتم افتقدناكم» فاعل شرط، فاعل جواب و مفعول را به ترتیب بگو.|شما، ما، شما. «نا» فاعل و «كم» مفعول است.
+text:pairtalk|گوینده از شیوهٔ رفتار با دیگران به دو نتیجه می‌رسد. چه تغییری در روابط و محیط انتظار دارد؟|روابط قوی‌تر می‌شوند و محیطی مثبت شکل می‌گیرد.|«راح» پیش از دو فعل چشم‌انداز آینده را می‌سازد. گوینده احساس و شرایط دیگران را در نظر می‌گیرد.|با «إذا» و «راعى» یکی از دو نتیجه را در جمله‌ای فصیح بیاور.|إذا راعينا مشاعرَ الآخرين قَوِيَتِ العلاقاتُ.|«لو تجاهلنا ظروفهم لضعفت الثقة» چه حالتی را فرض گرفته؟ آن را بدون ادعای وقوع ترجمه کن.|اگر شرایطشان را نادیده می‌گرفتیم، اعتماد ضعیف می‌شد.
+text:dua13|در «ويا مَن عنده نَيلُ الطلباتِ» کدام بخش پاسخ پرسش «نزد چه کسی؟» است و چه چیزی نزد اوست؟|عنده خبر مقدّم و نيلُ الطلبات مبتدای مؤخّر است.|هاء به «مَن» در ندا برمی‌گردد. «نيل» مصدر است و به دست آوردن را می‌رساند.|ترتیب را در «عنده مفتاحُ الباب» عوض کن و هویت کلید را نگه دار.|مفتاحُ الباب عنده.|«لديها جوابُ السؤال» را با ضمیر جمع مؤنث به جای مفرد و مبتدا در آغاز بنویس.|جوابُ السؤال لديهنّ.
+text:f343|سخنگو می‌گوید «وأعتقد أنّ الأسواق المالية قد بدأت الآن تتعافى». آیا عبارت «بحران تمام شد» را تأیید می‌کنی؟|او از آغاز بهبود سخن می‌گوید و آن را برداشت خود معرفی می‌کند.|«بدأت» آغاز فرایند را می‌رساند. «أعتقد» دامنهٔ اطمینان گوینده را روشن می‌کند.|صدا را بشنو. برآورد راه رفتن را با همان درجهٔ اطمینان به فصیح بگو.|أعتقد أنّني أستطيع أن أمشي أربعة كيلومترات في اليوم.|در «بدأ الماء يبرد» آیا اکنون کاملاً سرد است؟ با «ما زال» ادامه‌ای سازگار بساز.|دمای نهایی معلوم نیست. بدأ الماء يبرد لكنّه ما زال دافئًا.
+text:f630|«الإنسان هو أكثر الكائنات موهبةً في قراءة عقول الآخرين». کدام قسمت ادعا را از داشتن توانایی به مقایسه با دیگر موجودات می‌برد؟|«أكثر الكائنات موهبةً» ادعای برتری می‌کند.|موهبةً تمییز است. تعبیر «قراءة عقول» در اینجا به درک قصد و اندیشهٔ دیگران اشاره دارد.|با حذف مقایسه جمله‌ای بساز که فقط توانایی برخی انسان‌ها را بیان کند.|لبعض الناس قدرةٌ على فهم مقاصد الآخرين.|«هو أسرعُ الفريق استجابةً» را بدون برتری دادن به هم‌تیمی‌ها بازنویسی کن.|هو سريعُ الاستجابة.
+syntax:exceptioncase|یک ویراستار نوشته «ما عاد المسافرون إلا خالدٌ» و دیگری «إلا خالدًا». با فرض اینکه خالد یکی از مسافران است، آیا نتیجه عوض می‌شود؟|در هر دو جمله فقط خالد برگشته است.|گروه اصلی ذکر شده و جمله منفی است. رفع به تبع مسافرون در تحلیل بدل و نصب به استثنا ممکن است.|با «ما مررتُ بالطلّاب» و «سعيد» دو صورت درست را بساز. حرکت آخر مهم است.|ما مررتُ بالطلّاب إلا سعيدٍ. ما مررتُ بالطلّاب إلا سعيدًا.|گروه را از «ما فاز اللاعبون إلا نادرٌ» بردار. نقش نادر چه شد؟|ما فاز إلا نادرٌ. در این ساخت نادر فاعل است.
+text:pairsuccess|آیا «كلّش أستمتع بيها» به‌تنهایی مهارت ورزشی را ثابت می‌کند؟ شاهد مستقلِ توانایی را پیدا کن.|لذت با توانایی فرق دارد. «أعرف ألعبها» سرنخ مهارت است.|هاء به همان ورزش برمی‌گردد. «كلّش» شدت لذت را نشان می‌دهد.|از ورزشی بگو که دوست داری ولی هنوز خوب بلد نیستی.|أستمتع بكرة الطائرة لكنّني لا أُجيدها بعدُ.|«أُجيد السباحة ولا أستمتع بها» را طوری تغییر بده که توانایی حفظ شود و علاقه هم اضافه شود.|أُجيد السباحة وأستمتع بها.
+syntax:emphatic|دو هشدار «لا تُهْمِلْ» و «لا تُهْمِلَنَّ» از نظر مخاطب و شدت چه فرقی دارند؟|هر دو خطاب به یک مرد است. دومی نهی را مؤکد می‌کند.|نون مشدد در پایان فعل نون تأکید ثقیله است. با اتصال مستقیم، فعل بر فتح بنا شده و در محل جزم است.|«لا تكتبْ هنا» را برای همان مخاطب با نون تأکید ثقیله بگو.|لا تَكْتُبَنَّ هنا.|تأکید را از «لا تُؤَخِّرَنَّ الجوابَ» بردار و نشانهٔ جزم را بگذار.|لا تُؤَخِّرْ الجوابَ.
+syntax:source|در «أسعدني تعليمُ مريمَ الأطفالَ القراءةَ» معلم کیست و چه کسانی از او می‌آموزند؟|مریم به کودکان خواندن یاد می‌دهد.|تعليم مصدرِ علّم است و اینجا به عامل معنایی خود اضافه شده. مریم ممنوع‌من‌الصرف است و در جر فتحه دارد.|با «أنّ» همین خبر را به جمله‌ای با فعل ماضی برگردان.|أسعدني أنّ مريمَ علّمت الأطفالَ القراءةَ.|«أدهشني إتقانُ العاملِ صنعتَه» را با فعل ماضی و أنّ بازنویسی کن.|أدهشني أنّ العاملَ أتقنَ صنعتَه.
+text:b2|در «يتعلّم علومنا ويعلّمها الناسَ» چه چیزی از یک نقش به نقش دیگری می‌رسد؟|همان دانش‌ها را فرا می‌گیرد و سپس به مردم آموزش می‌دهد.|«ها» به علوم برمی‌گردد. تفاوت «يتعلّم» و «يعلّم» جهت انتقال را عوض می‌کند.|دو فعل را برای گروهی از زنان به کار ببر و گیرنده را کودکان بگیر.|يتعلّمْنَ علومنا ويُعلِّمْنَها الأطفالَ.|در «درستْ سارةُ القاعدة ثم شرحتْها لأختها» هر دو هاء را توضیح بده.|هاء در «شرحتها» قاعده و در «أختها» ساره است.
+text:pairteach|«چانت هي تعلّمني». از صدا پیدا کن هی کیست و یک نمونهٔ مشخص از آموزش را بگو.|خواهر بزرگ‌تر گوینده است و از جمله نماز را به او یاد داده است.|نون و یای «تعلّمني» یادگیرنده را روشن می‌کند. «من چنت صغيرة» زمان را تعیین می‌کند.|روایت را از زبان خواهر بزرگ‌تر با «كنتُ» بازگو کن.|كنتُ أُعلّم أختي الصغيرة الصلاةَ.|جملهٔ «علّمتني جدّتي الخياطة» را با «تعلّمتُ» و ذکر منبع بازنویسی کن.|تعلّمتُ الخياطةَ من جدّتي.
+sense:authority|«اعترض المحامي على حُكم القاضي، وأشاد بحِكمته». آیا دو واکنش ناسازگارند؟|می‌تواند به رأی اعتراض کند و سنجیدگی قاضی را بستاید.|حُكم در این متن نتیجهٔ داوری است. حِكمة ویژگیِ شیوهٔ اندیشیدن را برجسته می‌کند.|برای تصمیمی سنجیده که در دادگاه گرفته نشده است، با «دلّ على» جمله بساز.|دلَّ القرارُ على حِكمةِ المدير.|«صدر … المحكمة أمس» را کامل کن و بافتی بساز که در آن «حِكمة» مناسب باشد.|صدر حُكمُ المحكمة أمس. ظهرت حِكمةُ المعلّمة في جوابها.
+root:ملك|در «باعَ المَلِكُ بعضَ مِلْكِه» اگر هر دو واژه را یکسان بخوانی چه چیز مبهم می‌شود؟|شخصِ پادشاه با دارایی او جابه‌جا می‌شود.|حرکت میم و لام و نقش فاعل و مضاف‌الیه را با هم ببین. ریشهٔ مشترک به تنهایی خوانش را تعیین نمی‌کند.|با «المُلْك» از فرمانروایی و با «المِلْك» از مالکیت مثال بزن.|دامَ مُلْكُه سنواتٍ. البيتُ في مِلْكِه.|در «انتقل المِلكُ إلى المَلِك» کدام واژه گیرنده و کدام چیز منتقل‌شده است؟|دارایی «المِلك» منتقل شده و پادشاه «المَلِك» گیرنده است.
+text:dua25|در «إلهي امدُدْ لي في أعمارهم وزِدْ لي في آجالهم» «لي» و «هم» را به یک نفر برمی‌گردانی؟|گوینده با «لي» به خود اشاره می‌کند. «هم» در بافت دعا فرزندان‌اند.|عمرها و اجل‌ها به فرزندان نسبت داده شده‌اند. امر خطاب به خدا کارکرد دعا دارد.|همین دعا را برای تنها یک دختر با «عمر» و «أجل» بازنویسی کن.|إلهي امدد لي في عمرها وزِد لي في أجلها.|«اللهمّ بارك لنا في أوقاتهم» را از زبان یک نفر دربارهٔ وقت دو فرزند بساز.|اللهمّ بارك لي في وقتِهما.
+syntax:masdari|«سَرَّني أنْ تنجحَ» و «سَرَّني أنّكَ نجحتَ» به چه ساخت اسمی مشترکی نزدیک‌اند؟ چه اطلاعاتی هنگام کوتاه کردن از دست می‌رود؟|هر دو به «سرّني نجاحُك» نزدیک‌اند. زمان در مصدر به‌تنهایی روشن نیست.|پس از أنْ فعل مضارع منصوب آمده است. أنّ در دومی اسم و خبر دارد و ماضی وقوع را می‌رساند.|«يسرّني حضورُك غدًا» را با أنْ و فعل مضارع بساز.|يسرّني أنْ تحضرَ غدًا.|«علمتُ أنّه سافرَ» را با مصدر و ضمیر بازنویسی کن.|علمتُ بسفرِه. برای بازیابی زمان به بافت نیاز داریم.
+syntax:bound|در «الكاتبةُ مُراجِعةٌ مسوّدتَها الآن» آیا فعل آشکاری پیش از مسوّدة هست؟ پس چه چیزی آن را نصب داده؟|اسم فاعلِ مُراجِعةٌ در این کاربرد مفعول گرفته است.|اسم فاعل خبر است و «الآن» معنای حال را مشخص می‌کند. فعل متناظر تُراجعُ است.|با فعل مضارع همان رویداد را بنویس. مالک پیش‌نویس را حفظ کن.|تُراجِعُ الكاتبةُ مسوّدتَها الآن.|در «الطالبان قارئانِ الدرسَ غدًا» فاعل را حفظ کن و به فعل مضارع پس از مبتدا برگرد.|الطالبان يقرآن الدرسَ غدًا.
+text:f601|«تستطيع العناصر والمركّبات الانتقال من حالة إلى أخرى دون أن تتغيّر». با وجود تغییر حالت، چه چیزی را می‌توان ثابت فرض کرد؟|در خوانش مربوط به تغییر فیزیکی، هویت شیمیایی ماده حفظ می‌شود.|«من حالة إلى أخرى» خودِ تغییر حالت را تصریح می‌کند. باید روشن کنیم مقصود از تغییر دوم چیست.|این ابهام را با مثال ذوب یخ رفع کن.|يتحوّل الجليد إلى ماء سائل من دون أن يتغيّر تركيبه الكيميائيّ.|آیا از «تستطيع المادّة أن تتبخّر» می‌توان نتیجه گرفت همین حالا بخار شده؟ با فعل وقوع بنویس.|خیر. «تبخّرت المادّة» ادعای وقوع است.
+text:pairtimechange|گوینده در گذشته و در دو سال اخیر برای خواندن یک کتاب تقریباً چقدر وقت صرف می‌کرده؟|قبلاً هر دو ماه یک کتاب و اخیراً به زحمت سالی یک کتاب.|«چنت قبل» و «صارلي سنتين» دو بازه را جدا می‌کنند. عدد بزرگ آخر برآورد کل عمر است.|کاهش عادت مطالعه را با «كنتُ» و «أمّا الآن» به فصیح گزارش کن.|كنتُ أقرأ كتابًا كلّ شهرين، أمّا الآن فبالكاد أقرأ كتابًا في السنة.|«كنت أزورهم كلّ أسبوع وأصبحت أزورهم كلّ يوم» را در یک جمله با «زاد» خلاصه کن.|زاد عددُ زياراتي لهم.
+sense:guard|در «هو حافظٌ سرَّك» و «هو حفيظٌ على المال» در کدام جمله مفعول مستقیم می‌بینی؟|«سرّك» مفعولِ حافظ است.|«على المال» جار و مجرور است. حفيظ در این بافت شدت مراقبت را برجسته می‌کند.|به مخاطبت اطمینان بده که هم‌اکنون از پیمان او پاسداری می‌کنی. با «أنا» و اسم فاعل بگو.|أنا حافظٌ عهدَك.|در «أنا حافظٌ القصيدةَ» از کجا می‌فهمی منظور حفظ کردن از بر است یا نگهداری نسخه؟|تنها این جمله کافی نیست. «أُلقيها من ذاكرتي» خوانش از بر بودن را تقویت می‌کند.
+text:dua35|در «شهدتُ أنّ الله قَسَم معايشَ عبادِه بالعدل» گوینده چه کاری انجام داده و چه عملی را به خدا نسبت داده؟|گوینده گواهی داده و تقسیم روزی را به خدا نسبت داده است.|تاء «شهدتُ» برای گوینده است. در جملهٔ پس از أنّ فاعل پنهانِ «قسم» به الله برمی‌گردد.|«بالعدل» را نگه دار و «قسّم المديرُ العملَ» را از زبان جمعی از ناظران نقل کن.|شهدنا أنّ المدير قسّم العملَ بالعدل.|در «علمتُ أنّ المعلّمةَ وزّعت أوراقَها» مالک برگه‌ها کیست؟ از زبان معلم گزارش بده.|معلم. وزّعتُ أوراقي.
+text:dua45|«ويا مَن لا يندمُ على العطاء». آیا «لا» اینجا از کسی می‌خواهد پشیمان نشود؟|خیر، صفت مخاطبِ ندا را با نفی گزارش می‌کند.|«يندمُ» مضارع مرفوع است. نهیِ مستقیم به یک مرد با «لا تندمْ» می‌آید.|عبارت را به توصیه برای یک دوست تبدیل کن.|لا تندمْ على العطاء.|«لا تنسينَ الفضلَ» را برای یک زن به نهی تبدیل کن. چه چیزی افتاد؟|لا تنسَيِ الفضلَ. نون رفع حذف می‌شود.
+verb:كرم-present|در «يَكْرُمُ المرءُ بأخلاقه» آیا کسی به دیگری هدیه می‌دهد؟ چه چیزی وصف شده؟|بزرگواریِ خود شخص به اخلاقش نسبت داده می‌شود.|كرُمَ اینجا لازم است. «أكرمَ الضيفَ» با همزه عملِ گرامی داشتن دیگری را بیان می‌کند.|به مضارع بگو که همان مرد از مهمان پذیرایی می‌کند. حرکت اول را نشان بده.|يُكْرِمُ الرجلُ الضيفَ.|«يَكْرُمُ» و «يُكْرِمُ» را برای یک زن به ماضی برگردان و برای دومی مفعول بیاور.|كَرُمَتْ. أَكْرَمَتْ ضيفَها.
+syntax:hyperbole|در «هو غفّارٌ زلّاتِ أصحابِه» چرا «زلّات» با کسره آمده و تکرار بخشش از کجاست؟|زلّات مفعولِ جمع مؤنث سالم است. وزن فعّال در این خوانش کثرت را می‌رساند.|کسره علامت نصب این جمع است. غفّار مثل فعلش عمل کرده است.|با فعل مضارع و قید بسامد همین معنی را بیان کن.|هو يغفر زلّاتِ أصحابه كثيرًا.|در «هو شكورٌ فضلَ الناس» صورتِ مبالغه را با اسم فاعل عوض کن و مفعول را نگه دار.|هو شاكرٌ فضلَ الناس. شدتِ صفت دیگر در وزن نیامده است.
+text:sky1|در «لمجرّة درب التبّانة مليارات من الحكايات، وليس منها ما هو قليل الشأن كي يُغفَل» نویسنده حذف چند داستان را به دلیل کم‌اهمیتی توصیه می‌کند؟|هیچ‌کدام را به آن دلیل کنار نمی‌گذارد.|«ليس منها» وجود داستانی را نفی می‌کند که آن‌قدر کم‌اهمیت باشد که نادیده گرفته شود. «حكايات» به متن علمی رنگ روایی داده است.|همین موضع را بدون تصویر ادبی و در یک جملهٔ کوتاه بیان کن.|كلُّ هذه الظواهر جديرةٌ بالدراسة.|در «ليس في الملفّ ما يستحقّ الحذف» یک سردبیر چه نتیجه‌ای دربارهٔ حذف می‌گیرد؟|از دید گوینده هیچ بخش پرونده سزاوار حذف نیست.
+text:pairold|وقتی گوینده «يخلّيني أستكشف» می‌گوید، کدام ویژگی موزه برایش مهم است؟ دلیل را از صدا بیاور.|امکان کشف فرهنگ، آثار و ادبیاتِ محل زندگی‌اش.|«لأن» دلیل ترجیح را می‌آورد. «ني» در يخلّيني کسی است که فرصت کشف پیدا می‌کند.|از زبان بازدیدکنندگان با «يتيح لنا» جمله بساز.|يتيح لنا المتحفُ أن نستكشف ثقافة البلد.|«تتيح المكتبة للطفل أن يختار» را از زبان کودک با ضمیر متصل بازنویسی کن.|تتيح لي المكتبة أن أختار.
+text:dua49|در «إلهي هَدَيْتَنِي فَلَهَوْتُ، وَوَعَظْتَ فَقَسَوْتُ» چند بار فاعل عوض می‌شود؟|سه بار. ابتدا مخاطب، سپس گوینده، دوباره مخاطب و بار دیگر گوینده.|تاء مفتوح در هديتَ و وعظتَ با تاء مضموم در لهوتُ و قسوتُ فرق دارد. «ني» مفعول است.|با همین جابه‌جایی به دوستی بگو نصیحتم کردی و من گوش دادم.|نصحتَني فأصغيتُ.|در «سألتُكَ فأجبتَني» فاعل و مفعول هر دو بخش را از دید مخاطب برگردان.|سألتَني فأجبتُكَ. اکنون پاسخ‌دهنده گوینده است.
+verb:كرم-imperative|«اُكْرُمْ في خصومتك» و «أَكْرِمْ ضيفك». کدام توصیه دربارهٔ منش خود فرد است؟|اُكْرُمْ یعنی بزرگوار باش.|اولی از كَرُمَ و لازم است. دومی از أكرمَ و متعدی است. حرکت همزه و راء را مقایسه کن.|همین دو سفارش را به چند مرد بگو.|اُكْرُمُوا في خصومتكم وأَكْرِمُوا ضيفكم.|از یک زن بخواه مهمانش را گرامی بدارد و فعل را حرکت‌گذاری کن.|أَكْرِمِي ضيفَكِ.
+root:صلو|در «أقام الصلاةَ ثمّ صلّى على النبيّ» آیا هر دو کاربرد را با «نماز خواند» ترجمه می‌کنی؟|ابتدا نماز را برپا داشت و سپس بر پیامبر درود فرستاد.|متمم «على النبيّ» در این بافت معنای دوم را روشن می‌کند. برچسب‌های صلو و صلي را در منابع مقایسه کن.|از انجام نماز صبح با فعل صلّى بگو و زمان را با اسم نماز مشخص کن.|صلّى الفجرَ.|در «صلّى الإمامُ بالناس» چه نسبتی میان امام و مردم برقرار است؟|امام پیش‌نماز مردم شد. باء در این کاربرد به جماعت اشاره دارد.
+root:صرط|دو ترجمه برای «الصراط المستقيم» داری. در یک متن هدایتی چه شاهدی برای خوانش راهِ زندگی می‌خواهی؟|وجود «اهدنا» و ادامهٔ سخن دربارهٔ گروه‌های انسانی این خوانش را تقویت می‌کند.|معنای راه با سیاق روشن می‌شود. ثبت «صرط» در معجم به‌تنهایی زبان مبدأ را مشخص نمی‌کند.|برای دادن نشانی واقعی از «الطريق» و یک نشانهٔ مکانی استفاده کن.|اسلك الطريقَ المؤدّي إلى الجسر.|«سلك طريقَ العدل» و «سلك طريقَ المطار» را از نظر نوع مقصد مقایسه کن.|اولی جهت‌گیری رفتاری دارد و دومی مقصد مکانی. مضاف‌الیه سرنخ است.
+root:روح|«عادَت إليه الرُّوح» و «رَوَاحُنا إلى البيت بعد العصر». آیا اشتراک حروف برای یک ترجمه کافی است؟|در اولی بازگشت جان یا نشاط مطرح است. در دومی الرَّواح به وقت یا حرکت در بخش پایانی روز اشاره دارد.|صورت، حرکت‌ها و همراهی با فعل را جداگانه بررسی کن. شباهت امروز ترتیب پیدایش معانی را تعیین نمی‌کند.|در «ارتاح بعد السفر» فعل را با مصدر «راحة» بازگو کن.|وجدَ راحةً بعد السفر.|در «رفع الخبرُ روحَ الفريق المعنويّة» کدام قرینه مانع ترجمهٔ تحت‌اللفظی می‌شود؟|«المعنويّة» و اثر خبر بر تیم، خوانش روحیه و انگیزه را تقویت می‌کنند.
+syntax:negma|دو نسخه «ما هذا بشرًا» و «ما هذا بشرٌ» داریم. آیا با دیدن تنوین متفاوت باید یکی را فوراً خطا بدانیم؟|در تحلیل حجازی ما مانند ليس عمل می‌کند. در خوانش بی‌عمل، بشرٌ خبر مبتداست.|در صورت نخست «هذا» اسمِ ما و «بشرًا» خبر منصوب آن است. برای نقل آیه باید عین خوانش منبع را حفظ کرد.|«ما الطالبةُ غائبةٌ» را با مای عامل و سپس با ليس بساز.|ما الطالبةُ غائبةً. ليست الطالبةُ غائبةً.|«ما خالدٌ إلا معلّمٌ» چرا با نمونهٔ نصب فرق دارد؟|نفی با «إلا» نقض شده است. در این ساخت ما عمل نمی‌کند و معلّمٌ خبر مرفوع است.`
 
-function l3Due(now=Date.now()){
-  const ready=[]
-  for(const key of l3Keys){
-    const date=state.done[key]?.[0]
-    if(!date||trialRecord('l3-week',key))continue
-    const early=trialRecord('l3-day',key)
-    const stage=early?'week':'day'
-    const time=Math.max(early?Math.max(date+7*DAY,early.t+DAY):date+DAY,(trialRecord('l3-wait',key)?.t||0)+DAY)
-    if(now>=time)ready.push({key,time,stage})
+// Cross-links to the contextual vocabulary lab.
+const l4Meanings = `report|در خبر «… المسؤول إنّ المشروع جاهز» کدام فعل با «إنّ» نقل مستقیم را طبیعی‌تر آغاز می‌کند؟|قَالَ|زَعَمَ|پس از قال، إنّ آغاز جملهٔ نقل‌شده است. در گزارشِ ادعا با زعم، أنّ به کار می‌رود.|با حفظ نام گوینده و افزودن فاصلهٔ خبری بازنویسی کن.|زعم المسؤول أنّ المشروع جاهز
+authority|در «طعن المحامي في … المحكمة» به چه چیزی اعتراض کرده است؟|حُكْمِ|حِكْمَةِ|طعن في در متن قضایی به اعتراض به رأی اشاره دارد.|در «أعجبتني … القاضي في تهدئة الخصمين» اگر مراد سنجیدگی باشد، جای خالی چیست؟|حِكْمَةُ
+guard|در «أنا … عهدَك الآن» برای نشان دادن کارِ اکنون با اسم فاعل کدام مناسب است؟|حَافِظٌ|حَفِيظٌ|«حافظ» اسم فاعل است. صرف اینکه واژه‌ای هم‌ریشه باشد وزن آن را تعیین نمی‌کند.|برای تأکید بر مراقبتِ پایدار با وزن فعیل و «على المال» جمله بساز.|هو حفيظٌ على المال`
+</script>
+<script>// Lesson for remediation | skill | passage and prompt | accepted forms | feedback | recording
+const l4Finals = `syntax:nested|R|كلّفت ليلى الباحثةَ التي راجعت تقريرَ سمير بإعداد ملخّص. كتبت ندى إلى سمير «أنهيتُ مراجعة تقريرك أمس، وها أنا أُعِدّ الملخّص».¶کدام دو نفر به ترتیب کار را واگذار و آن را اجرا کردند؟ دو نام عربی.|ليلى ندى/ليلي ندى/ليلى ندي/ليلي ندي|لیلا مأموریت را داده است. گفتهٔ ندی او را به عنوان همان پژوهشگر معرفی می‌کند.
+text:n12|R|قال عارف إنّه لم يجد رفيقًا للرحلة. واعتذر باسم لأنّه ترك رفيقه في منتصف الطريق. أمّا جلال فانتظر صاحبه حتى عاد.¶با معیار حکمت «أعجز الناس»، چه کسی همراه پیدا نکرده و چه کسی همراهی را که داشت از دست داده است؟ دو نام به ترتیب.|عارف باسم|عارف در یافتن همراه ناکام بوده است. باسم همراه داشته و او را واگذاشته است.
+sense:report|R|زعم فهد أنّ جميع النُّسَخ تالفة. فتح سليم صندوقًا فوجد فيه نسخةً سليمة، وأرسل صورتها إلى مروان. نشر مروان الصورة من غير تعليق.¶ادعای کلی از کیست و مشاهدهٔ چه کسی برای رد آن کافی است؟ دو نام عربی به ترتیب.|فهد سليم|وجود یک نسخهٔ سالم برای رد «جميع» کافی است. مروان عکس را منتشر کرده است.
+text:f1659|R|قال المهندس إنّ انقطاع الكهرباء نجم عن الرياح. أمّا تقرير البلدية فنسبه إلى عطل في المحطّة، وذكر أنّ الرياح أخّرت الإصلاح فقط.¶طبق گزارش دوم علت قطع برق و علت تأخیر تعمیر را با دو اسم عربی متن، بدون حرف جر و به ترتیب بنویس.|عطل الرياح/العطل الرياح|هاء در «نسبه» به قطعی برمی‌گردد. باد در گزارش دوم فقط تعمیر را عقب انداخته است.
+text:n14|R|استغاث عادل بأخيه المقيم في الحيّ فلم يُجِبْه. علم بالأمر زميله القديم حازم، فأرسل إليه ثمن الدواء من مدينة أخرى.¶چه کسی در نقش «الأبعد» کمک کرد و گیرندهٔ پول چه کسی بود؟ دو نام به ترتیب.|حازم عادل|دوری مکانی و همکار قدیمی بودن قرینهٔ اول‌اند. عادل درخواست کمک کرده بود.
+text:f628|R|وجد الفريق أنّ الأحياء ذات الحدائق أكثر نشاطًا. كتبت سحر «الحدائق وحدها هي السبب». اعترض ماهر لأنّ الفريق لم يدرس أثر الدخل أو العمر.¶چه کسی از همبستگی به علیت قطعی رفته و چه کسی عوامل دیگر را گوشزد کرده است؟ نام‌ها به ترتیب.|سحر ماهر|«وحدها» عامل‌های دیگر را کنار می‌گذارد. ماهر به دو متغیر بررسی‌نشده اشاره می‌کند.
+text:dua7|R|طُلب من نبيل أن يفتح المخزن. أعطاه ياسر مفتاحًا فلم يعمل. جاء حاتم بنسخة أخرى ففُتح الباب بها.¶چه کسی کلیدی بی‌اثر آورد و کلید چه کسی در نهایت کار کرد؟ دو نام به ترتیب.|ياسر حاتم|«بها» به نسخهٔ دوم بازمی‌گردد. فعل مجهول شخص بازکننده را مشخص نمی‌کند.
+syntax:particle|R|قالت سعاد لزميلتها «لا تؤجّلي الفحص فتفوتَكِ الرحلة». أجرت زميلتُها الفحص في الموعد، لكنّ الرحلة أُلغيت بسبب العاصفة.¶عاملِ مورد هشدار و علتِ واقعی لغو را از متن به دو اسم عربی تبدیل کن. ابتدا مصدرِ أجّل با ال و سپس نام پدیده با ال.|التأجيل العاصفة/التاجيل العاصفة|عقب انداختن آزمایش فرضی بود. توفان علت لغو پرواز شد.
+text:f343|R|ورد في النشرة «بدأ النهر يستعيد مستواه». وبعد أسبوع كتب المراسل «ارتفع الماء، ولكنّه لم يبلغ بعدُ مستوى الربيع».¶چه چیزی بالا رفته و معیار مقایسه کدام فصل است؟ دو اسم معرفهٔ متن به ترتیب.|الماء الربيع|شروع بازیابی با کامل شدن آن فرق دارد. جملهٔ دوم میزان پیشرفت را محدود می‌کند.
+text:pairsuccess|R|أحرزت سناء أوّلَ جائزة في السباحة ثم تركتها لأنّها لا تحبّها. أمّا دلال فلا تزال تتدرّب كلّ يوم شغفًا بها مع أنّها لم تفز قطّ.¶ابتدا نام کسی را بنویس که موفقیتش دلیل علاقه نیست. سپس نام کسی را که علاقه‌اش به برد وابسته نیست.|سناء دلال|سناء با وجود برد کنار کشیده و دلال بدون سابقهٔ برد همچنان مشتاق است.
+syntax:source|R|أعجبني شرحُ خالدٍ المسألةَ لتلميذه. وبعد الدرس طلب خالدٌ من تلميذه أن يشرحها لمروان، ففعل. اسم التلميذ أيمن.¶چه کسی به ترتیب در مرحلهٔ نخست و دوم مسئله را توضیح داد؟ دو نام عربی.|خالد أيمن/خالد ايمن|خالد عامل مصدر شرح است. فاعل ففعل همان شاگردی است که مأمور آموزش به مروان شد.
+text:b2|R|تعلّمت هناء الخطَّ من وداد. وحين سافرت وداد تولّت هناء تدريبَ ابنة وداد، رباب. بعد عام افتتحت رباب معرضها.¶دو سر زنجیرهٔ آموزش را از نخستین مدرس تا آخرین هنرجو، بدون نام واسطه، بنویس.|وداد رباب|هناء هم شاگرد وداد و هم آموزگار رباب است. سؤال دو سر مسیر را می‌خواهد.
+sense:authority|R|أُعجب زيد بحكمة القاضي في سماع الطرفين، لكنّه اعترض على حُكمه. أمّا عُمَر فقبل النتيجة وانتقد طريقة إدارة الجلسة.¶چه کسی رأی را نپذیرفت و چه کسی به شیوهٔ ادارهٔ جلسه اعتراض داشت؟ دو نام به ترتیب.|زيد عمر|داوری دربارهٔ فرایند و پذیرش نتیجه مستقل از هم‌اند.
+text:f601|R|عُرِّض الشمع للحرارة فسال، ثم برد فعاد صلبًا. وأُحرقت ورقة فبقي رمادها. لم يُجرِ الفريق تجربةً أخرى.¶در کدام ماده بازگشت به حالت اولیه مشاهده شد و در کدام نمونه محصول تازه‌ای باقی ماند؟ نام دو مادهٔ آغازین با ال به ترتیب.|الشمع الورقة|در گزارش بازگشت موم دیده شده است. خاکستر از سوزاندن کاغذ باقی مانده است.
+text:dua49|R|كتب رائد إلى وسام «أرشدتَني فأخطأتُ الطريق، ثمّ عدتَ تبحث عنّي فوجدتَني». قرأت هند الرسالة بصوت عالٍ.¶چه کسی راه را گم کرد و چه کسی او را یافت؟ دو نام به ترتیب.|رائد وسام|تاء مضموم متعلق به نویسنده و تاء مفتوح متعلق به مخاطب است. خوانندهٔ نامه در رویداد نقشی ندارد.
+text:sky1|R|كتب الفلكيّ «رصدنا ضوء النجم بعد رحلة طويلة». كتب الشاعر «طرق النجم نافذتي قبل الفجر». نُشر النصّان في صفحة واحدة.¶نام دو نویسنده را از متن با ال به ترتیبِ تصویر انسانی و سپس گزارش رصد بنویس.|الشاعر الفلكي|در زدن رفتار انسانی است. «رصدنا» به مشاهده اشاره دارد.
+syntax:exceptioncase|R|@11,40,42 مخاطب آیهٔ ۴۰ مأمور به سوار کردن کدام دو گروه انسانی می‌شود؟ تعبیرِ پیش از استثنا و عبارت دوواژه‌ایِ پس از آن را به ترتیب، بدون واو و با املای امروز بنویس.|أهلك من آمن/اهلك من آمن|«إلّا من سبق عليه القول» بلافاصله بعد از اهل آمده و سپس «ومن آمن» ذکر شده است. از خطاب آیهٔ ۴۲ به تنهایی نمی‌توان سوار شدن را نتیجه گرفت.
+text:dua25|R|@14,39,41 برای تشخیص دو مصداق «ذرّيّتي» در دعای آیهٔ دوم، به آیهٔ نخست برگرد. نام دو فرزند را به ترتیب متن، بدون واو و با املای امروز بنویس.|إسماعيل إسحاق/اسماعيل اسحاق/إسماعيل اسحاق/اسماعيل إسحاق|دو نام پس از «وهب لي» آمده‌اند. «ومن ذرّيّتي» در آیهٔ بعد درخواست را به نسل گوینده گسترش می‌دهد.
+text:pairteach|R|@18,66,69 در گفت‌وگو ابتدا یک نفر درخواست آموزش می‌کند و دیگری دربارهٔ شکیبایی او هشدار می‌دهد. نام درخواست‌کننده و صفتی که در پایان برای خودش وعده می‌دهد چه هستند؟ نام و سپس صفت منصوب با املای امروز.|موسى صابرا/موسي صابرا|«قال له موسى» گویندهٔ درخواست را معرفی می‌کند. «ستجدني» به همان شخص برمی‌گردد و وعده با «إن شاء الله» همراه است.
+text:dua1|R|@57,1,3 در آیهٔ دوم دو فعل مقابل هم می‌آیند و در سوم چند صفت متقابل. در برابر فعل زنده کردن و سپس در برابر صفت آغازینِ آیهٔ سوم، چه واژه‌هایی آمده‌اند؟ بدون واو، با ال برای صفت و با املای امروز.|يميت الآخر/يميت الاخر|بعد از «يحيي» فعل «يميت» و بعد از «الأول» صفت «الآخر» آمده است. ترتیب فعل و صفت را نگه دار.
+syntax:nested|G|«عاد الفتى الذي فازَ يبتسمُ». نقش جملهٔ فاز و سپس يبتسم را به عربی، هر کدام در یک کلمه بنویس.|صلة حال/صلة الموصول حال|فاز صلهٔ موصول و يبتسم حالِ الفتى است.
+syntax:separator|G|در «إنّ الفتاتين … الفائزتان» ضمیر فصل را متناسب با مرجع کامل کن.|هما|برای دو نفر، ضمیر مثنی لازم است.
+syntax:occupation|G|در «التقريرَ راجعتُه» بر تحلیل اشتغال، عامل محذوف را از خود فعل جمله بازسازی کن و همراه مفعول اسمی در ترتیب معمول بنویس.|راجعت التقرير|عامل محذوف را فعلِ مشغول به هاء توضیح می‌دهد.
+syntax:specialize|G|«نحن … نلتزم الموعد» با جمع مذکر سالم معرفه از مترجم، بر وجه اختصاص. فقط واژهٔ افتاده.|المترجمين|اسم مختص منصوب است و علامت در این جمع یاء است.
+syntax:particle|G|«لا تتعجّلْ فَتَخْسَرَ». نوع فاء و حالت اعرابی فعل دوم را به عربی بدون ال، در دو واژه بنویس.|سببية نصب/سببية منصوب|طلبِ منفی و نتیجه، مجوز نصب با أن مقدّرند.
+syntax:exceptioncase|G|در «ما نجح المتسابقون إلا …» اسم حسن را نخست بدل و سپس مستثنای منصوب بیاور. هر دو را با همهٔ حرکات و تنوین بنویس.|*حَسَنٌ حَسَنًا/حَسَنٌ حَسَناً|در استثنای تام منفی متصل هر دو تحلیل ممکن است.
+syntax:emphatic|G|فعل «لا تَفْتَحْ» را برای همان مخاطب با نون تأکید ثقیله کامل کن. فقط فعل با همهٔ حرکات.|*تَفْتَحَنَّ|قبل از نونِ متصل مستقیم فتحه می‌آید.
+syntax:source|G|«أقلقني تأجيلُ اللجنةِ الاجتماعَ». عامل معنایی تأجيل و مفعولش را با ال به ترتیب بنویس.|اللجنة الاجتماع|اللجنة مضاف‌الیه و انجام‌دهنده است.
+syntax:masdari|G|«أتمنّى … تسافرَ» و «علمتُ … المسافرَ وصل». دو حرفِ مناسب به ترتیب، با فتحهٔ همزه و حرکت یا تشدید نون.|*أَنْ أَنَّ|اولی مضارع را نصب می‌دهد و دومی جملهٔ اسمیه می‌گیرد.
+syntax:bound|G|«الطبيبتان … المريضَ الآن». اسم فاعلِ فحص را به صورت مثنای مؤنث نکره برای خبر بیاور.|فاحصتان|الف رفع مثنی و نون برای صورت غیرمضاف می‌ماند.
+syntax:hyperbole|G|در «إنّه سمّاعٌ أخبارَ الناس» وزن سمّاع و نقش أخبار را به عربی بنویس. وزن را با تشدید و بدون حرکت دیگر و نقش را در دو واژه بیاور.|*فعّال مفعول به|فعّال در اینجا با تکرار شنیدن پیوند دارد و مفعول گرفته است.
+syntax:negma|G|«ما عليٌّ …» با «غائب» بر شیوهٔ حجازی و سپس بی‌عمل. فقط دو صورت با همهٔ حرکات و تنوین.|*غَائِبًا غَائِبٌ/غَائِباً غَائِبٌ|خبر ما در خوانش نخست منصوب و در دومی مرفوع است.
+root:ملك|G|برای «فرمانروایی» و سپس «پادشاه» از ملك دو صورت با همهٔ حرکت‌های درونی، بدون ال و حرکت پایانی بساز.|*مُلْك مَلِك|واکهٔ آغاز و سکون یا کسرهٔ لام معنی را عوض می‌کند.
+sense:authority|G|رأی دادگاه و سپس فرزانگی را با دو واژه از خانوادهٔ حكم، با همهٔ حرکات درونی، بدون ال و تنوین بنویس.|*حُكْم حِكْمَة|حرکت آغاز و تاء مربوطه تمایز می‌دهند.
+verb:كون-imperative|G|از دو مرد بخواه شکیبا باشند. فعل امر كان و خبر از صابر را به ترتیب بنویس.|كونا صابرين|الفِ فعل برای دو مخاطب است و خبر مثنی با یاء نصب می‌گیرد.
+verb:كرم-present|G|سوم شخص مذکر مفرد مرفوع برای «بزرگوار است» و «گرامی می‌دارد» با تمام حرکت‌ها به ترتیب.|*يَكْرُمُ يُكْرِمُ|اولی لازم و دومی مضارع باب إفعال است.
+text:dua49|G|در «دَعَوْتُكَ فَأَجَبْتَنِي» ضمیرهای جداگانهٔ فاعل دو فعل را به ترتیب با تمام حرکت‌ها بنویس.|*أَنَا أَنْتَ|ضمه و فتحهٔ تاء ترتیب گوینده و مخاطب را تعیین می‌کنند.
+text:dua7|G|«تُحَلُّ المسائلُ بالدليل». نقش المسائل را با دو واژهٔ عربی بدون ال بنویس.|نائب فاعل/نائب الفاعل|فعل مجهول است و المسائل مرفوع.
+text:dua45|G|«لا تكتبون» را به نهی برای همان گروه تبدیل کن. لا را نیز بنویس.|لا تكتبوا|نونِ رفع در جزم حذف می‌شود و پس از واو جمع الف می‌آید.
+text:f630|G|در «المترجمة أكثرُ دقّةً» نقش دقّة و سپس حالت اعرابی آن را در دو کلمهٔ عربی بدون ال بنویس.|تمييز منصوب/تمييز نصب|دقّة زمینهٔ مقایسه را مشخص می‌کند.
+text:pairtaste|L|دو ویژگی مطلوب را با همان ترتیب از گفتار بشنو. در «أحبّ أن يكونوا … و… معي» دو صفت جمع را بدون واو عطف بنویس.|متسامحين متسالمين|در پایان «ويايا» جهت رفتار را روشن می‌کند. هر دو خبرِ يكونوا هستند.|o_2p025
+text:pairproof|L|چه چیزی اکنون تلاش انسانی توصیف می‌شود و کدام تولیدکنندهٔ احتمالیِ آینده مطرح می‌شود؟ دو اسم معرفهٔ عربی به ترتیب.|الفن الآلات/الفن الالات|«بنفس الوقت» دو دیدگاه را جمع می‌کند. «قد يمكن» پیش‌بینی را قطعی نمی‌کند.|o_1p017
+text:pairteach|L|فرد اثرگذار چه نسبتی با گوینده دارد و کدام عمل دینی را به او آموخت؟ با «أختي»، صفت سنّی فصیح با ال و نام عمل با ال پاسخ بده.|أختي الكبيرة الصلاة/أختي الكبرى الصلاة/اختي الكبيرة الصلاة/اختي الكبرى الصلاة|الجبيرة به بزرگ‌تر بودن خواهر و آخرین مثال به آموختن نماز اشاره دارد.|o_3c033
+text:pairtimechange|L|برای خواندن یک کتاب، فاصلهٔ زمانی پیشین و فاصلهٔ تقریبی کنونی را فقط با دو عدد به ماه بنویس.|2 12|«كل شهرين» دو ماه است و «بالسنة كوّه» تقریباً یک سال. عدد آخر به کل عمر اشاره دارد.|o_3n006
+text:pairsuccess|L|نام ورزش و سپس فعلِ اول شخص بیانگر لذت را به فصیح بنویس. نام ورزش با «كرة» و فعل بدون ضمیر جدا.|كرة الطائرة أستمتع/الكرة الطائرة أستمتع/كرة الطائرة استمتع|گوینده هم توانایی و هم لذت را مطرح می‌کند. فعل مربوط به لذت خواسته شده است.|o_2c066
+text:pairtalk|L|دو نتیجه را با «يقوّي … ويبني …» بازگو کن. فقط مفعول اول با ال و مفعول دوم با صفت، هر دو نکره، به ترتیب.|العلاقات بيئة إيجابية/العلاقات بيئة ايجابية|گوینده در پایان از تقویت رابطه‌ها و ساخت محیط مثبت می‌گوید.|o_1p020
+text:f601|L|در تداعی ذهنی رنگ، دو تصویر اول را با ال و به ترتیب و بدون واو بنویس.|الدم النار|«أوّل شي» و «بعدين» جای دو تصویر را تعیین می‌کنند.|o_3x001
+text:f343|L|مقدار فعالیت روزانه چه‌قدر برآورد شده و چه فعلی میزان اطمینان گوینده را نشان می‌دهد؟ ابتدا رقم برحسب کیلومتر، سپس فعل اول شخص عربی.|4 أعتقد/4 اعتقد|«أعتقد» برآورد است. پیمودن چهار کیلومتر در روز توان احتمالی است.|o_1n003
+text:pairsignal|L|گوینده کدام درس را برای چه دامنه‌ای از مردم لازم می‌داند؟ نام درس با ال و سپس تعبیر دوکلمه‌ای گفتار با «كلّ».|الرياضيات كل الأشخاص/الرياضيات كل الاشخاص|حتی آشنایی اندک لازم دانسته شده و دامنه به متخصصان محدود نشده است.|o_2p031
+text:pairold|L|چه مکانی ترجیح داده شده و پس از فعل کشف نخست کدام حوزه نام برده می‌شود؟ دو اسم با ال، مکان به صورت جمع.|المتاحف الأدب/المتاحف الادب|در فهرست پس از «أستكشف» ادبیات پیش از فرهنگ و آثار می‌آید.|o_1c016
+text:f706|L|دو محل کاری را که گوینده برای مدیریت مثال می‌زند به ترتیب و بدون ال بنویس.|مكتب شركة|از مدیریت دفتر و شرکت به عنوان نمونهٔ کارِ مورد نظر حرف می‌زند.|o_3c051
+text:n14|L|از نگاه احتمالی دوستان، گوینده صاحب چه ویژگی‌ای است و چه چیزی را می‌توان به او سپرد؟ اسم پس از صاحبة و سپس اسم پس از على، هر دو نکره.|مسؤولية سر/مسئولية سر|گوینده پیش‌بینی می‌کند دوستانش او را مسئول و امانت‌دار بدانند.|o_3c085
+text:n12|L|بازی محبوب در جمع دوستان دو بخش دارد. پس از «لعبة» دو اسم را به ترتیب بدون واو عطف بنویس.|صراحة جرأة/صراحة جراة|قید همراهی با دوستان موقعیت بازی را مشخص می‌کند.|o_2c071
+sense:report|L|شنونده باید اصلاح وسط حرف را تشخیص دهد. گوینده از کدام جنبه به کدام جنبهٔ شهرت می‌چرخد؟ دو جمع عربی بدون ال و ضمیر، به ترتیب.|مزايا عيوب|«عفوًا» نشانهٔ تغییر مسیر از سود به زیان است.|o_2c059
+text:dua25|L|اگر گوینده یک هفته جلو برود، پیگیر چه کسانی و چه موقعیتی است؟ از زبان او اسم با ضمیر مالکیت و سپس اسم رویداد به صورت جمع با ال بنویس.|بناتي الامتحانات|شرط سفر به آینده برای دانستن عملکرد دختران در امتحان‌هاست.|o_3r007
+text:dua3|L|گوینده کمبود کدام ویژگی را مانع تدریس می‌داند و تکرار چه عملی را دشوار می‌بیند؟ اسم با ال و سپس مصدر فصیح أعاد با ال.|الصبر الإعادة/الصبر الاعادة|«ما عندي ذاك الصبر» و «أظلّ أعيد» علت و مصداق را کنار هم می‌گذارند.|o_3c052
+text:dua13|L|دو کار عبادی را که گوینده در ادامهٔ آرزوی سفر می‌آورد به ترتیب با دو اسم عربی معرفه بنویس.|الحج العمرة|عبارت آرزوست و از انجام پیشین این دو عمل خبر نمی‌دهد.|o_3c082
+text:sky1|L|شهر رؤیاییِ بازدیدشده و نخستین ویژگی نام‌برده پس از «شفت» چیست؟ نام شهر و سپس مصدر عربی با ال.|دبي التطور|بازدید در گذشته رخ داده و «التطوّر» پیش از فناوری می‌آید.|o_1c015
+text:f628|L|مقطعِ مورد نظر و آخرین مانع احتمالی در جمع کردن تحصیل و زندگی را بنویس. نام مقطع بدون ال و اسمِ محل با ال.|ماجستير البيت|ادامهٔ تحصیل نیت اوست و در پایان از مسئولیت‌ها و خانه حرف می‌زند.|o_3c034
+text:b2|L|در دو سؤال مصاحبه، اول از چه موفقیتی و سپس از چه تجربهٔ ناخوشایندی می‌پرسد؟ اسم موفقیت و ترکیب دوکلمه‌ای ناکامی را بدون ال بنویس.|إنجاز خيبة أمل/انجاز خيبة أمل/إنجاز خيبة امل/انجاز خيبة امل|دومی ناکامی‌ای است که به یادگیری انجامیده باشد.|o_1p006
+syntax:nested|W|«پزشکی که مرا درمان کرد برگشت.» جمله را با عاد آغاز کن و از الطبيب، الذي و عالج با ضمیر متصل استفاده کن.|عاد الطبيب الذي عالجني|ضمیر نی مفعولِ فعلِ صله است.
+syntax:separator|W|«همین دو زن پژوهشگر برنده‌اند.» از إنّ، مثنای الباحثة و الفائزة با ال و ضمیر فصل استفاده کن.|إن الباحثتين هما الفائزتان/ان الباحثتين هما الفائزتان|اسم إنّ با یاء و خبر آن با الف می‌آید.
+sense:report|W|«فروشنده مدعی شد نسخه اصل است، اما کارشناس آن را رد کرد.» به ترتیب از زعم، البائع، أنّ، النسخة، أصلية، لكنّ، الخبير و نفى ذلك استفاده کن.|زعم البائع أن النسخة أصلية لكن الخبير نفى ذلك/زعم البائع أن النسخة أصلية ولكن الخبير نفى ذلك|نظر فروشنده و واکنش کارشناس باید جدا بمانند.
+text:f1659|W|«پژوهشگران می‌گویند علت ناشناخته است.» با يقول، الباحثون، إنّ، السبب و مجهول در همین ترتیب بنویس.|يقول الباحثون إن السبب مجهول|پس از فعل قول در نقل جمله إنّ می‌آید.
+syntax:occupation|W|«دو نامه را خواندم.» هر دو را با ال در آغاز و به صورت منصوبِ اشتغال بیاور و از قرأت با ضمیر متصل استفاده کن.|الرسالتين قرأتهما|اسمِ منصوبِ مثنی با یاء و ضمیرِ مفعولِ آن هماست.
+syntax:specialize|W|«ما مترجمان به متن احترام می‌گذاریم.» با نحن، اسم اختصاص جمع مذکر سالم معرفه، نحترم و النص جمله بساز.|نحن المترجمين نحترم النص|المترجمين اسم مختص است و جملهٔ فعلیه پیام را کامل می‌کند.
+verb:كون-imperative|W|از چند زن بخواه در نقل خبر دقیق باشند. با امر كان، جمع دقيق و «في نقل الخبر» جمله بساز. فقط فعل را با همهٔ حرکت‌ها بنویس.|*كُنَّ دقيقات في نقل الخبر|در «كُنَّ» نون نسوه آمده و دقيقات خبر است.
+text:f628|W|«غیبت با خستگی ارتباط دارد، اما علت را نمی‌دانیم.» از يرتبط، الغياب، التعب، لكنّنا، لا نعرف و السبب استفاده کن.|يرتبط الغياب بالتعب لكننا لا نعرف السبب/يرتبط الغياب بالتعب ولكننا لا نعرف السبب|ارتباطِ دو پدیده با نسبت دادنِ علت تفاوت دارد.
+syntax:particle|W|«شتاب نکن، مبادا خطا کنی.» با لا، تَتَعَجَّلْ و مضارع أخطأ برای یک مرد، با فاء سببیه بنویس. فقط دو فعل و فاء را کامل حرکت‌گذاری کن.|*لا تَتَعَجَّلْ فَتُخْطِئَ|فعل نخست مجزوم و دومی به أن مقدّر منصوب است.
+syntax:exceptioncase|W|«از دانشجویان جز دو نفر حاضر نشدند.» با ما، حضر، الطلّاب، إلّا و اثنان بر وجه بدل بنویس.|ما حضر الطلاب إلا اثنان|دو نفر از همان گروه‌اند. بدل به پیروی از الطلاب مرفوع است.
+syntax:emphatic|W|«هرگز راز را فاش نکن.» از لا، مضارع أفشى با نون تأکید ثقیله برای مرد مفرد و السر استفاده کن. فقط فعل را کامل حرکت‌گذاری کن.|*لا تُفْشِيَنَّ السر|یای پایانی در برابر نون تأکید مستقیم ظاهر می‌شود.
+text:f343|W|«بهبود آغاز شد ولی تمام نشد.» با بدأ، التحسّن، لكنّه، لم و اكتمل جمله بساز.|بدأ التحسن لكنه لم يكتمل/بدأ التحسن ولكنه لم يكتمل|بعد از لم مضارع مجزوم می‌آید.
+syntax:source|W|«مهارت دختر در زبان مرا شگفت‌زده کرد.» با أدهشني و مصدر إتقان، سپس الفتاة و اللغة جمله بساز.|أدهشني إتقان الفتاة اللغة|مصدرِ إتقان به انجام‌دهنده اضافه شده و اللغة مفعول آن است.
+text:b2|W|«تاریخ را از پدرم آموختم و به دخترم یاد دادم.» به ترتیب از تعلّمت، التاريخ، من، أبي، واو و علّمت با ضمیرِ تاریخ و ابنتي استفاده کن.|تعلمت التاريخ من أبي وعلمته ابنتي/تعلمت التاريخ من أبي وعلمت ابنتي إياه|هاء به تاریخ برمی‌گردد و دختر دریافت‌کننده است.
+syntax:masdari|W|«از اینکه آن دو مرد رسیدند خوشحال شدم.» با سرّني، أنّ با ضمیر مثنی و ماضی وصل بنویس.|سرني أنهما وصلا|ضمیر متصل اسم أنّ و جملهٔ فعلیه خبر آن است.
+syntax:bound|W|«این دو پژوهشگر مرد اکنون در حال بررسی نتایج‌اند.» به ترتیب از الباحثان، اسم فاعل نکرهٔ راجع، النتائج و الآن استفاده کن.|الباحثان مراجعان النتائج الآن|اسم فاعل در جایگاه خبر به معنای حال مفعول می‌گیرد.
+text:pairtimechange|W|«قبلاً هر روز می‌نوشتم، ولی اکنون به زحمت می‌نویسم.» با كنت، أكتب، كلّ يوم، أمّا الآن و بالكاد همراه با فاء جواب جمله بساز.|كنت أكتب كل يوم أما الآن فبالكاد أكتب/كنت أكتب كل يوم وأما الآن فبالكاد أكتب|فاء، بخش دوم را به أمّا وصل می‌کند.
+verb:كرم-imperative|W|«بزرگوار باش و همسایه‌ات را گرامی بدار.» برای یک مرد فقط دو فعل امر از كرم با واو عطف و سپس جارك. افعال و واو را کامل حرکت‌گذاری کن.|*اُكْرُمْ وَأَكْرِمْ جارك/ٱكْرُمْ وَأَكْرِمْ جارك|همزهٔ وصل و حرکت راء در امرِ فعل لازم با باب إفعال فرق دارند.
+root:ملك|W|«پادشاه بخشی از دارایی‌اش را فروخت.» از باع، الملك، بعض و ملك با ضمیر مذکر استفاده کن. فقط میم و لامِ هر دو اسم ریشهٔ ملك را حرکت بده.|*باع المَلِك بعض مِلْكه|مَلِك فاعل و مِلْك دارایی است.
+syntax:negma|W|«این دو مرد غایب نیستند.» با ما‌ی حجازی، هذان و مثنای نکرهٔ غائب جمله بساز.|ما هذان غائبين|اسم ما مرفوع و خبر منصوب است. یاء در غائبين نقش را آشکار می‌کند.`
+
+// Topic, then prompt, key and rationale in RGWWLL order. Each form uses one of each pair.
+const l4Probes = `syntax:nested|أخبرتني هند أنّ هدى كتبت البحث الذي قرأته ليلى. نام نویسنده و خواننده را به ترتیب بیاور.|هدى ليلى/هدي ليلي/هدى ليلي/هدي ليلى|هند فقط منبع نقل است.|در «عرفتُ الذي سافر» نام نقش جملهٔ سافر به عربی چیست؟|صلة الموصول/صلة|فاعل پنهان به الذي برمی‌گردد.|با «قالت» و «المديرة» نقل کن که «القاعة جاهزة». از إنّ استفاده کن.|قالت المديرة إن القاعة جاهزة|إنّ آغاز جملهٔ منقول است.|با زعم، الكاتب، أنّ، الخبر و صحيح ادعای نویسنده را نقل کن.|زعم الكاتب أن الخبر صحيح|پس از زعم، مصدر مؤول با أنّ می‌آید.|@o_1p017 با کدام ترکیب سه‌واژه‌ای فصیح به جای بنفس الوقت می‌توانی بخش دوم را آغاز کنی؟ از في، الوقت و نفس با ضمیر استفاده کن.|في الوقت نفسه|ضمیر تأکید به الوقت برمی‌گردد.|@o_2p025 آخرین تعبیر گفتاری را که مشخص می‌کند رفتار با چه کسی است با مع و ضمیر فصیح بنویس.|معي|طرف رفتار، خود گوینده است.
+syntax:occupation|سأل وليد أخاه فلم يُجبه. أجابه جاره فشكره وليد. چه کسی اول پاسخ نداد و چه کسی کمک کرد؟ دو اسمِ نسبت با ضمیرِ وليد در حالت رفع.|أخوه جاره/اخوه جاره|هاء در فشكره به همسایه برمی‌گردد. اسم اول را در حالت رفع می‌آوریم.|در «إيّاكم نخصّ» نقش إياكم را با دو یا سه کلمهٔ عربی بنویس.|مفعول به/مفعول به مقدم|ضمیر منفصل پیش از فعل آمده است.|با «نحن» و اختصاص از «المهندسون» و «نراجع الخطّة» جمله بساز.|نحن المهندسين نراجع الخطة|جمع سالم در نصب یاء می‌گیرد.|«این دو کتاب را خریدم». با الكتابين شروع کن و از اشتريت با ضمیر استفاده کن.|الكتابين اشتريتهما|مفعولِ فعلِ آشکار ضمیر مثنی است.|@o_2p031 صفت مؤنثی که بارها برای درس به کار می‌رود چیست؟ بدون ال.|أساسية/اساسية|«مادّة» مؤنث است.|@o_3c085 کدام اسم پس از على نشان می‌دهد گوینده را امین می‌دانند؟|سر|ائتمان بر راز دلالت دارد.
+syntax:particle|حذّر سالم زيادًا من التأخير. تأخّر سالم وحده. نام هشداردهنده و سپس کسی را که به موقع رسیده به فرض حضور هر دو بنویس.|سالم زياد|تنها خودِ هشداردهنده دیر کرده است.|در «ما مررتُ بأحدٍ إلا خالدٍ» نقش خالد را بر اساس کسره با یک اصطلاح عربی بگو.|بدل|تابع أحدٍ مجرور است.|«هیچ‌کس جز یوسف بازنگشت» را با ما، عاد، أحد، إلا و يوسف بنویس.|ما عاد أحد إلا يوسف|استثنا پس از نفی است.|از مردی بخواه با نهی ساده گزارش را فراموش نکند. از نسي و التقرير استفاده کن.|لا تنس التقرير|حرف عله در جزم می‌افتد.|@o_1p020 دو گروه اسمی پس از «مراعاة» را با ضمیر، بدون واو میانشان بنویس.|مشاعرهم ظروفهم|گوینده از احساسات و شرایط دیگران می‌گوید.|@o_2c066 قید شدتِ پیش از أستمتع را به یک واژهٔ فصیح از ریشهٔ كثر تبدیل کن. الف نصب را بیاور.|كثيرا|كلش در اینجا شدت را می‌رساند.
+syntax:source|در «أفادني تعليمُ ليلى هدى الحسابَ» نام آموزگار و سپس شاگرد را بنویس.|ليلى هدى/ليلي هدي/ليلى هدي/ليلي هدى|مصدر به عامل خود اضافه شده است.|در «سرّني أن تتعاونا» مصدرِ تعاون با ضمیر دو مخاطب را به جای عبارت پس از سرّني بنویس.|تعاونكما|الفِ تثنیه در فعل به ضمیر کما تبدیل می‌شود.|با «أحبّ»، أنْ و مضارع تعلّم بگو دوست دارم الخطّ را یاد بگیرم.|أحب أن أتعلم الخط|فاعل هر دو فعل گوینده است.|با «أعجبني» و «شرح» و «الطالب» و «الفكرة» جمله‌ای بساز که در آن مصدر به دانشجو اضافه شود.|أعجبني شرح الطالب الفكرة|دانشجو عامل توضیح و الفكرة مفعول است.|@o_3c033 خواهر به او تمایز چه دو چیزی را می‌آموخت؟ هر دو اسم را با ال و بدون حرف جر بنویس.|الصح الغلط|دو انتهای ساخت الصح من الغلط را بشنو.|@o_1p006 صفت پرسشی عراقی آغاز سؤال‌ها را در «… هو أكبر إنجاز» با واژهٔ پرسشیِ کوتاه فصیح جایگزین کن. فقط جای خالی.|ما|شنو در این ساخت با ما متناظر است.
+syntax:bound|كتب عليّ التقرير. زيدٌ مُراجِعٌ التقريرَ غدًا. نام نویسنده و بازبین را به ترتیب بنویس.|علي زيد|قید غدًا نشان می‌دهد مرور هنوز پیش روست.|وزن «شكور» و «غفّار» را به ترتیب با تمام حرکت‌های درونی و بدون تنوین بنویس.|*فَعُول فَعَّال|واوِ مد و تشدیدِ عین دو الگو را جدا می‌کنند.|با «هو» و اسم فاعل نکره از حمل و «الحقيبة الآن» حمل کنونی را گزارش کن.|هو حامل الحقيبة الآن|قید حال با عمل اسم فاعل سازگار است.|با «كانت» و «تقرأ» و «كلّ يوم» عادت پیشین یک زن را گزارش کن.|كانت تقرأ كل يوم|مضارع پس از كان استمرار یا عادت گذشته را می‌سازد.|@o_3n006 بازهٔ کل کتاب‌هایی که گوینده حدوداً خوانده چیست؟ حد پایین و بالا را فقط با رقم و فاصله بنویس.|60 70|در پایان از «ستين سبعين» و کل عمر می‌گوید.|@o_3x001 کدام رنگ تداعی‌ها را آغاز می‌کند؟ صفت مذکر با ال.|الأحمر/الاحمر|تداعی با رنگ سرخ آغاز می‌شود.
+text:sky1|كتب نادر «تنفّست المدينة». قاست هالة نقاء الهواء. کدام نام با اندازه‌گیری و کدام با تصویر ادبی پیوند دارد؟ به ترتیب بنویس.|هالة نادر|تنفس به شهر نسبت داده شده است.|در «ما العاملون غائبين» نشانهٔ نصب خبر به عربی با ال چیست؟|الياء|جمع مذکر سالم در نصب یاء می‌گیرد.|از دو مرد بخواه با فعل أكرم و «الضيف» مهمان را گرامی بدارند.|أكرما الضيف|الفِ پایان فعل برای دو مخاطب است.|با «ليس» و «الطالبان» و مثنای غائب غیبت را نفی کن.|ليس الطالبان غائبين|خبر با یاء مثنی منصوب می‌شود.|@o_1c016 به جای «يخلّيني أستكشف» از يجعل با ضمیر اول شخص و مضارع فصیح استفاده کن.|يجعلني أستكشف/يجعلني استكشف|ضمیر متصلِ فعل نخست و فاعلِ فعل دوم یک مرجع دارند.|@o_1c015 دو حوزه‌ای را که گوینده پس از «شفت» می‌آورد با ال و به ترتیب بدون واو بنویس.|التطور التكنولوجيا|رشد و فناوری دلیل توصیف شهرند.`
+</script>
+<script>'use strict'
+// Shared renderer. Keep L3 action names and trial IDs stable for existing backups.
+function registerAdvanced(level,chapter,scenes,probes,finals){
+  const viewId=level.toLowerCase()
+  const heading=chapter+' · '+stageTitles[Number(level.slice(1))]
+  const topics=C.route.filter(t=>t.level===level)
+  const keys=topics.flatMap(txKeys)
+  const lessons=txRows(scenes), tasks=txRows(probes)
+  const index=(key=null,label=heading)=>btn(esc(label),'go',[viewId,key],'quiet')
+  PARENT[viewId]='path'
+
+  function dueForLevel(now=Date.now()){
+    const ready=[]
+    for(const key of keys){
+      const date=state.done[key]?.[0]
+      if(!date||trialRecord(viewId+'-week',key))continue
+      const early=trialRecord(viewId+'-day',key)
+      const stage=early?'week':'day'
+      const time=Math.max(early?Math.max(date+7*DAY,early.t+DAY):date+DAY,(trialRecord(viewId+'-wait',key)?.t||0)+DAY)
+      if(now>=time)ready.push({key,time,stage})
+    }
+    return ready.sort((a,b)=>a.time-b.time)
   }
-  return ready.sort((a,b)=>a.time-b.time)
-}
-function l3Card(key,stage='guess'){
-  const [first,model,why,transfer,sample]=l3Lessons.get(key)
-  const late=['day','week'].includes(stage),second=['change','week'].includes(stage)
-  const clips=l2Clips(key)
-  const title={guess:'پیش از توضیح',change:'کاربرد تازه',day:'بازیابی یک‌روزه',week:'بازیابی هفت‌روزه'}[stage]
-  return '<section class="discover three-scene" data-stage="'+stage+'" data-key="'+esc(key)+'">'+
-    '<div class="discover-tag"><span>'+title+'</span><small>'+fa(l3Keys.indexOf(key)+1)+' از ۹۵</small></div>'+
-    (second?'<p>'+esc(first)+'</p>':'')+'<h2>'+esc(second?transfer:first)+'</h2>'+
-    clips.map((clip,i)=>say(clip,clips.length===1?'شنیدن پیام':'پیام '+fa(i+1))).join('')+
-    '<form data-do="l3Answer"><textarea dir="auto" name="response" rows="2" maxlength="1200" aria-label="پاسخ من" placeholder="پاسخ و سرنخت را بنویس"></textarea>'+
-    '<div class="row"><button class="primary">مقایسه با نمونه</button>'+btn('نمی‌دانم','l3Skip',[],'quiet')+'</div></form>'+
-    '<div class="discover-answer" hidden tabindex="-1"><p class="mine" dir="auto"></p><small>یک پاسخ ممکن</small>'+
-    '<p dir="auto"><b>'+esc(second?sample:model)+'</b></p>'+(second?'<p>'+esc(model)+'</p>':'')+'<p>'+esc(why)+'</p>'+
-    (late?'<div class="row">'+btn('بدون کمک به نتیجه رسیدم','l3Rate',[true],'primary')+btn('فردا دوباره تمرین کنم','l3Rate',[false],'quiet')+'</div>':
-      stage==='guess'?btn('امتحان در موقعیت دیگر','l3Change',[],'primary'):'')+'</div></section>'
-}
-function l3Reveal(form,value){
-  const panel=form.closest('.three-scene'),{key,stage}=panel.dataset
-  const box=$('.discover-answer',panel)
-  if(!box.hidden)return
-  const due=stage==='day'||stage==='week'
-  if(due&&!l3Due().some(d=>d.key===key&&d.stage===stage))return go('l3')
-  // Revealing a delayed answer (even if the browser closes) restarts the waiting period.
-  rememberTrial(due?'l3-wait':'l3-'+stage,key,value)
-  if(due){
-    panel.dataset.attempt=trialRecord('l3-wait',key).id
-    if(!value)$('[data-do=l3Rate]',panel).hidden=true
+  function scene(key,stage='guess'){
+    const [first,model,why,transfer,sample,weekly,solution]=lessons.get(key)
+    const freshTask=weekly&&stage==='week'
+    const late=['day','week'].includes(stage),second=['change','week'].includes(stage)
+    const source=level==='L4'&&key.startsWith('text:')&&!freshTask?topicData('texts',key.slice(5)):null
+    // A comparison switches from a source reading to an independent Iraqi recording.
+    const spoken=source&&(source.base||second&&['f1659','f706','f343'].includes(source.id))
+    const clips=freshTask?[]:spoken?['o_'+source.clip]:source?.takes||l2Clips(key)
+    const sourceNote=source?(spoken?'گفتار عراقی · صدای مستقل از متن':'منبع متن · '+source.ref):''
+    const title={guess:'پیش از توضیح',change:'کاربرد تازه',day:'بازیابی یک‌روزه',week:'بازیابی هفت‌روزه'}[stage]
+    return '<section class="discover three-scene" data-stage="'+stage+'" data-key="'+esc(key)+'">'+
+      '<div class="discover-tag"><span>'+title+'</span><small>'+fa(keys.indexOf(key)+1)+' از '+fa(keys.length)+'</small></div>'+
+      (second&&!freshTask?'<p>'+esc(first)+'</p>':'')+'<h2>'+esc(freshTask?weekly:second?transfer:first)+'</h2>'+
+      (sourceNote?'<small>'+esc(sourceNote)+'</small>':'')+
+      (clips.length?'<div class="row">'+clips.map((clip,i)=>say(clip,clips.length===1?'شنیدن پیام':(source?'خوانش ':'پیام ')+fa(i+1))).join('')+'</div>':'')+
+      '<form data-do="'+viewId+'Answer"><textarea dir="auto" name="response" rows="2" maxlength="1200" aria-label="پاسخ من" placeholder="پاسخ و سرنخت را بنویس"></textarea>'+
+      '<div class="row"><button class="primary">مقایسه با نمونه</button>'+btn('نمی‌دانم',viewId+'Skip',[],'quiet')+'</div></form>'+
+      '<div class="discover-answer" hidden tabindex="-1"><p class="mine" dir="auto"></p><small>یک پاسخ ممکن</small>'+
+      '<p dir="auto"><b>'+esc(freshTask?solution:second?sample:model)+'</b></p>'+(second&&!freshTask?'<p>'+esc(model)+'</p>':'')+(freshTask?'':'<p>'+esc(why)+'</p>')+
+      (late?'<div class="row">'+btn('بدون کمک به نتیجه رسیدم',viewId+'Rate',[true],'primary')+btn('فردا دوباره تمرین کنم',viewId+'Rate',[false],'quiet')+'</div>':
+        stage==='guess'?btn('امتحان در موقعیت دیگر',viewId+'Change',[],'primary'):'')+'</div></section>'
   }
-  $('.mine',box).textContent=value?'پاسخ تو · '+value:due?'نمونه را بخوان و فردا دوباره تلاش کن.':'نمونه را با حدس خودت مقایسه کن.'
-  form.hidden=true
-  box.hidden=false
-  box.focus()
-}
-actions.l3Answer=(data,form)=>l3Reveal(form,data.get('response').trim())
-actions.l3Skip=b=>l3Reveal(b.closest('form'),'')
-actions.l3Rate=(success,b)=>{
-  const {key,stage,attempt}=b.closest('.three-scene').dataset
-  const last=trialRecord('l3-wait',key)
-  if(last?.id===attempt&&success&&last.value)rememberTrial('l3-'+stage,key,last.value)
-  go('l3')
-}
-actions.l3Change=b=>{
-  const panel=b.closest('.three-scene')
-  panel.outerHTML=l3Card(panel.dataset.key,'change')
-  $('.three-scene textarea').focus()
-}
-function l3First(bar,step){
-  const html=typeof step.html==='function'?step.html():step.html
-  const [kind,id]=run.key.split(':')
-  const link=kind==='sense'?btn('آزمایش معنای واژه','go',['lab','context/'+id],'quiet'):kind==='root'?rootLink(id,'شواهد و ساخت واژه'):''
-  return bar+'<section class="step discover-step">'+l3Card(run.key)+link+
-    '<details class="discover-full"><summary>توضیح، مثال و تمرین بیشتر</summary>'+html+'</details>'+
-    '<div class="foot">'+btn('ادامهٔ درس','step',[1],'primary')+l3Index(run.key,'راهنمای درس')+'</div></section>'
-}
-function l3Home(){
-  const t=l3Topics.find(t=>!passed(t.id))||checkById.get('L3')
-  return card('فصل سه · '+esc(t.title),'<p>'+fa(l3Keys.filter(k=>did(k)).length)+' از ۹۵ درس · '+fa(l3Due().length)+' مرور آماده</p>'+
-    btn('ادامه از نقشه','go',['path',passed('L3')?(nextCheck()?.id||'L3'):t.id],'primary')+l3Index())
-}
-views.l3=key=>{
-  const due=l3Due()
-  if(l3Lessons.has(key)){
-    const t=topicOf.get(key),review=due.find(d=>d.key===key)
-    const last=trialRecord('l3-change',key)
-    return l3Index()+card(esc(t.title)+' · '+esc(short(key.split(':'))),l3Card(key,review?.stage||'change')+
-      (!review&&last?.value?'<details><summary>آخرین پاسخ من</summary><p dir="auto">'+esc(last.value)+'</p></details>':'')+
-      btn('رفتن به درس','open',key.split(':'),'primary')+btn('نقشهٔ مبحث','go',['path',t.id],'quiet'))
+  function reveal(form,value){
+    const panel=form.closest('.three-scene'),{key,stage}=panel.dataset
+    const box=$('.discover-answer',panel)
+    if(!box.hidden)return
+    const due=stage==='day'||stage==='week'
+    if(due&&!dueForLevel().some(d=>d.key===key&&d.stage===stage))return go(viewId)
+    // Revealing a delayed answer (even if the browser closes) restarts the waiting period.
+    rememberTrial(due?viewId+'-wait':viewId+'-'+stage,key,value)
+    if(due){
+      panel.dataset.attempt=trialRecord(viewId+'-wait',key).id
+      if(!value)$('[data-do='+viewId+'Rate]',panel).hidden=true
+    }
+    $('.mine',box).textContent=value?'پاسخ تو · '+value:due?'نمونه را بخوان و فردا دوباره تلاش کن.':'نمونه را با حدس خودت مقایسه کن.'
+    form.hidden=true
+    box.hidden=false
+    box.focus()
   }
-  const current=l3Topics.find(t=>!passed(t.id))
-  return '<h1>فصل سه · بلاغت و استدلال</h1>'+
-    card('۹۵ درس در ۱۲ مبحث','<p>اول برداشت خودت را با یک نشانه از متن یا صدا توضیح بده. بعد موقعیت را تغییر بده. مرورهای یک و هفت روز بعد خودسنجی‌اند و نمرهٔ آزمون را عوض نمی‌کنند.</p>'+
-      btn('ادامه از نقشه','go',['path',current?.id||'L3'],'primary')+btn('کاوش ریشه و واژه','go',['lab','ety'],'quiet')+
-      (due.length?'<h3>'+fa(due.length)+' مرور آماده</h3>'+due.slice(0,6).map(d=>l3Index(d.key,short(d.key.split(':')))).join(''):'')+
-      '<p>برای هر مبحث ۸ پاسخ درست از ۱۰ و دست‌کم نصف هر مهارت لازم است. در آزمون جامع هر چهار مهارت را جداگانه با ۴ از ۵ بگذران.</p>')+
-    pendingPanel('L3')+l3Topics.map((t,i)=>'<details class="card" '+(t===current?'open':'')+'><summary>'+fa(i+1)+' · '+esc(t.title)+' · '+fa(txKeys(t).filter(did).length)+' از '+fa(t.units.length)+(passed(t.id)?' ✓':'')+'</summary>'+
-      txKeys(t).map(k=>'<div class="line">'+unitRow(...k.split(':'))+l3Index(k,'تغییر موقعیت')+'</div>').join('')+checkControls(t)+'</details>').join('')+
-    card('پایان فصل',checkControls(checkById.get('L3'))+latestFocus('L3'))
+  actions[viewId+'Answer']=(data,form)=>reveal(form,data.get('response').trim())
+  actions[viewId+'Skip']=b=>reveal(b.closest('form'),'')
+  actions[viewId+'Rate']=(success,b)=>{
+    const {key,stage,attempt}=b.closest('.three-scene').dataset
+    const last=trialRecord(viewId+'-wait',key)
+    if(last?.id===attempt&&success&&last.value)rememberTrial(viewId+'-'+stage,key,last.value)
+    go(viewId)
+  }
+  actions[viewId+'Change']=b=>{
+    const panel=b.closest('.three-scene')
+    panel.outerHTML=scene(panel.dataset.key,'change')
+    $('.three-scene textarea').focus()
+  }
+  function firstStep(bar,step){
+    const html=typeof step.html==='function'?step.html():step.html
+    const [kind,id]=run.key.split(':')
+    const family={authority:'حكم',report:'قول',guard:'حفظ'}[id]
+    const link=kind==='sense'?btn('آزمایش معنای واژه','go',['lab','context/'+id],'quiet')+(family?rootLink(family,'ساخت و شاهدها'):''):kind==='root'?rootLink(id,'شواهد و ساخت واژه'):''
+    return bar+'<section class="step discover-step">'+scene(run.key)+link+
+      '<details class="discover-full"><summary>توضیح، مثال و تمرین بیشتر</summary>'+html+'</details>'+
+      '<div class="foot">'+btn('ادامهٔ درس','step',[1],'primary')+index(run.key,'راهنمای درس')+'</div></section>'
+  }
+  function home(){
+    const t=topics.find(t=>!passed(t.id))||checkById.get(level)
+    return card(chapter+' · '+esc(t.title),'<p>'+fa(keys.filter(k=>did(k)).length)+' از '+fa(keys.length)+' درس · '+fa(dueForLevel().length)+' مرور آماده</p>'+
+      btn('ادامه از نقشه','go',['path',passed(level)?(nextCheck()?.id||level):t.id],'primary')+index())
+  }
+  views[viewId]=key=>{
+    const due=dueForLevel()
+    if(lessons.has(key)){
+      const t=topicOf.get(key),review=due.find(d=>d.key===key)
+      const last=trialRecord(viewId+'-change',key)
+      return index()+card(esc(t.title)+' · '+esc(short(key.split(':'))),scene(key,review?.stage||'change')+
+        (!review&&last?.value?'<details><summary>آخرین پاسخ من</summary><p dir="auto">'+esc(last.value)+'</p></details>':'')+
+        btn('رفتن به درس','open',key.split(':'),'primary')+btn('نقشهٔ مبحث','go',['path',t.id],'quiet'))
+    }
+    const current=topics.find(t=>!passed(t.id))
+    return '<h1>'+heading+'</h1>'+
+      card(fa(keys.length)+' درس در '+fa(topics.length)+' مبحث','<p>اول برداشت خودت را با یک نشانه از متن یا صدا توضیح بده. بعد موقعیت را تغییر بده. مرورهای یک و هفت روز بعد خودسنجی‌اند و نمرهٔ آزمون را عوض نمی‌کنند.'+(level==='L4'?' در مرور هفت‌روزه با مثال تازه‌ای روبه‌رو می‌شوی.':'')+'</p>'+
+        btn('ادامه از نقشه','go',['path',current?.id||level],'primary')+btn('کاوش ریشه و واژه','go',['lab','ety'],'quiet')+
+        (due.length?'<h3>'+fa(due.length)+' مرور آماده</h3>'+due.slice(0,6).map(d=>index(d.key,short(d.key.split(':')))).join(''):'')+
+        '<p>برای هر مبحث ۸ پاسخ درست از ۱۰ و دست‌کم نصف هر مهارت لازم است. در آزمون جامع هر چهار مهارت را جداگانه با ۴ از ۵ بگذران.</p>')+
+      pendingPanel(level)+topics.map((t,i)=>'<details class="card" '+(t===current?'open':'')+'><summary>'+fa(i+1)+' · '+esc(t.title)+' · '+fa(txKeys(t).filter(did).length)+' از '+fa(t.units.length)+(passed(t.id)?' ✓':'')+'</summary>'+
+        txKeys(t).map(k=>'<div class="line">'+unitRow(...k.split(':'))+index(k,'تغییر موقعیت')+'</div>').join('')+checkControls(t)+'</details>').join('')+
+      card('پایان فصل',checkControls(checkById.get(level))+latestFocus(level))
+  }
+  fieldReview[level]=[]
+  fieldBank[level]=finals.split('\n').map(line=>{
+    const [key,skill,ask,forms,why,audio]=line.split('|')
+    fieldReview[level].push(key)
+    return {skill,ask,forms,why,audio}
+  })
+  function task(ref,n){
+    const row=tasks.get(ref.replace('.',':'))
+    const skill='RGWWLL'[n]
+    if(!row||!skill||n*3>=row.length)return
+    const [prompt,answers,why]=row.slice(n*3)
+    const [a,...also]=answers.replace(/^\*/,'').split('/')
+    const [,clip,ask]=prompt.match(/^@(o_\w+) (.+)$/)||[]
+    return {c:'assess:'+viewId+':'+ref+':'+n,k:skill,ask:passagePrompt(ask||prompt),a,also,why,
+      audio:clip,txMarks:answers.startsWith('*'),contextual:true}
+  }
+  return {topics,keys,lessons,index,scene,home,firstStep,dueForLevel,task}
 }
-fieldReview.L3=[]
-fieldBank.L3=l3Finals.split('\n').map(line=>{
-  const [key,skill,ask,forms,why,audio]=line.split('|')
-  fieldReview.L3.push(key)
-  return {skill,ask,forms,why,audio}
-})
-function l3Case(ref,n){
-  const row=l3Tasks.get(ref.replace('.',':'))
-  if(!row||![0,1,2,3].includes(n))return
-  const [prompt,answers,why]=row.slice(n*3)
-  const [a,...also]=answers.split('/')
-  return {c:'assess:l3:'+ref+':'+n,k:'RGWW'[n],ask:'<p>'+esc(prompt)+'</p>',a,also,why,contextual:true}
-}
+
+const {topics:l3Topics,keys:l3Keys,lessons:l3Lessons,index:l3Index,scene:l3Card,
+  home:l3Home,firstStep:l3First,dueForLevel:l3Due,task:l3Case}=
+  registerAdvanced('L3','فصل سه',l3Scenes,l3Probes,l3Finals)
+const {topics:l4Topics,keys:l4Keys,lessons:l4Lessons,index:l4Index,scene:l4Card,
+  home:l4Home,firstStep:l4First,dueForLevel:l4Due,task:l4Case}=
+  registerAdvanced('L4','فصل چهار',l4Scenes,l4Probes,l4Finals)
 </script>
 <script>'use strict'
 // Family key | two usages (head, Persian sense, example) | decision cue | new context | accepted responses.
@@ -16029,7 +16202,7 @@ function rootStudy(key){
     sensesForRoot(root)+(course?btn('درس خانواده','open',course.split(':'),'primary'):'')+rootSearchBox()
 }
 
-const meaningCases=txRows(senseTrials)
+const meaningCases=txRows(senseTrials+'\n'+l4Meanings)
 function meaningTrial(id){
   if(!meaningCases.has(id))return ''
   const [prompt,first,other]=meaningCases.get(id)
@@ -16060,7 +16233,7 @@ function meaningRows(query){
   const topics=C.senses.filter(t=>[t.title,...senseRoots(t),...t.models.flatMap(m=>[m.fa,m.parts.join('')])].some(s=>lexKey(s).includes(key)))
   const group=(title,rows)=>rows.length?'<h3>'+title+' · '+fa(rows.length)+'</h3><div class="word-grid">'+rows.join('')+'</div>':''
   const buttons=items=>items.map(t=>btn(esc(t.title)+'<small>'+esc(t.level)+'</small>','go',['lab','context/'+t.id],'word-pick'))
-  return group('معنا و استدلال در فصل سه',buttons(topics.filter(t=>meaningCases.has(t.id))))+
+  return group('معنا و استدلال در فصل سه و چهار',buttons(topics.filter(t=>meaningCases.has(t.id))))+
     group('مقایسه و ساخت واژه',pairs.map(([k,row])=>btn(ar(useTitle(k))+'<small>'+esc(row[1])+' · '+esc(row[4])+'</small>','go',['lexicon','@family/'+k],'word-pick')))+
     group('واژه در بافت در فصل‌های دیگر',buttons(topics.filter(t=>!meaningCases.has(t.id))))||
     '<p>مقایسه‌ای پیدا نشد.</p>'+wordLink(query)+bookLink(query)+rootLink()

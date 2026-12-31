@@ -25,6 +25,7 @@ jobs:
           python3 tools/journey_audit.py
           python3 tools/words_audit.py
           python3 tools/l3_audit.py
+          python3 tools/l4_audit.py
           python3 tools/dictionary_forms.py --check
       - name: Check scripts and portable build
         run: |

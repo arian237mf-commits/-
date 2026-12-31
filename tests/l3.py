@@ -82,7 +82,7 @@ with sync_playwright() as pw:
             go('lab','context/'+k)
             check($$('[data-do=meaningPick]').length===2,'meaning '+k)
           }
-          check(rootFiles.size===60&&meaningCases.size===11&&l3Lessons.size===95,'coverage')
+          check(rootFiles.size===60&&meaningCases.size===14&&l3Lessons.size===95,'coverage')
           for(const k of l3Keys){
             openRun(...k.split(':'),0)
             check($('.three-scene')?.dataset.key===k&&document.documentElement.scrollWidth<=361,'scene '+k)

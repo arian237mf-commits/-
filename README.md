@@ -1,6 +1,6 @@
 ## [دانلود مستقیم آخرین نسخهٔ تک‌فایلی لِسان · Lisan.html](https://github.com/arian237mf-commits/-/raw/refs/heads/main/Lisan.html)
 
-حدود ۱۰۱ مگابایت · شامل L0 تا L3، ریشه‌شناسی، واژه‌شناسی، معجم‌ها و آزمون‌ها. فایل را ذخیره کن و با Chrome یا Edge باز کن. برای اجرا نیازی به نصب یا ساخت برنامه نیست.
+حدود ۱۰۱ مگابایت · شامل L0 تا L4، ریشه‌شناسی، واژه‌شناسی، معجم‌ها و آزمون‌ها. فایل را ذخیره کن و با Chrome یا Edge باز کن. برای اجرا نیازی به نصب یا ساخت برنامه نیست.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="vendor/lisan/W-01-D.svg">
@@ -13,7 +13,7 @@
 
 [![آزمون‌های لسان](https://github.com/arian237mf-commits/-/actions/workflows/lisan-offline.yml/badge.svg?branch=main)](https://github.com/arian237mf-commits/-/actions/workflows/lisan-offline.yml)
 
-**نسخهٔ آزمایشی** · ۵۴ درس در L0، ۱۳۰ درس در L1، ۲۰۷ درس در L2 و ۹۵ درس در L3 · [نقشهٔ دو فصل اول](docs/content/learning-journey.csv) · [راهنمای فصل دو](docs/content/L2.fa.md) · [راهنمای فصل سه](docs/content/L3.fa.md)
+**نسخهٔ آزمایشی** · ۵۴ درس در L0، ۱۳۰ درس در L1، ۲۰۷ درس در L2، ۹۵ درس در L3 و ۴۹ درس در L4 · [نقشهٔ دو فصل اول](docs/content/learning-journey.csv) · [راهنمای فصل دو](docs/content/L2.fa.md) · [راهنمای فصل سه](docs/content/L3.fa.md) · [راهنمای فصل چهار](docs/content/L4.fa.md)
 
 ## شروع اولین درس
 
@@ -65,6 +65,12 @@ python3 build.py
 از «مسیر» وارد «فصل سه · بلاغت و استدلال» شو. در ۱۲ مبحث نخست از روی قرینه حدس بزن، پاسخ خودت را با نمونه بسنج و با عوض شدن موقعیت دوباره جواب بده. مرورهای یک و هفت روز بعد خودسنجی‌اند. آزمون هر مبحث ۱۰ پرسش دارد و در آزمون جامع باید از هر مهارت دست‌کم ۴ پرسش از ۵ را درست پاسخ بدهی.
 
 [راهنمای فصل سه](docs/content/L3.fa.md) · [۹۵ درس](docs/content/L3-audit.csv) · [۱۲۸ سؤال تألیفی](docs/content/L3-exams.csv) · [کاربرد واژه‌ها در بافت](docs/content/L3-senses.csv) · [فهرست صوت](docs/content/L3-audio.csv)
+
+## از کجا فصل چهار را شروع کنم؟
+
+در «مسیر»، «فصل چهار · متن کلاسیک و روایت امروز» را باز کن. در ۶ مبحث، نقش جمله را با حذف یا جابه‌جایی یک بخش بیازما، گفتهٔ شاهد را از برداشت گزارشگر جدا کن و روایت شنیده‌شده را از زبان شخص دیگری بنویس. در مرور هفت‌روزهٔ هر درس نمونه‌ای تازه داری.
+
+[راهنمای فصل چهار](docs/content/L4.fa.md) · [۴۹ درس](docs/content/L4-audit.csv) · [۱۱۶ سؤال تألیفی](docs/content/L4-exams.csv) · [۳۰ فایل صوتی](docs/content/L4-audio.csv) · [واژه در بافت](docs/content/L4-senses.csv)
 
 ## در L0 و L1 چه چیزی سنجیده می‌شود؟
 

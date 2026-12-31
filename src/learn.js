@@ -18,7 +18,7 @@ function assessmentLesson(c){
     const key=l2Keys.find(k=>l2Clips(k).some(clip=>clip===audio||audio?.startsWith(clip+'_')))
     if(key)return key
   }
-  const key=['l2','l3'].includes(kind)?id.replace('.',':'):kind+':'+id
+  const key=['l2','l3','l4'].includes(kind)?id.replace('.',':'):kind+':'+id
   return topicOf.has(key)?key:null
 }
 const answers = () => '<details><summary>پاسخ‌ها</summary>' + run.exam.map(x => {
