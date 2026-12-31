@@ -22,8 +22,9 @@ def table(name, width, count):
 
 usage = table('usagePairs', 9, 40)
 forms = table('formationTasks', 3, 40)
+practice = table('guidedWords', 3, 40)
 spoken = table('dialectTasks', 7, 20)
-if usage.keys() != forms.keys():
+if not usage.keys() == forms.keys() == practice.keys():
     raise ValueError('Unpaired family exercise')
 tasks = []
 
@@ -51,7 +52,7 @@ def export(name, header, rows):
         writer.writerows(rows)
 
 
-export('usage', 'کلید|اول|معنی اول|جملهٔ اول|دوم|معنی دوم|جملهٔ دوم|نکته',
-       [[key, *row[:7]] for key, row in usage.items()])
+export('usage', 'کلید|اول|معنی اول|جملهٔ اول|دوم|معنی دوم|جملهٔ دوم|نکته|تمرین هدایت‌شده|پاسخ (* با حرکت)|توضیح',
+       [[key, *row[:7], *practice[key]] for key, row in usage.items()])
 export('tests', 'شناسه|صورت سؤال|پاسخ‌های پذیرفته|حرکت الزامی|دلیل|صوت', tasks)
 print(len(usage), 'contrasts,', len(tasks), 'questions,', len(spoken), 'clips')

@@ -72,6 +72,10 @@ with sync_playwright() as pw:
             assert(seen.size===x.fam.length,x.root)
             total+=seen.size
           }
+          for(const k of usages.keys()){
+            const guided=guidedWord(k),exam=wordQuestion('lex:G:'+k)
+            assert(correct(guided,guided.a)&&!correct(exam,guided.a),k)
+          }
           const ids=Object.values(wordPool).flat()
           assert(ids.length===120&&marked>0,'coverage')
           for(const c of ids){

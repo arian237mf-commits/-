@@ -2,6 +2,12 @@
 // Course lookup and reading are intentionally separate from the historical dictionaries.
 const usages=txRows(usagePairs)
 const wordForms=txRows(formationTasks)
+const wordPractice=txRows(guidedWords)
+function guidedWord(key){
+  const [ask,forms,why]=wordPractice.get(key)
+  const [a,...also]=forms.replace(/^\*/,'').split('/')
+  return {ask,forms,why,a,also,contextual:true,txMarks:forms.startsWith('*')}
+}
 const spokenWords=txRows(dialectTasks)
 const familyKey=k=>['فردوس','خوش'].includes(k)?'کلید واژه':'ریشه'
 const wordLink=(q='',label='واژه‌نامه')=>btn(esc(label),'go',['lexicon','@words/'+q],'quiet')
@@ -22,7 +28,7 @@ function familyPage(id){
   if(!usages.has(id))return head+'<p>دو کاربرد را در جمله مقایسه کن، سپس خودت یک واژه بساز. بعضی جفت‌ها نزدیک‌معنا هستند و ریشهٔ مشترک ندارند.</p>'+
     '<div class="row">'+wordLink()+btn('شاهد قرآنی','go',['lab','root'],'quiet')+btn('خاستگاه تاریخی','go',['lab','ety'],'quiet')+toQuiz()+'</div>'+
     '<div class="word-grid">'+[...usages].map(([key,row])=>btn('<span lang="ar">'+esc(useTitle(key))+'</span><small>'+esc(row[1])+' · '+esc(row[4])+'</small>','go',['lexicon','@family/'+key],'word-pick')).join('')+'</div>'
-  const [ask,forms,why]=wordForms.get(id)
+  const {ask,forms,why}=guidedWord(id)
   const item=C.lex.find(x=>x.root===id)
   const root=lexAliases[id]||id
   return head+familyLink('','همهٔ مقایسه‌ها')+card(familyKey(id)+' · '+rootLetters(id),usePairs(id)+
@@ -33,7 +39,7 @@ function familyPage(id){
     '<details><summary>دیدن پاسخ و دلیل</summary>'+ar(forms.replace(/^\*/,''))+'<p>'+esc(why)+'</p></details><small>تمرین بدون نمره است.</small>')+toQuiz()
 }
 actions.wordTry=(data,form)=>{
-  const key=form.dataset.family,q=wordQuestion('lex:G:'+key),v=data.get('v').trim()
+  const key=form.dataset.family,q=guidedWord(key),v=data.get('v').trim()
   const ok=correct(q,v)
   $('#wordFeedback').innerHTML=ok?'<p class="note good">درست است. '+esc(q.why)+'</p>':
     '<p class="note">'+(q.txMarks&&norm(q.a)===norm(v)?'حروف درست‌اند. حرکت‌های خواسته‌شده را بررسی کن.':'یک بار دیگر به ساخت واژه نگاه کن. '+esc(q.why))+'</p>'
