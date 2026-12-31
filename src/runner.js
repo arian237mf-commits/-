@@ -69,6 +69,7 @@ function runView() {
   if (!run) return home()
   const s = run.steps[run.i], u = UNIT[run.kind].info(run.id)
   const bar = `<div class="runbar">${btn('✕ خروج', 'leave', [], 'quiet')}<div class="grow"><small>${esc(u.title)}</small><progress aria-label="پیشرفت درس" max="${run.steps.length}" value="${run.i + 1}"></progress></div><small>${fa(run.i + 1)}/${fa(run.steps.length)}</small>${soundSwitch()}</div>`
+  if(!run.i&&run.course&&l3Lessons.has(run.key)&&!s.q)return l3First(bar,s)
   if(!run.i&&run.course&&l2Lessons.has(run.key)&&!s.q)return l2First(bar,s)
   if(!run.i&&run.course&&encounters.has(run.key)&&!s.q)return discoveryStart(bar,s)
   const dialogue = !run.i && run.kind === 'speak' && lisanArt.dialogues[run.id]
@@ -86,7 +87,7 @@ function questionHtml(q, seed) {
   if (q.audio) body += `<div class="row">${btn('▶ شنیدن', 'hear', [q.audio, state.set.rate], 'say')}${btn('آهسته', 'hear', [q.audio, 0.7], 'quiet')}</div>`
   if (q.opts) body += '<div class="opts">' + mix([q.a, ...q.opts], seed).map(o => btn(esc(o), 'answer', [o], /[\u0600-\u06ff]/.test(o) && q.arabicOpts !== false && q.optAr ? 'opt ar' : 'opt')).join('') + '</div>'
   else if (q.tiles) body += `<div class="slots ar" id="slots" dir="rtl"></div><div class="opts">${mix(q.tiles.map((t, i) => [t, i]), seed).map(([t, i]) => btn(esc(t), 'tile', [t, i], 'opt ar')).join('')}</div>${btn('برگرداندن واژه', 'undoTile', [], 'quiet')} ${btn('پاک کردن', 'untile', [], 'quiet')} ${btn('بررسی', 'answerTiles', [], 'primary')}`
-  else body += `<form data-do="answerForm" class="row"><input name="v" aria-label="${q.field||q.contextual?'پاسخ مستقل':'پاسخ عربی'}" class="grow ar" dir="rtl" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${q.field||q.contextual?'پاسخ را طبق درخواست سؤال بنویس':'پاسخت را به عربی بنویس'}" required><button class="primary">بررسی</button></form>${q.txMarks || q.writing && q.writing.goal!=='iraqi' ? markPad() : ''}${keyboard()}`
+  else body += `<form data-do="answerForm" class="row"><input name="v" aria-label="${q.field||q.contextual?'پاسخ مستقل':'پاسخ عربی'}" class="grow ar" dir="rtl" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${q.field||q.contextual?'پاسخ تو':'پاسخت را به عربی بنویس'}" required><button class="primary">بررسی</button></form>${q.txMarks || q.writing && q.writing.goal!=='iraqi' ? markPad() : ''}${keyboard()}`
   const support=lessonSupport(q)
   if(!support && zeroHelpKey(q)) body+='<div class="t-help">'+btn('توضیح درس و مثال','zeroHelp',[],'chip')+'<div class="z-hint"></div></div>'
   return `${support}<div class="ask">${q.ask}</div>${body}<div id="fb" aria-live="polite"></div><div class="foot">${q.exam ? '' : btn('راهنما', 'hint', [], 'quiet')}${btn(q.exam ? 'نمی‌دانم' : 'رد کردن', support?'previewSkip':'skipQ', ['skipped'], 'quiet')}${btn('سؤال اشکال دارد', 'skipQ', ['flawed'], 'quiet')}</div>`

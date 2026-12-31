@@ -801,6 +801,14 @@ body[data-view="cross"] .tx-feedback { margin-block:1rem }
 #studyMatches,#lexResults {scroll-margin-top:4.7rem}
 .lex-library {margin:.5rem 0 0;font-size:.88rem}
 .lex-library[open] .lex-covers {margin-top:.6rem}
+.three-scene textarea {width:100%;min-height:5.5rem;resize:vertical}
+.three-scene .mine {overflow-wrap:anywhere;white-space:pre-wrap}
+.root-try .grow,form[data-do=findFamily] input,form[data-do=meaningSearch] input {min-width:0}
+.three-scene [hidden],.root-try [hidden] {display:none}
+.sense-trial {margin-block:1rem}
+#meaningList {scroll-margin-top:4rem}
+/* A full passage needs space for the task and response on narrow screens. */
+.ask > div.ar.q:has(+ p) { font-size:clamp(1.35rem,3vw,1.65rem); line-height:2.1; text-align:start }
 </style>
 </head>
 <body>
@@ -2419,6 +2427,7 @@ function runView() {
   if (!run) return home()
   const s = run.steps[run.i], u = UNIT[run.kind].info(run.id)
   const bar = `<div class="runbar">${btn('✕ خروج', 'leave', [], 'quiet')}<div class="grow"><small>${esc(u.title)}</small><progress aria-label="پیشرفت درس" max="${run.steps.length}" value="${run.i + 1}"></progress></div><small>${fa(run.i + 1)}/${fa(run.steps.length)}</small>${soundSwitch()}</div>`
+  if(!run.i&&run.course&&l3Lessons.has(run.key)&&!s.q)return l3First(bar,s)
   if(!run.i&&run.course&&l2Lessons.has(run.key)&&!s.q)return l2First(bar,s)
   if(!run.i&&run.course&&encounters.has(run.key)&&!s.q)return discoveryStart(bar,s)
   const dialogue = !run.i && run.kind === 'speak' && lisanArt.dialogues[run.id]
@@ -2436,7 +2445,7 @@ function questionHtml(q, seed) {
   if (q.audio) body += `<div class="row">${btn('▶ شنیدن', 'hear', [q.audio, state.set.rate], 'say')}${btn('آهسته', 'hear', [q.audio, 0.7], 'quiet')}</div>`
   if (q.opts) body += '<div class="opts">' + mix([q.a, ...q.opts], seed).map(o => btn(esc(o), 'answer', [o], /[\u0600-\u06ff]/.test(o) && q.arabicOpts !== false && q.optAr ? 'opt ar' : 'opt')).join('') + '</div>'
   else if (q.tiles) body += `<div class="slots ar" id="slots" dir="rtl"></div><div class="opts">${mix(q.tiles.map((t, i) => [t, i]), seed).map(([t, i]) => btn(esc(t), 'tile', [t, i], 'opt ar')).join('')}</div>${btn('برگرداندن واژه', 'undoTile', [], 'quiet')} ${btn('پاک کردن', 'untile', [], 'quiet')} ${btn('بررسی', 'answerTiles', [], 'primary')}`
-  else body += `<form data-do="answerForm" class="row"><input name="v" aria-label="${q.field||q.contextual?'پاسخ مستقل':'پاسخ عربی'}" class="grow ar" dir="rtl" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${q.field||q.contextual?'پاسخ را طبق درخواست سؤال بنویس':'پاسخت را به عربی بنویس'}" required><button class="primary">بررسی</button></form>${q.txMarks || q.writing && q.writing.goal!=='iraqi' ? markPad() : ''}${keyboard()}`
+  else body += `<form data-do="answerForm" class="row"><input name="v" aria-label="${q.field||q.contextual?'پاسخ مستقل':'پاسخ عربی'}" class="grow ar" dir="rtl" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${q.field||q.contextual?'پاسخ تو':'پاسخت را به عربی بنویس'}" required><button class="primary">بررسی</button></form>${q.txMarks || q.writing && q.writing.goal!=='iraqi' ? markPad() : ''}${keyboard()}`
   const support=lessonSupport(q)
   if(!support && zeroHelpKey(q)) body+='<div class="t-help">'+btn('توضیح درس و مثال','zeroHelp',[],'chip')+'<div class="z-hint"></div></div>'
   return `${support}<div class="ask">${q.ask}</div>${body}<div id="fb" aria-live="polite"></div><div class="foot">${q.exam ? '' : btn('راهنما', 'hint', [], 'quiet')}${btn(q.exam ? 'نمی‌دانم' : 'رد کردن', support?'previewSkip':'skipQ', ['skipped'], 'quiet')}${btn('سؤال اشکال دارد', 'skipQ', ['flawed'], 'quiet')}</div>`
@@ -3692,8 +3701,8 @@ function draw() {
   $('#nav').innerHTML = navigation()
   $('#nav .on')?.setAttribute('aria-current', 'page')
   const output=view==='run'?runView():topbar()+(views[view]||home)(viewArg)
-  const notices=state.archive?.length&&(view==='settings'||(!state.archive.at(-1).seen&&['run','home','transfer','l0','l1','l2'].includes(view)))?archiveNotice():''
-  const legacy=view==='run'&&run?.kind==='checkpoint'&&['L0','L1','L2'].includes(run.id)&&run.steps.some(s=>s.q&&!s.q.field)
+  const notices=state.archive?.length&&(view==='settings'||(!state.archive.at(-1).seen&&['run','home','transfer','l0','l1','l2','l3'].includes(view)))?archiveNotice():''
+  const legacy=view==='run'&&run?.kind==='checkpoint'&&['L0','L1','L2','L3'].includes(run.id)&&run.steps.some(s=>s.q&&!s.q.field)
   $('#app').innerHTML=notices+(legacy?'<div class="note">آزمون قدیمی · پاسخ‌هایت حفظ شده‌اند. این نوبت فقط برای سابقه است و برای قبولی فصل باید آزمون جدید را هم بدهی.</div>':'')+output
   $$('canvas[data-trace]').forEach(tracer)
   after[view]?.(viewArg)
@@ -3726,9 +3735,9 @@ function home() {
 }
 views.home = home
 actions.busy = () => { state.set.busy = !state.set.busy; save(); draw() }
-views.done = a => a&&!a.incomplete&&l2Lessons.has(a.key)?card('پیش از درس بعدی',
-  '<p>'+esc(a.title)+' · '+fa(a.solo)+' پاسخ مستقل از '+fa(a.all)+'</p>'+l2Card(a.key,'change')+
-  btn('ادامه از نقشه','go',['path',topicOf.get(a.key).id],'primary')+l2Index()+lessonListening(a.key)+linkedLessons(a.key)):
+views.done = a => a&&!a.incomplete&&(l2Lessons.has(a.key)||l3Lessons.has(a.key))?card('پیش از درس بعدی',
+  '<p>'+esc(a.title)+' · '+fa(a.solo)+' پاسخ مستقل از '+fa(a.all)+'</p>'+(l3Lessons.has(a.key)?l3Card:l2Card)(a.key,'change')+
+  btn('ادامه از نقشه','go',['path',topicOf.get(a.key).id],'primary')+(l3Lessons.has(a.key)?l3Index():l2Index())+lessonListening(a.key)+linkedLessons(a.key)):
   a&&!a.incomplete&&freeRows.has(a.key)?card('نوبت توست', '<p>'+esc(a.title)+'</p><p>درس را تمام کردی. حالا بدون نگاه به متن، از حافظه یک پاسخ بساز.</p>'+txButton(a.key,'پاسخ مستقل','primary')+btn('فهرست درس‌ها','go',[topicOf.get(a.key).level.toLowerCase()],'quiet')+'<details><summary>نتیجهٔ تمرین و پیوندها</summary><p>'+fa(a.solo)+' پاسخ مستقل از '+fa(a.all)+'</p>'+lessonListening(a.key)+linkedLessons(a.key)+'</details>') : a?.key?.startsWith('checkpoint:')&&['L0','L1'].includes(checkById.get(a.key.slice(11))?.level)?routePanel(checkById.get(a.key.slice(11)).level):'<section class="hero finish">' + artImage([lisanArt.states[a.incomplete ? 'unfinished' : 'complete']], 'finish-art') + '<h1>' + (a.incomplete ? 'هنوز تمرین بی‌پاسخ داری' : 'تمام شد') + '</h1><p>' + esc(a.title) + '</p>' + (a.flagged ? '<p>' + fa(a.flagged) + ' پرسش را اشکال‌دار زدی. از آمار پاسخ‌ها کنار رفتند و برای بازبینی باز مانده‌اند.</p>' : '') + (a.all ? '<div class="stats"><div><b>' + fa(a.xp) + '</b><small>امتیاز</small></div><div><b>' + fa(a.solo) + ' از ' + fa(a.all) + '</b><small>درست، بدون کمک</small></div></div>' : '') + (a.next ? btn((a.incomplete ? 'ادامهٔ ' : 'بعدی: ') + esc(UNIT[a.next.kind].info(a.next.id).title), 'open', [a.next.kind, a.next.id], 'primary big-btn') : '<p>برنامهٔ امروز تمام شد.</p>') + (freeRows.has(a.key)?txButton(a.key,'پاسخ مستقل این درس','primary'):'') + grammarReturn(a.key) + zeroReturn(a.key) + btn('خانه', 'go', ['home'], 'quiet') + '</section>' + (a.incomplete ? '' : lessonListening(a.key) + linkedLessons(a.key))
 
 /* ---------- path ---------- */
@@ -4287,10 +4296,10 @@ function contextLab(id) {
   const options = C.senses.map(x => '<option value="' + x.id + '"' + (item === x ? ' selected' : '') +
     '>' + x.level + ' • ' + esc(x.title) + '</option>').join('')
   return '<h2>واژه در بافت</h2><select class="sense-choice" aria-label="انتخاب مقایسه" data-change="sense">' +
-    options + '</select>' + card(esc(item.title),
+    options + '</select>' + meaningTrial(item.id)+familyLink('','همهٔ مقایسه‌ها')+card(esc(item.title),
       '<small>نمونه و تحلیل آموزشی • بازبینی تخصصی در انتظار است</small><div class="contrasts">' +
       item.models.map(modelCard).join('') + '</div><p>' + esc(item.note) + '</p>' +
-      btn('تمرین این تمایز', 'open', ['sense', item.id], 'primary')+senseRoots(item).map(r=>wordLink(r,'واژه‌نامه · '+r)).join('') +
+      btn('تمرین این تمایز', 'open', ['sense', item.id], 'primary')+senseRoots(item).map(r=>wordLink(r,'واژه‌نامه · '+r)+rootLink(r,'ریشه · '+r)).join('') +
       btn('یادداشت من', 'noteOn', [item.title], 'quiet')) +
     card('ساخت جمله • ' + esc(grammar.title), '<div class="contrasts">' + grammar.models.map(modelCard).join('') +
       '</div><p>' + esc(grammar.note) + '</p>' + btn('تمرین دستور', 'open', ['syntax', item.focus])) +
@@ -4428,7 +4437,7 @@ function assessmentLesson(c){
     const key=l2Keys.find(k=>l2Clips(k).some(clip=>clip===audio||audio?.startsWith(clip+'_')))
     if(key)return key
   }
-  const key=kind==='l2'?id.replace('.',':'):kind+':'+id
+  const key=['l2','l3'].includes(kind)?id.replace('.',':'):kind+':'+id
   return topicOf.has(key)?key:null
 }
 const answers = () => '<details><summary>پاسخ‌ها</summary>' + run.exam.map(x => {
@@ -4949,8 +4958,9 @@ function skillFloor(score){
 }
 function meetsPolicy(score,t){
   if(score.pending||score.total<=0||score.right*5<score.total*4)return false
-  if(score.policy!=='skills-1')return true
-  return t.level==='L2'&&t.final?txQualified(score,t):skillFloor(score)
+  if(!['skills-1','skills-2'].includes(score.policy))return true
+  if(t.level==='L3'&&t.final&&score.policy==='skills-1')return skillFloor(score)
+  return ['L2','L3'].includes(t.level)&&t.final?txQualified(score,t):skillFloor(score)
 }
 const passed = id => ['L0','L1'].includes(checkById.get(id)?.level) ? txPass(checkById.get(id)) : state.scores.some(s => s.topic === id && meetsPolicy(s,checkById.get(id)))
 const nextCheck = () => checkpoints.find(t => !studyCleared(t))
@@ -4967,7 +4977,7 @@ function checkControls(t) {
   const scores = state.scores.filter(x => x.topic === t.id)
   const best = Math.max(0, ...scores.map(x => x.right / x.total))
   const legacy = scores.some(s=>!s.policy&&s.right*5>=s.total*4)&&!scores.some(s=>s.policy&&meetsPolicy(s,t))
-  const minimum = t.level==='L2'&&t.final?'۴ از ۵ در هر مهارت':'۸۰٪ کل و دست‌کم نصف هر مهارت حاضر'
+  const minimum = ['L2','L3'].includes(t.level)&&t.final?'۴ از ۵ در هر مهارت':'۸۰٪ کل و دست‌کم نصف هر مهارت حاضر'
   const status = ['L0','L1'].includes(t.level) ? (passed(t.id)?'قبول':txWritten(t)?'کتبی قبول • الزامات عملی باقی است':'حداقل ۸۰٪ در هر مهارت آزمون') : scores.length ? 'بهترین نمره ' + fa(best * 100, 1) + '٪ • ' + (passed(t.id) ? (legacy?'قبولی نسخهٔ قبل':'قبول') : scores.at(-1).pending?'در انتظار بازبینی':'نیاز به مرور')+' · '+minimum : minimum
   return (['L0','L1'].includes(t.level)?'<div class="row">'+txMissing(t)+(t.final?'':crossLink(t))+txButton(t.level,'کارنامه و اجراها')+'</div>':'')+'<div class="check-panel"><small>' + (t.final ? 'پایان فصل' : 'پایان مبحث') + ' • ' + status + '</small><div class="row">' +
     btn('مرور ' + (t.final ? 'فصل' : 'مبحث'), 'open', ['recap', t.id], 'quiet') +
@@ -4986,8 +4996,8 @@ views.locked = id => {
 
 // One question per lesson first. Finals sample across topics before revisiting any topic.
 function checkQuestions(t, round, review = false, previous = false) {
-  if(!review&&!previous&&t.level==='L2'&&!t.final)return l2TopicForm(t,round)
-  if(t.final&&!review&&!previous&&['L0','L1','L2'].includes(t.level))return fieldExam(t,round)
+  if(!review&&!previous&&['L2','L3'].includes(t.level)&&!t.final)return pairedTopicForm(t,round)
+  if(t.final&&!review&&!previous&&['L0','L1','L2','L3'].includes(t.level))return fieldExam(t,round)
   const poolFor=t.level==='L0'&&!previous ? zeroPool : t.level==='L1' ? onePool : independentPool
   const seed = t.id + '/' + round + (review ? '/practice' : '/test')
   let units = t.units
@@ -5044,11 +5054,11 @@ function checkQuestions(t, round, review = false, previous = false) {
 // A saved test stores responses as a prefix. Match each answer to at most one
 // current question, then put replacements after the retained answers.
 function checkpointSteps(topic, round, draft, owner=state) {
-  if(draft&&topic.level==='L2'){
-    const old=l2Legacy(topic,draft)
+  if(draft&&['L2','L3'].includes(topic.level)){
+    const old=earlierDraft(topic,draft)
     if(old)return old
   }
-  if(draft&&topic.final&&['L0','L1','L2'].includes(topic.level)&&draft.questions?.length===20){
+  if(draft&&topic.final&&['L0','L1','L2','L3'].includes(topic.level)&&draft.questions?.length===20){
     const items=draft.questions.map(q=>attempt(()=>restoreQuestion(q)))
     const own=new Set(topic.units.map(u=>u.join(':')))
     const valid=items.every((s,i)=>{
@@ -5059,10 +5069,10 @@ function checkpointSteps(topic, round, draft, owner=state) {
     })
     // Fully restorable old quizzes remain playable for history only. Never mix
     // legacy multiple-choice evidence into a current no-options grade.
-    if(valid&&(topic.level!=='L2'||items.every(x=>x.q.field))&&new Set(items.map(x=>x.q.c)).size===20&&
+    if(valid&&(!['L2','L3'].includes(topic.level)||items.every(x=>x.q.field))&&new Set(items.map(x=>x.q.c)).size===20&&
        (items.every(x=>x.q.field)||items.every(x=>!x.q.field)))return items
   }
-  if(draft&&topic.final&&['L0','L1','L2'].includes(topic.level)){
+  if(draft&&topic.final&&['L0','L1','L2','L3'].includes(topic.level)){
     const pool=fieldExam(topic,round), answered=[], kept=[], used=new Set()
     draft.responses.forEach((response,i)=>{
       const old=draft.questions[i], q=attempt(()=>restoreQuestion(old))?.q
@@ -5140,9 +5150,9 @@ UNIT.checkpoint = {
     const draft = state.quizzes['checkpoint:' + id]
     const round = draft?.round ?? state.scores.filter(s => s.topic === id).length
     const steps = checkpointSteps(t, round, draft)
-    const legacyFinal=t.final&&['L0','L1','L2'].includes(t.level)&&!steps.every(s=>s.q.field)
+    const legacyFinal=t.final&&['L0','L1','L2','L3'].includes(t.level)&&!steps.every(s=>s.q.field)
     return [{ title: t.title, round, html: '<p>' + fa(steps.length) + ' سؤال • حد قبولی ۸۰٪، دست‌کم ' +
-      fa(Math.ceil(.8 * steps.length)) + ' پاسخ درست.</p>'+(t.level==='L2'&&t.final?
+      fa(Math.ceil(.8 * steps.length)) + ' پاسخ درست.</p>'+(['L2','L3'].includes(t.level)&&t.final?
         '<p>'+(legacyFinal?'این نوبت قدیمی فقط در سابقه ثبت می‌شود. برای سنجش تازه دوباره آزمون بده.':'خواندن، شنیدن، دستور و نوشتن هر کدام ۵ سؤال دارند. برای قبولی در هر چهار مهارت همین نوبت ۴ پاسخ درست لازم است. در پاسخ‌های چندجمله‌ای فاصله و ترتیب واژه‌ها را رعایت کن.')+'</p>':
         ['L0','L1'].includes(t.level)?'<p>هر مهارتِ آزمون باید جداگانه دست‌کم ۸۰٪ باشد.'+(legacyFinal?' این آزمون از نسخهٔ قبل باقی مانده است. نتیجه ذخیره می‌شود و برای تکمیل فصل آزمون تازه هم لازم است.':t.final?' از هر مهارت ۵ سؤال بدون گزینه داری. برای هر مهارت ۴ جواب درست لازم است.':'')+' شرط نهایی فصل شامل اجراهای تأییدشده و بازیابی تأخیری است.</p>':'<p>دست‌کم نصف سؤال‌های هر مهارت حاضر را هم درست پاسخ بده.</p>')+'<p>برای هر سؤال یک فرصت داری. رد کردن و گزارش اشکال امتیاز ندارند. پاسخ‌ها تا پایان آزمون ذخیره می‌شوند.</p>' },
       ...steps, { title: 'نتیجهٔ آزمون', html: checkpointResult }]
@@ -5152,11 +5162,11 @@ function checkpointResult() {
   const right = run.exam.filter(x => x.ok).length
   const total = run.steps.length - 2
   const by=examResult(), topic=checkById.get(run.id), enhanced=['L0','L1'].includes(topic.level)
-  const fieldFinal=topic.final&&(enhanced||topic.level==='L2')
+  const fieldFinal=topic.final&&(enhanced||['L2','L3'].includes(topic.level))
   const format=fieldFinal&&run.exam.every(x=>x.q.field)?'field-2':undefined
   const held=run.exam.filter(x=>needsReader(x))
   const pending=held.length
-  const result={topic:run.id,by,right,total,format,pending,policy:'skills-1'}
+  const result={topic:run.id,by,right,total,format,pending,policy:topic.level==='L3'?'skills-2':'skills-1'}
   const ok = enhanced ? txQualified(result,topic) : meetsPolicy(result,topic)
   if (!run.scored && run.exam.length === total) {
     const repair=format?run.exam.filter(x=>!x.ok).map(x=>x.q.c):undefined
@@ -5170,7 +5180,7 @@ function checkpointResult() {
   }
   const notice=pending?'<p class="note">نیازمند ارزیابی · '+fa(pending)+' نوشته در کارنامه ثبت شد. عدد زیر فقط پاسخ‌های قطعی را می‌شمارد. این نوبت قبولی خودکار ندارد.</p>':''
   return notice+'<p class="big-fa">' + fa(right * 100 / total, 1) + '٪ • ' + (fieldFinal&&!format?'آزمون قدیمی ثبت شد. آزمون جامع تازه را هم انجام بده.':pending?'منتظر ارزیابی نوشته':enhanced?(ok?passed(run.id)?'قبول شدی':'کتبی قبول • تکمیل کارنامه لازم است':'حداقل ۸۰٪ در هر مهارت آزمون لازم است'):(ok?'قبول شدی':fieldFinal?'۴ پاسخ درست از ۵ در هر مهارت لازم است':'حد نصاب کل یا یکی از مهارت‌ها کامل نشده است')) + '</p>' +
-    '<p>' + fa(right) + ' پاسخ درست از ' + fa(total) + '</p>' + table(by) + (format?latestFocus(topic.level):'') + (enhanced?txMissing(topic)+(topic.final?'':crossLink(topic))+btn('ادامهٔ مسیر','go',[topic.level.toLowerCase()],'primary')+txButton(topic.level,'کارنامهٔ عملی'):'') + (topic.level==='L2'?l2Index(null,pending?'بازبینی نوشته‌ها در فصل دو':'درس‌ها و مرورهای فصل دو'):'') + answers() +
+    '<p>' + fa(right) + ' پاسخ درست از ' + fa(total) + '</p>' + table(by) + (format?latestFocus(topic.level):'') + (enhanced?txMissing(topic)+(topic.final?'':crossLink(topic))+btn('ادامهٔ مسیر','go',[topic.level.toLowerCase()],'primary')+txButton(topic.level,'کارنامهٔ عملی'):'') + (topic.level==='L3'?l3Index():topic.level==='L2'?l2Index(null,pending?'بازبینی نوشته‌ها در فصل دو':'درس‌ها و مرورهای فصل دو'):'') + answers() +
     '<div class="row">' + btn('مرور', 'open', ['recap', run.id]) + btn('آزمون دوباره', 'open', ['checkpoint', run.id]) + '</div>'
 }
 </script>
@@ -5817,7 +5827,7 @@ function lexEntry(row, excerpt = '', query = '', reason = '') {
     <div class="lex-detail"><small>${esc(book[2])} · ${fa(book[3])} ق · <bdi>${esc(id)}</bdi>
     ${variants.length ? ' · کلیدهای دیگر: ' + esc(variants.join('، ')) : ''}</small>
     ${head ? wordSamples(head) : ''}<div class="row">
-    ${wordLink(head||root,'معنی آموزشی')}${btn('مقایسه با مدخل دیگر','lexPick',[i],'chip')}${btn('ساخت کارت مرور', 'cardFrom', [head || root, ''], 'quiet')}
+    ${root?rootLink(rootFileKey(root),'کاوش ریشه'):''}${wordLink(head||root,'معنی آموزشی')}${btn('مقایسه با مدخل دیگر','lexPick',[i],'chip')}${btn('ساخت کارت مرور', 'cardFrom', [head || root, ''], 'quiet')}
     ${btn('یادداشت با مأخذ', 'noteOn', [book[1] + '، ' + book[2] + ' · ' + head + ' · ' + id], 'quiet')}
     ${root && QURAN.roots.includes(root) ? btn('شواهد قرآن', 'go', ['lab', 'root/' + root], 'quiet') : ''}
     ${link(book[6], 'اصل کتاب')}</div>
@@ -6036,7 +6046,7 @@ function lexSuggestions(word){
   const roots=plausibleRoots(word)
   return '<div class="row">'+wordLink(word,'جست‌وجو در دوره')+
     (roots.length?'<small>ریشه‌های احتمالی بر پایهٔ دوره و قرآن</small>'+
-      roots.map(r=>btn(esc(r),'lexRoot',[r],'chip')).join(''):'')+'</div>'
+      roots.map(r=>btn(esc(r),'lexRoot',[r],'chip')+rootLink(rootFileKey(r),'ساخت '+r)).join(''):'')+'</div>'
 }
 actions.lexRoot=r=>{
   const f=$('#lexForm')
@@ -6423,7 +6433,7 @@ views.path = key => {
   return `<div class="map-heading"><h1>${artImage([lisanArt.levels[level]], 'level-emblem')} نقشهٔ یادگیری <bdi>${topic.level}</bdi></h1>
     ${btn('چهار خروجی', 'go', ['goals'], 'quiet')}</div>
     ${!level ? zeroIndex(null,'فصل صفر • درسنامه‌ها و تمرین عملی') : ''}${level===1 ? oneIndex(null,'فصل یک • درسنامه و تمرین عملی') : ''}
-    ${level===2 ? l2Index() : ""}
+    ${level===2 ? l2Index() : level===3 ? l3Index() : ""}
     ${level<2&&current.id===topic.id?routePanel(topic.level,true):''}
     <div class="row map-pick">${move(-1)}<select class="grow" aria-label="انتخاب مبحث" data-change="mapTopic">${options}</select>${move(1)}</div>
     <div class="railway"><section><div class="map-scene" style="--map-rows:${Math.ceil(tasks.length / 3)}">
@@ -11791,6 +11801,7 @@ function sourceTask(kind,id,turn) {
   const c='assess:'+kind+':'+id+':'+turn
   if(kind==='field')return fieldQuestion(id,turn)
   if(kind==='l0') return zeroTest(id,turn);
+  if(kind==='l3')return l3Case(id,turn)
   if(kind==='l2')return l2Case(id,turn)
   if(kind==='l1')return oneTest(id,turn)
   if(kind==='read') return testReading(id,turn)
@@ -13021,8 +13032,8 @@ function txValidate(s,check){
  }
  for(const score of s.scores||[])if(score.by!==undefined){
    check(dictionary(score.by))
-   if(score.repair!==undefined)check(['L0','L1','L2'].includes(score.topic)&&Array.isArray(score.repair)&&
-     score.repair.length<=20&&score.repair.every(c=>typeof c==='string'&&c.startsWith('assess:field:'+score.topic+':')&&(score.topic==='L2'?l2Lessons:foundation).has(fieldReviewKey(c))))
+   if(score.repair!==undefined)check(['L0','L1','L2','L3'].includes(score.topic)&&Array.isArray(score.repair)&&
+     score.repair.length<=20&&score.repair.every(c=>typeof c==='string'&&c.startsWith('assess:field:'+score.topic+':')&&(score.topic==='L3'?l3Lessons:score.topic==='L2'?l2Lessons:foundation).has(fieldReviewKey(c))))
    let n=0,d=0
    for(const [k,p] of Object.entries(score.by)){
      check(Object.hasOwn(SKILLS,k)&&Array.isArray(p)&&p.length===2&&p.every(countValue)&&p[1]>0&&p[0]<=p[1])
@@ -14190,9 +14201,9 @@ function journeyHome(){
  const cards=dueCards().length
  const missing=['L0','L1'].filter(n=>studyCleared(checkById.get(n))&&!passed(n))
  return '<div class="journey-home">'+artImage(lisanArt.sections.home,'journey-city',lisanArt.sections.heritageHome[0])+'<div class="today-title"><h1>'+(state.log.length?'ادامهٔ یادگیری':'عربی را از یک موقعیت شروع کن')+'</h1></div>'+
-  '<div class="row">'+zeroIndex(null,'فصل صفر · صدا و مکالمه')+oneIndex(null,'فصل یک · کاربرد جمله')+l2Index()+'</div>'+
+  '<div class="row">'+zeroIndex(null,'فصل صفر · صدا و مکالمه')+oneIndex(null,'فصل یک · کاربرد جمله')+l2Index()+l3Index()+'</div>'+
   (due.length?'<div class="note">'+txButton(due[0].id,'وقت بازیابی • '+due[0].t.title,'primary')+' <small>'+fa(due.length)+' نوبت آماده</small></div>':'')+
-  (!state.log.length?'<p class="first-visit">یک صدا را مقایسه کن، یک سلام عراقی جواب بده و اولین واژه‌ات را بساز. لازم نیست از قبل چیزی بلد باشی.</p>':'')+(studyCleared(checkById.get('L1'))?l2Home():routePanel(l,true)+practicalDay(l))+
+  (!state.log.length?'<p class="first-visit">یک صدا را مقایسه کن، یک سلام عراقی جواب بده و اولین واژه‌ات را بساز. لازم نیست از قبل چیزی بلد باشی.</p>':'')+(studyCleared(checkById.get('L2'))&&studyCleared(checkById.get('L1'))?l3Home():studyCleared(checkById.get('L1'))?l2Home():routePanel(l,true)+practicalDay(l))+
   (cards?btn('مرور واژه‌ها و خطاها • '+fa(cards),'open',['review','due'],'chip'):'')+
   missing.filter(x=>x!==l||studyCleared(checkById.get(l))).map(x=>txButton(x,'تکمیل ارزیابی '+x,'chip')).join('')+'</div>'
 }
@@ -14352,6 +14363,10 @@ function fieldQuestion(level,index){
    ask:passagePrompt(x.ask),why:x.why,audio:x.audio}
 }
 function passagePrompt(ask){
+ if(ask.includes('¶')){
+  const [passage,task]=ask.split('¶')
+  return '<div class="ar q" lang="ar">'+esc(passage)+'</div><p>'+esc(task)+'</p>'
+ }
  const ref=ask.match(/^@(\d+),(\d+),(\d+) /)
  if(!ref)return '<p>'+esc(ask)+'</p>'
  const [,s,a,b]=ref
@@ -14364,8 +14379,9 @@ function fieldExam(t,round){
  const bank=fieldBank[t.id]
  const steps=['R','W','L','G'].flatMap(k=>{
   const ids=bank.map((x,i)=>x.skill===k?i:-1).filter(i=>i>=0)
-  // The first eight L2 reading and listening items each require two facts.
-  const group=t.id==='L2'&&['R','L'].includes(k)?i=>i%20<8:
+  // Reserve one Quran passage per L3 form. Balance the two-part listening tasks.
+  const group=t.id==='L3'&&k==='R'?i=>bank[i].ask.startsWith('@'):
+    ['L2','L3'].includes(t.id)&&['R','L'].includes(k)?i=>i%20<8:
     k==='R'&&t.id==='L1'?i=>bank[i].ask.startsWith('@'):k==='W'?i=>i>=70:null
   let chosen
   if(group){
@@ -14378,7 +14394,9 @@ function fieldExam(t,round){
  return mix(steps,seed+n)
 }
 function fieldCorrect(q,v){
- const key=txNorm(v,q.txMarks)
+ // Recover the long alif in a pasted Uthmani form without accepting singular مسكين.
+ const value=q.field&&q.c.startsWith('assess:field:L3:')&&q.ask.includes('﴿')?String(v).replace(/([سل])َ?ٰ/g,'$1ا'):v
+ const key=txNorm(value,q.txMarks)
  return [q.a,...q.also].some(x=>txNorm(x,q.txMarks)===key)
 }
 
@@ -14388,6 +14406,7 @@ function fieldReviewKey(c){
 }
 function fieldRepair(c){
  const key=fieldReviewKey(c)
+ if(l3Lessons.has(key))return l3Index(key,'تمرین مرتبط · '+short(key.split(':')))
  if(l2Lessons.has(key))return l2Index(key,'تمرین مرتبط · '+short(key.split(':')))
  if(!key||!foundation.has(key))return ''
  return (oneHas(key)?oneIndex:zeroIndex)(key,'تمرین مرتبط • '+esc(foundation.get(key).goal))
@@ -14483,7 +14502,7 @@ function pendingPanel(l){
 function needsReader(x){
  if(x.ok||!x.q.field||x.q.k!=='W'||!x.v||x.status==='flawed')return false
  const words=txNorm(x.v).split(' ')
- if(x.q.c.startsWith('assess:field:L2:'))return words.length>=2&&/[ء-ي]/.test(x.v)
+ if(/^assess:field:L[23]:/.test(x.q.c))return words.length>=2&&/[ء-ي]/.test(x.v)
  return words.length>=2&&words.some(w=>txNorm(x.q.a).split(' ').includes(w))
 }
 function writtenReviewControls(x){
@@ -14948,7 +14967,8 @@ function l2Case(ref,n){
   return {c:'assess:l2:'+ref+':'+n,k:n?'G':'R',a,also,why,txMarks:forms.startsWith('*'),
     ask:'<p>'+esc(prompt)+'</p>',contextual:true}
 }
-function l2TopicForm(t,round){
+function pairedTopicForm(t,round){
+  const probe=t.level==='L3'?l3Case:l2Case
   const seed=t.id+'/pair/'+Math.floor(round/2)
   const units=txKeys(t)
   // Draw from both syntax variants and several speaker/verb turns. The
@@ -14961,8 +14981,8 @@ function l2TopicForm(t,round){
   })
   const previous=new Set()
   function draw(n){
-    const chosen=[n,n+2].map(i=>l2Case(t.id.replace(':','.'),i))
-    const counts={[chosen[0].k]:1,L:1}
+    const chosen=[n,n+2].map(i=>probe(t.id.replace(':','.'),i))
+    const counts={[chosen[0].k]:1,[chosen[1].k]:1}
     const used=new Set(chosen.map(q=>q.ask))
     const visited=new Set()
     const sounds=new Set([chosen[1].audio])
@@ -14989,9 +15009,9 @@ function l2TopicForm(t,round){
   return round%2?draw(1):first
 }
 
-function l2Legacy(t,draft){
+function earlierDraft(t,draft){
   // A pre-L2 draft has neither a context item nor a Field item.
-  if(draft.questions.some(q=>/^assess:(l2|field):/.test(q.c)))return
+  if(draft.questions.some(q=>/^assess:(l2|l3|field):/.test(q.c)))return
   const keys=new Set(txKeys(t))
   const restored=draft.questions.map(q=>{
     const [tag,kind,id]=q.c.split(':')
@@ -15000,6 +15020,310 @@ function l2Legacy(t,draft){
     if(step?.q.c===q.c&&step.q.a===q.a&&step.q.k===q.k)return step
   })
   if(restored.every(Boolean)&&new Set(restored.map(s=>s.q.c)).size===restored.length)return restored
+}
+</script>
+<script>// lesson | first encounter | one reading | decisive evidence | transfer | possible response
+const l3Scenes = `gram:21|گفتند «ستطلب المال». تو می‌گویی «المشورةَ أطلبُ». چه چیزی را اصلاح کرده‌ای؟|درخواست مشورت است، نه پول.|تقدیم مفعول در پاسخ به این حدس، روی نوع خواسته تمرکز می‌گذارد. هر تقدیمی به‌تنهایی حصر قطعی نمی‌سازد.|فقط زمان تغییر کرده، مکان ثابت مانده. با إنما خبر بده.|إنما تغيّرَ الوقتُ.
+syntax:front|در «الرسالةَ قرأتُ، أمّا الملفُّ فلم أفتحْه» پیش از فعل چه چیزی را می‌فهمی؟|نامه در برابر پرونده قرار گرفته است.|فتحهٔ الرسالة نقش مفعول را حفظ می‌کند. شناسهٔ فعل نشان می‌دهد چه کسی خوانده است.|در پاسخ «أخذتَ المفتاح؟» به جای کلید، کارت را با تقدیم برجسته کن.|البطاقةَ أخذتُ، لا المفتاحَ.
+listen:3r034|در دفتر ایستاده‌ای. همکارت از تو می‌خواهد همان جا منتظر باشی؟|می‌خواهد به جای خودت برگردی. خودش بعد از اتمام کار می‌آید.|من أخلص در این بافت زمان آمدن را مشخص می‌کند. یک ساعت مربوط به تحویل کار است.|همین مرز را برای تماس تلفنی مؤدبانه به فصیح بگو.|سأتّصل بك حين أنتهي من عملي.
+verb:جلس-imperative|به یک مهمان مرد می‌گویی «اِجْلِسْ». چرا جملهٔ «أنت تجلس» همان کار را نمی‌کند؟|اولی دعوت به نشستن و دومی در حالت عادی گزارش است.|برای امر از تَجْلِسُ، پیشوند را بردار، پایان را ساکن کن و برای آغاز با جیم ساکن همزهٔ وصل بیاور.|دو مهمان از سفر آمده‌اند. هر دو را به نشستن نزدیک پنجره دعوت کن.|اِجْلِسَا قرب النافذة.
+syntax:scope|اگر از ده گزارش هشت تا رسید، «لم تصل كلُّ التقارير» راست است؟|بله، همهٔ گزارش‌ها نرسیده‌اند.|نفیِ رسیدن همه با رسیدن بعضی سازگار است. از جمله تعداد دقیق را نمی‌فهمیم.|این بار هیچ درخواستی نرسیده. با أيّ جمله‌ای بی‌ابهام بساز.|لم يصلْ أيُّ طلبٍ.
+sense:promise|در «وَعَدَهُ بعقاب» چرا نباید منتظر جایزه بود؟|متممِ بعقاب خبر از کیفر می‌دهد.|وعد می‌تواند با تصریح به بدی بیاید. وعيد معمولاً تهدید به پیامد ناخوشایند است.|برای آگهی «اگر باز هم تأخیر کنی اخراج می‌شوی» یک تیتر کوتاه با وعيد بساز.|وعيدٌ بالفصل عند تكرار التأخّر.
+text:privacy|«حُذفت الصورة بعد نشرها بدقائق». آیا می‌توان نام منتشرکننده را زیر خبر نوشت؟|از این عبارت نمی‌توان.|مجهول بودن حُذفت عامل حذف را پنهان می‌کند. ضمیر ها به عکس برمی‌گردد و ناشر را معرفی نمی‌کند.|حذف‌کننده معلوم شده اما ناشر هنوز نامعلوم است. خبر را با الإدارة بازنویسی کن.|حذفت الإدارةُ الصورةَ ولم يُعرَف مَن نشرها.
+listen:3c083|آیا راوی واقعاً کسی را ندیده بود؟ از صدا یک نشانه بگیر.|او را دیده و وانمود کرده ندیده است.|أسوّي نفسي نشانهٔ تظاهر است. نداشتن انرژی اجتماعی علت رفتار است و موقعیت‌های خجالت‌آور پیامد آن.|تفاوت ندیدن واقعی و وانمود کردن را دربارهٔ پیام تلفن بیان کن.|لم أرَ الرسالةَ. تظاهرتُ بأنني لم أرَ الرسالةَ.
+syntax:emphasis|«حضرت المديرة نفسُها». آیا نفر دیگری همراه مدیر آمده؟|از این جمله همراهی کسی معلوم نیست. خود مدیر حاضر شد.|نفس با ضمیر هم‌مرجع و اعراب تابع، تردید در هویت را رفع می‌کند.|برای رد این حدس که فقط بخشی از کتاب را خواندی، از كلّ استفاده کن.|قرأتُ الكتابَ كلَّه.
+sense:forgive|«عفوتُ عنه ولكنّي ما زلت أعاتبه». کدام رفتار قطع شده و کدام ادامه دارد؟|از مجازات گذشته‌ام، ولی همچنان سرزنش می‌کنم.|در این بافت، صفح به کنار گذاشتن ملامت نزدیک‌تر است. این مرز در همهٔ متن‌ها یکسان نیست.|برای پایان دادن به سرزنش یک همکار با صفحت جمله بساز.|صفحتُ عنه ولن أعاتبه ثانيةً.
+listen:1p015|اگر برای این گوینده فقط یک چیز را اول فراهم کنی، محبت یا احترام؟|اول احترام.|در «اللي يحترمني» احترام علت شکل‌گیری علاقه معرفی می‌شود. این ترجیح شخصی است.|از زبان خودت رابطهٔ معکوس را با لأنّ بیان کن.|أحترمه لأنني أحبّه.
+verb:عمل-imperative|در «اِعْمَلُوا معاً» الف پایانی را می‌خوانی؟|خیر. واو شنیده می‌شود.|الفِ فارقه پس از واو جماعت در این فعل نوشته می‌شود. در امرِ جمع نونِ تعملون حذف شده است.|به یک زن بگو در خانه کار کن.|اِعْمَلِي في البيت.
+duet:values|در دو صدا کدام‌یک از پیدایش یک احساس می‌گوید و کدام از ویژگی دیگران؟|اولی پیدایش محبت، دومی مدارا و رفتار مسالمت‌آمیز دیگران.|شعور به احساس اشاره می‌کند. متسامحين و متسالمين صفات افرادند.|هر دو را با حفظ تفاوت موضوع در یک جمله گزارش کن.|الأول يربط الحبَّ بالاحترام، والثاني يفضّل المتسامحين.
+text:f261|«لم نتلقَّ أيَّ أخبار عن تأخّر المرور». می‌توانی با اطمینان بگویی جاده خلوت است؟|خیر، خبر تأخیر دریافت نشده است.|نفی روی دریافت خبر قرار دارد. ترافیک واقعی هنوز معلوم نیست.|کاربر می‌پرسد پرواز لغو شده؟ فقط بگو گزارشی از لغو نرسیده است.|لم يصلنا خبرٌ عن إلغاء الرحلة.
+exchange:verify|همکارت می‌گوید «يقولون إنّ الدوام أُلغي». پیش از بازنشر چه می‌پرسی؟|هل صدر إعلان رسمي؟|فاعل نامعینِ يقولون برای شناسایی منبع کافی نیست.|اصل سند را برای ادعای تغییر قیمت درخواست کن و دلیل بخواه.|هل ترسل لي القرار الأصلي لنتحقّق من السعر الجديد؟
+sense:rumor|«نبأ عاجل من حساب مجهول». چه چیزی از عنوان نمی‌فهمیم؟|درستی خبر و هویت منبع.|نبأ می‌تواند اهمیت را برجسته کند. عاجل نشانهٔ فوریت است و صحت را تضمین نمی‌کند.|تیتر «تأكّد الإغلاق» را در نبود تأیید، محتاطانه بازنویسی کن.|خبرٌ عن إغلاق محتمل لم يتأكّد بعدُ.
+syntax:ma|در «ما فهمتُ ما كتبتَ» اگر فقط یک ما را با الذي عوض کنی کدام است؟|دومی، ما فهمتُ الذي كتبتَ.|اولی فهمیدن را نفی می‌کند. دومی چیزی را که نوشته‌ای به جمله پیوند می‌دهد.|با دو ما بگو آنچه شنیدم را نگفتم.|ما قلتُ ما سمعتُ.
+listen:3r007|مسافر زمان به گذشته می‌رود یا آینده؟ برای چه کسانی؟|یک هفته جلوتر برای آگاهی از وضع امتحان دخترانش.|إذا در این روایت فرضی است. بالي يمّهم نگرانی را می‌رساند.|به فصیح خبر بده که نگرانی دربارهٔ بچه‌هاست، بدون ادعای دانستن نتیجه.|تشغلني امتحانات بناتي ولا أعرف النتيجة بعد.
+gram:22|در «دخل أسدٌ يلقي خطاباً» چه چیزی مانع برداشت معمول از أسد می‌شود؟|خطابه ایراد کردن در این بافت کار انسان است.|قرینهٔ رفتاری به برداشت استعاری کمک می‌کند. در روایت جانوران سخنگو بافت متفاوت است.|مقصود را با تشبیه صریح و ذکر شجاعت بازگو کن.|دخل خطيبٌ كالأسد في الشجاعة.
+syntax:simile|در «وجهها كالقمر» و «وجهها قمر» کدام جمله ابزار مقایسه دارد؟|اولی با کاف.|در دومی هم ادات و هم وجه شبه حذف شده و دو طرف باقی‌اند. این تشبیه بلیغ است.|«العلم كالنور في الهداية» را به تشبیه بلیغ تبدیل کن.|العلم نورٌ.
+listen:3c062|آیا گوینده نتیجهٔ یک نظرسنجی را نقل می‌کند؟|خیر، از باور خودش و برداشتی کلی دربارهٔ دیگران می‌گوید.|بالنسبة إليّ نگاه شخصی را معرفی می‌کند. اشاره به فیلم‌ها علت پیشنهادی اوست.|نظر دربارهٔ تأثیر فیلم را بدون نسبت دادن به همه گزارش کن.|يرى المتحدّث أن الأفلام قد تؤثّر في بعض الناس.
+verb:سمع-imperative|در «اِسْمَعْنِي» چه کسی باید گوش بدهد و چه کسی شنیده می‌شود؟|مخاطبِ مرد گوش می‌دهد و من شنیده می‌شوم.|نون وقایه پیش از یای متکلم آمده و شناسهٔ فاعل نیست.|از چند دوست بخواه به ما گوش بدهند.|اِسْمَعُونَا لحظةً.
+syntax:metaphor|در «ابتسم الصباح» کدام ویژگی انسانی وام گرفته شده است؟|لبخند زدن.|صبح به انسان تشبیه شده و نام انسان حذف شده است. رفتار انسان سرنخ استعارهٔ مکنیه است.|برای وزش باد یک تصویر با فعلِ مربوط به حرف زدن بساز.|همستِ الريحُ بين الأشجار.
+sense:clear|«وجدتُ في كلامه نوراً». آیا باید دنبال چراغ بگردیم؟|خیر، سخن برای او روشنگر بوده است.|كلام قرینهٔ بافت است. از تفاوت نور و ضياء به تنهایی یک حکم فیزیکی همیشگی نساز.|همین اسم را در معنای حسی با پنجره به کار ببر.|دخل نورُ الشمس من النافذة.
+syntax:allusion|میزبان بادیه‌نشین را «كثير الرماد» می‌خوانند. چرا ممکن است ستایش باشد؟|خاکستر زیاد می‌تواند نشانهٔ پخت‌وپز بسیار برای مهمان‌ها باشد.|در کنایه برداشت لفظی ممکن است. گذر از خاکستر به بخشندگی به بافت فرهنگی نیاز دارد.|در گزارش آتش‌سوزی چرا همین قرینه کافی نیست؟|وجود خاکستر را خود آتش توضیح می‌دهد و مهمان‌نوازی از آن نتیجه نمی‌شود.
+text:f824|«قد يكون من الأفضل استخدام وكيل». آیا قرارداد تو را به انتخاب نماینده ملزم کرده است؟|این جمله پیشنهاد است.|قد با مضارع و تعبیر من الأفضل درجهٔ قطعیت را کم کرده‌اند.|همین کار را به صورت دستور الزامی با يجب بنویس.|يجب استخدام وكيلٍ للحجز.
+gram:40|در «الباب مفتوح» چه چیزی را می‌توان راستی‌آزمایی کرد؟ در «افتح الباب» چطور؟|اولی از باز بودن در خبر می‌دهد. دومی فرمان است.|خواستن یک عمل به خودی خود گزارشی از وقوع آن نیست.|از «الموعد غداً» یک پرسش واقعی بساز.|هل الموعد غداً؟
+syntax:speech|هوا سرد است و کسی می‌پرسد «هل تستطيع إغلاق النافذة؟». آیا گفتن نعم کافی است؟|احتمالاً می‌خواهد پنجره را ببندم.|توانستن موضوع ظاهری پرسش است، اما بافت می‌تواند آن را درخواست کند.|در آزمون مهارت بدنی همین جمله چه معنای مستقیمی پیدا می‌کند؟|ممکن است واقعاً توان بستن پنجره را بسنجد.
+sense:argue|دو نفر دلیل می‌آورند. آیا واژهٔ «جدال» به تنهایی ثابت می‌کند یکی توهین کرده است؟|خیر. باید شیوهٔ بحث را هم دید.|واژهٔ جدال بر کشمکش استدلالی تأکید دارد. قید رفتار می‌تواند داوری را عوض کند.|دربارهٔ اختلاف دو پژوهشگر گزارشی خنثی با حوار بنویس.|دار حوار بين الباحثين حول النتائج.
+listen:1p006|آیا پرسش دوم فقط می‌خواهد نام یک شکست را بداند؟|خیر، یادگیری حاصل از ناکامی هم مهم است.|أدّت إلى رابطهٔ تجربه و پیامد را می‌سازد.|با ماذا دربارهٔ درسی که از یک خطا گرفته شده سؤال کن.|ماذا تعلّمتَ من هذا الخطأ؟
+exchange:interview|مهمان می‌گوید «فشلتُ ثم نجحتُ». کدام حلقهٔ روایت جا افتاده؟|چه چیزی را میان آن دو تجربه تغییر داد.|پرسش باز به پاسخ‌دهنده اجازه می‌دهد فرایند را توضیح بدهد.|بدون پیشنهاد جواب، دربارهٔ تغییر روش بپرس.|كيف غيّرتَ طريقتك بعد المحاولة الأولى؟
+sense:prove|فروشنده می‌گوید «الجميع يفضّل هذا». برای بررسی این ادعا چه بخواهی؟|یک شاهد قابل بررسی، مثلاً نتایج یک نظرسنجی.|شدت بیان با قوت دلیل فرق دارد. برای ادعای همگانی باید دامنهٔ بررسی را پرسید.|برای یک ادعای هندسی به عربی برهان بخواه.|ما البرهان على صحّة هذه النتيجة؟
+syntax:rhetorical|دوستت رسید را جلویت گرفته و می‌گوید «ألم أدفع؟». چه انتظاری دارد؟|می‌خواهد پرداختش را تأیید کنی.|وجود رسید قرینهٔ پرسش تقریری است. بلى نفی را برمی‌دارد و پرداخت را تأیید می‌کند.|اگر واقعاً پرداخت کرده، جواب کامل بده.|بلى، دفعتَ.
+text:f1310|«القائد هو المسؤول الأساسي عن نجاح وفشل الفريق». آیا بقیه هیچ مسئولیتی ندارند؟|أساسي به مسئول اصلی اشاره دارد، نه لزوماً یگانه مسئول.|وصف الأساسي شدت نقش را می‌گوید. الوحيد معنای انحصار را اضافه می‌کند.|این بار مسئولیت را فقط به مدیر نسبت بده.|المدير هو المسؤول الوحيد.
+gram:41|در «نقرأ لنعرف، ونكتب لنُعرِّف» گوش تو چه تکراری می‌شنود؟|فعل جمع و لام هدف در دو بخش بازمی‌گردد.|توازی ساختاری با تقابل معنایی یا سجع یکی نیست. تشدید فعل دوم معنی را عوض می‌کند.|دربارهٔ شنیدن و پرسیدن دو بند هم‌ساخت بساز.|نسمع لنتعلّم، ونسأل لنفهم.
+syntax:opposition|«يضحك اليوم ويبكي غداً». کدام دو فعل تضاد می‌سازند؟|يضحك و يبكي.|خندیدن و گریستن طباق می‌سازند. قیدها زمان دو حالت را هم جدا می‌کنند.|یک طباق سلب از يعلم بساز.|يعلمُ السرَّ ولا يعلمُ السببَ.
+sense:patience|در صف طولانی و هنگام شنیدن توهین، کدام رفتار را دقیق‌تر با حِلم توصیف می‌کنی؟|خویشتن‌داری در برابر توهین.|حِلم در این بافت مهار خشم است. صبر می‌تواند هر دو موقعیت را پوشش دهد.|با صبر از استمرار در آموختن بگو.|يحتاج تعلّم اللغة إلى صبر.
+root:صبر|«صبر الطفل وصبّرته أمّه». آیا مادر هم فقط منتظر ماند؟|او به کودک دلداری داد و به شکیبایی تشویقش کرد.|تشدید باء نقش تازه‌ای برای اثرگذار بر دیگری می‌سازد.|از همین ریشه صفت پایداری بر وزن فعول بساز و در جمله بگذار.|المعلّمُ صَبُورٌ.
+syntax:parallel|«نحفظ العهد، نحمي الضعيف، نردّ الحق». اگر بند آخر «والحقّ مردود» شود چه عوض می‌شود؟|آهنگ فعل‌های جمع و تأکید بر فاعل مشترک می‌شکند.|نحفظ و نحمي و نردّ یک آغاز دستوری مشترک دارند.|برای یک گروه تحقیق سه کار موازی بنویس.|نجمع البيانات، نفحص النتائج، ننشر التقرير.
+text:n8|«ينظر بشحم ويتكلّم بلحم». کدام حرف، کار را به ابزار پیوند می‌دهد؟|باء در بشحم و بلحم.|فعل و جار و مجرور در چند بند تکرار می‌شوند. این متن توصیفی بلاغی است.|دربارهٔ ابزارهای نوشتن و سفر همین ساخت را بساز.|يكتب بقلم ويسافر بقطار.
+text:n21|«الفرصة تمرّ مرّ السحاب». کدام ویژگی ابر برای فهم پیام مهم است؟|گذرا بودن.|مصدر مرّ شیوهٔ گذشتن را تصویر می‌کند. فرمان بعدی به اقدام در فرصت دعوت می‌کند.|پیام را بدون تصویر با فعل نهی بنویس.|لا تُضِعْ فرصةَ الخير.
+syntax:doubt|پیش از ورود ظننتُ، «الطريقَ قصيراً» چه جمله‌ای بوده؟|الطريقُ قصيرٌ.|فعل گمان، مبتدا و خبر را به دو مفعول منصوب تبدیل کرده است.|«الخبر صحيح» را به گمانِ من تبدیل کن و اعراب آخر را نشان بده.|ظننتُ الخبرَ صحيحاً.
+sense:opinion|در «ظننتُ البابَ مفتوحاً ثم وجدتُه مغلقاً» کدام بخش برداشت اول است؟|ظننتُ البابَ مفتوحاً.|ثم ترتیب زمانی می‌دهد. دریافت دوم گمان آغازین را رد می‌کند.|با علمتُ دریافت قطعی خود را از بسته بودن در بیان کن.|علمتُ أنَّ البابَ مغلقٌ.
+listen:3c034|قرار است نام راوی را در فهرست دانشجویان فعلی کارشناسی ارشد بنویسی. صدا برای این کار کافی است؟|خیر، ادامهٔ تحصیل هنوز قصد اوست.|ناوية نشان نیت است. او هنوز هماهنگی با مسئولیت‌های خانه را می‌سنجد.|با أنوي و لكنّ دربارهٔ قصد سفر و مشکل زمان بگو.|أنوي السفر لكنّ الوقت ضيّق.
+sense:estimate|بدون حرکت «حسب الرجل المال». اگر نتیجه یک رقم باشد، سین را چطور می‌خوانی؟|حَسَبَ با فتحهٔ سین.|در این بافت شمارش یک مفعول دارد. حَسِبَ به معنی پنداشتن می‌تواند دو مفعول بگیرد.|بگو او پول را کافی پنداشت و روی سین حرکت بگذار.|حَسِبَ المالَ كافياً.
+text:f323|«من الممكن … في غضون عقدين». خبر از وقوع قطعی است یا برآورد؟ بازه چقدر است؟|احتمال در بازهٔ دو دهه.|عقد در کاربرد زمانی ده سال است. عبارت زمان، احتمال را به قطعیت تبدیل نمی‌کند.|بازه را به یک سال کوتاه کن و احتمال را نگه دار.|من الممكن أن تتغيّر النتيجة في غضون سنة.
+listen:3c082|کدام بخش صدا حساب سال‌هاست و کدام بخش آرزو؟|پنجاه‌سالگی در ده سال بعد، در برابر آرزوی سفر و زیارت.|يا ريت نشانهٔ آرزوست و برنامهٔ قطعی سفر نمی‌سازد.|به فصیح بگو آرزو دارم کشورهای دیگری ببینم.|أتمنّى أن أزور بلداناً أخرى.
+duet:future|در دو روایت آینده، یک خواستهٔ مشترک و یک خواستهٔ متفاوت پیدا کن.|سفر مشترک است. اولی از فرزندان و دومی از زیارت می‌گوید.|تفاوت جزئیات را به هر دو نفر نسبت نده.|فقط بخش مشترک را با مثنی بیان کن.|كلتاهما تتمنّى السفر.
+text:f1552|«ستُنشر نتيجة التحليل على موقع متاح للعامة». آیا همین حالا به نتیجه دسترسی داری؟|از جمله معلوم نیست. انتشار در آینده است.|سین زمان انتشار را نشان می‌دهد و متاح بودن صفت سایت است.|به خواننده خبر بده که انتشار دیروز انجام شده است.|نُشرت نتيجة التحليل أمس.
+syntax:with|«سرتُ والنهرَ». آیا رود هم مانند من راه رفت؟|خیر، در کنار رود رفتم.|واو در این خوانش به معنی مع است. النهرَ مفعول معه است.|دو همکارت با هم راه افتادند. با عطف و رفع هر دو اسم بگو.|سارَ خالدٌ وسعيدٌ.
+listen:1c015|آیا شهر با انتظار مسافر فرق داشت؟ عبارت راهنما را پیدا کن.|خیر، وفق توقّعاتي.|این عبارت تطابق را می‌رساند. اشاره به پیشرفت توضیح رضایت است.|برای سفری که خلاف انتظار بود جمله بساز.|كانت الرحلة على خلاف توقّعاتي.
+syntax:result|چرا «إن وصلتَ فأخبرني» پیش از امر فاء دارد؟|جواب شرط جملهٔ طلبی است.|امر نمی‌تواند مانند یک مضارع مجزوم به تنهایی جواب این شرط باشد.|اگر وقت داری، با من تماس بگیر. با إن شروع کن.|إن كان لديك وقتٌ فاتّصل بي.
+text:n13|در «إذا وصلت إليكم أطراف النعم فلا تنفّروا …» هشدار از کجا آغاز می‌شود؟|از فلا تنفّروا.|فاء جواب را وصل می‌کند و لا نهی است. إذا شرط را معرفی می‌کند.|با همان پیوند، کسی را از دیرکرد پس از درخواست کمک بازدار.|إذا طُلب منك العون فلا تتأخّر.
+listen:3c044|راوی پیش از نخستین کارش بی‌باک بوده یا با وجود ترس اقدام کرده؟|با ترس روبه‌رو شده، تقاضا داده و کار کرده است.|بس تغییر جهت می‌دهد. موفقیت آخر روایت با ترس آغازین تناقض ندارد.|با رغم دربارهٔ امتحانی مشابه بگو.|رغم خوفي تقدّمتُ للامتحان.
+sense:fear|در «خاف الطفل من الصوت» آیا از دانش عمیق او خبر داریم؟|خیر، علت ترس یک صداست.|در برخی متن‌ها خشية با آگاهی یا بزرگداشت همراه است. برای تعیین معنا به بافت رجوع کن.|بیم از پیامدِ تأخیر را با خشية و مصدر بیان کن.|خرجتُ مبكّراً خشيةَ التأخّر.
+listen:3c031|در گزارش خاطره، سن را دقیق بنویسی یا تقریبی؟|حدود پنج سال.|يمكن اینجا نشانهٔ تردید در سن است. مکان سفر را با همین میزان تردید نگو.|با نحو به فصیح بگو حدود پنج سال داشتم.|كان عمري نحوَ خمس سنوات.
+syntax:lam|در «لِيكتبْ ثم جلس لِيكتبَ» کدام لام از دیگری عمل می‌خواهد؟|اولی لام امر است.|جزم در اولی و نصب به أن مقدر بعد از لام تعلیل در دومی، کارکرد را آشکار می‌کند.|با لام تعلیل بگو برای یاد گرفتن آمدم.|جئتُ لأتعلّمَ.
+syntax:twelve|چرا «حضر اثنا عشر طالباً» با «رأيتُ اثني عشر طالباً» یکسان آغاز نمی‌شود؟|بخش نخست عدد از رفع به نصب رفته است.|اثنا مانند مثنی تغییر می‌کند. جزء دوم ثابت است و تمییز مفرد منصوب می‌آید.|با مررتُ بـ همین عدد را برای دانش‌آموزان دختر بساز.|مررتُ باثنتي عشرةَ طالبةً.
+listen:3c069|شیر و لاما پاسخ نهایی به بزرگ‌ترین حیوان‌اند یا مثال‌هایی برای محدودیت تجربه؟|نمونه‌های آشنای باغ‌وحش‌اند.|راوی تجربهٔ دیدن حیوان خیلی بزرگ را تأیید نمی‌کند. فهرست مثال‌ها رتبه‌بندی نیست.|دو نمونه بده و ناتوانی در مقایسه را فصیح بگو.|رأيتُ أسداً ولاما، ولا أعرف أيّهما أكبر.
+syntax:genus|در «لا طالبَ في القاعة» چند دانشجو می‌توانند آنجا باشند؟|هیچ دانشجویی.|لا نفی جنس است و اسم مفردِ غیرمضاف بر فتح بنا شده است.|نفی را برای «دوستِ بد» با ترکیب اضافی بساز. از رفيق سوء استفاده کن.|لا رفيقَ سوءٍ هنا.
+text:f1657|«عبر وكيل السفر أولاً وليس مباشرة إلى الفندق». برای اصلاح رزرو اول به چه کسی پیام می‌دهی؟|نمایندهٔ سفر.|أولاً ترتیب می‌دهد و ليس مباشرة مسیر مستقیم را رد می‌کند.|برای اداره‌ای که درخواست را ابتدا از مدیر می‌پذیرد یک اعلان بساز.|تُقدَّم الطلباتُ عبر المدير أولاً.
+syntax:substitute|در «أعجبني البيتُ بابُه» و «أعجبني البيتُ جمالُه» فرق در چیست؟|در یک جزء فیزیکی و در دیگری یک ویژگی مطرح است.|باب بدل بعض از کل و جمال بدل اشتمال است. ضمیر هر دو به خانه برمی‌گردد.|برای کتاب و سبک آن یک بدل اشتمال بساز.|أعجبني الكتابُ أسلوبُه.
+listen:1c016|اگر بین موزهٔ خودرو و موزهٔ فرهنگ محل زندگی انتخاب داری، کدام به خواستهٔ گوینده نزدیک‌تر است؟|دومی، چون به فرهنگ و آثار همان کشور توجه دارد.|تعبیر الدولة اللي آني أعيشها محدودهٔ علاقه را روشن می‌کند.|یک سؤال فصیح دربارهٔ آثار شهر از راهنما بپرس.|أين أستطيع أن أرى آثار هذه المدينة؟
+text:kufa|«من عرفني فقد عرفني، ومن لم يعرفني فأنا علي بن الحسين». معرفی برای کدام گروه لازم است؟|کسانی که او را نمی‌شناسند.|تکرار من دو گروه می‌سازد. فاء در بخش دوم جواب اسمی را می‌آورد.|برای اعضای تازهٔ کلاس خودت را با ومن لم يعرفني معرفی کن.|ومن لم يعرفني فأنا زينب، زميلتكم الجديدة.
+syntax:quantity|«كم كتاباً قرأتَ؟» و «كم كتابٍ قرأتُ!» در کدام منتظر عدد هستی؟|اولی.|تمییز منصوب و خطاب پرسشی در اولی سرنخ‌اند. دومی در این بافت از کثرت می‌گوید.|با كم خبری از سفرهای بسیار خودت بگو.|كم رحلةٍ قمتُ بها!
+syntax:wonder|«ما أجملَ الرسمَ!» از تو چه اطلاعاتی می‌خواهد؟|چیزی نمی‌پرسد. شگفتی از زیبایی است.|در این ساخت فعل جامد و الرسمَ مفعول است. نشانهٔ تعجب به تنهایی دلیل نحوی کافی نیست.|همین شگفتی را با أفعِلْ به بازگو کن.|أَجْمِلْ بالرسمِ!
+listen:1p017|آیا گوینده تولید هنر به دست ماشین را در حال حاضر قطعی می‌داند؟|از امکان آینده حرف می‌زند.|قد يمكن و بالمستقبل دامنهٔ ادعا را محدود کرده‌اند.|با حفظ احتمال، پیش‌بینی مشابهی دربارهٔ ترجمه بساز.|قد تتمكّن الآلات من ترجمة الشعر مستقبلاً.
+exchange:art|در گفت‌وگو شنیدی «الآلة أداة». پیش از مخالفت، چه ابهامی را رفع می‌کنی؟|منظور از ابزار و سهم انسان در انتخاب چیست؟|سؤال روشن‌کننده جلوی نسبت دادن یک نظر افراطی به دیگری را می‌گیرد.|برای روشن کردن نقش عکاس در انتخاب تصویر پرسشی بساز.|ما دور المصوّر في اختيار الصورة؟
+listen:1p004|پیشنهاد مربوط به گالری‌هاست یا برنامهٔ درس کودکان؟|افزایش حضور هنر در برنامهٔ درسی کودکان.|بالمناهج الدراسية محل اجرا و لأنّ الأطفال هم المستقبل علت پیشنهاد است.|برای موسیقی در مدرسه پیشنهادی با أقترح بده.|أقترح إدخال الموسيقى في المناهج المدرسية.
+verb:فهم-imperative|گوینده می‌گوید «اِفْهَمْ قصدي أوّلاً». اول چه عملی لازم است؟|فهم مقصود پیش از داوری.|امرِ مفرد از تَفْهَمُ ساخته شده است. أوّلاً ترتیب می‌دهد.|از گروه بخواه پیش از پاسخ، پرسش را بفهمند.|اِفْهَمُوا السؤالَ قبل الإجابة.
+exchange:curriculum|«هذا الدرس نافع لي، إذن هو ضروري للجميع». پرش استدلال کجاست؟|از فایدهٔ فردی به ضرورت همگانی.|هم دامنهٔ افراد و هم درجهٔ الزام عوض شده‌اند.|با قد و بعض نظر محدودتری بده.|قد ينفع هذا الدرس بعض الطلاب.
+text:f505|«حظيت المواقع باهتمام كبير، خاصة في البيئة التعليمية». آیا کاربران بیرون آموزش حذف می‌شوند؟|خیر، آموزش برجسته شده است.|خاصةً یک زیرگروه را برجسته می‌کند. با حصراً یکسان نیست.|این بار علاقه را فقط به معلمان نسبت بده.|لم يهتمّ بها إلا المعلّمون.
+text:apple1|در «دفع فريقه إلى تطوير منتجات» آیا مدیر پولی پرداخت کرده؟|تیم را به توسعهٔ محصول سوق داده است.|ترکیب شخص و إلى و مصدر از تعبیر مالیِ دفع الثمن جداست.|به جای تیم، دانش‌آموزان را به مطالعه ترغیب کن.|دفع المعلّم طلابه إلى القراءة.
+syntax:decades|در «حضر ثلاثة وعشرون طالباً» اگر فعل رأيتُ شود کدام بخش‌ها تغییر می‌کنند؟|ثلاثةَ و عشرين منصوب می‌شوند.|جزء اول اعراب حرکتی دارد. دهگان مانند جمع مذکر سالم تغییر می‌کند.|برای ۲۳ دانش‌آموز دختر جملهٔ رأيتُ را کامل کن.|رأيتُ ثلاثاً وعشرين طالبةً.
+sense:heart|در «طمأن كلامُها قلبي» دنبال اطلاعات پزشکی می‌گردی؟|در این بافت آرامش عاطفی مراد است.|فعل طمأن قرینه است. قلب و فؤاد در بسیاری از متن‌ها هم‌پوشانی دارند.|برای درد جسمی با قلب و طبيب یک جمله بساز.|فحص الطبيبُ قلبي.
+listen:1p020|کدام دو پیامد برای توجه به احساس و شرایط دیگران مطرح شد؟|تقویت روابط و ساختن محیط مثبت.|راح دو پیامد مورد انتظار را معرفی می‌کند. این بخش توصیف یک اتفاق گذشته نیست.|یکی از پیامدها را به صورت توصیهٔ گروهی بیان کن.|لنُراعِ مشاعر الآخرين كي نقوّي علاقاتنا.
+exchange:empathy|دوستت گفت «أحتاج إلى من يسمعني». پیش از ارائهٔ راه‌حل چه می‌گویی؟|أنا أسمعك. هل تريد نصيحةً الآن؟|درخواست شنیده شدن با درخواست راه‌حل فرق دارد.|این بار او صریحاً راه‌حل می‌خواهد. دو گزینه پیشنهاد بده.|يمكننا أن نتصل به أو نكتب إليه.
+listen:3c051|مدیریت شغل فعلی گوینده است یا کاری که فکر می‌کند در آن موفق می‌شود؟|ارزیابی توان بالقوه است.|أتصوّر و أگدر أبدع از امکان خبر می‌دهند. علاقه به تحویل به‌موقع دلیل اوست.|از توان خود در یک شغل بدون ادعای سابقه بگو.|أظنّ أنني أستطيع النجاح في الترجمة.
+duet:jobs|کدام صدا از تجربهٔ ترجمه و کدام از توان مدیریت می‌گوید؟|اول ترجمه و دوم مدیریت.|حالياً موقعیت موجود را معرفی می‌کند. أتصور پیش‌بینی است.|برای شخصی که فعلاً ترجمه می‌کند و قصد مدیریت دارد دو بند بنویس.|تعمل الآن في الترجمة وتطمح إلى الإدارة.
+exchange:trust|«يمكنك قراءة الرسالة». آیا اجازه داری آن را بازنشر کنی؟|فقط اجازهٔ خواندن داده شده است.|مصدر قراءة محدودهٔ اجازه را تعیین می‌کند.|پیش از فرستادن یک جمله برای استاد اجازه بگیر.|هل تسمح لي بأن أرسل هذه الجملة إلى الأستاذ؟
+listen:3c052|کدام بخش از تدریس برای گوینده فرساینده است؟|آموزش همراه با تکرار مداوم.|أظلّ أعيد ادامه یافتن تکرار را نشان می‌دهد.|با لا أصبر و على همین دشواری را فصیح بگو.|لا أصبر على تكرار الشرح.
+listen:2c052|گوینده چه وقت تحملش را از دست می‌دهد و دربارهٔ کدام گروه بیشتر؟|وقتی شاگردان متوجه نمی‌شوند، به‌ویژه خردسالان.|خاصة گروه حساس‌تر را برجسته می‌کند. او توانایی تدریس خودش را ارزیابی می‌کند.|همین دشواری را بدون سرزنش دانش‌آموز گزارش کن.|أجد صعوبة في الشرح للصغار عندما لا يفهمون.
+duet:teachers|هر دو نفر دربارهٔ تدریس تردید دارند. دلیل‌هایشان عین هم است؟|اولی نفهمیدن شاگردان و دومی تکرار توضیح را برجسته می‌کند.|دلیل‌ها نزدیک‌اند، اما دو عبارت «ما يفتهمون» و «أظلّ أعيد» یکسان نیستند.|یک راهکار برای مشکل دوم در قالب پیشنهاد بساز.|لعلّ تغيير المثال أفضل من تكرار الشرح نفسه.
+listen:2p034|«این درس برای من مفید است» و «این درس برای همه ضروری است». صدا تا کجا پیش می‌رود؟|فایدهٔ تاریخ برای خودش و ضرورت آن برای علاقه‌مندان.|للأشخاص المهتمين دامنهٔ ضرورت را محدود می‌کند.|برای یک درس دیگر فایدهٔ شخصی و ضرورت گروهی را جدا کن.|تنفعني الرياضيات وهي ضرورية للمهندسين.
+duet:school|کدام صدا حداقلی از یک درس را برای همه لازم می‌داند؟|اولی دربارهٔ ریاضیات.|كل الأشخاص و لو بسيطة دامنهٔ عمومی و حداقل آشنایی را می‌رسانند. دومی از علاقه‌مندان تاریخ می‌گوید.|بدون تعیین درس فقط دو دامنه را مقایسه کن.|الأولى تتحدّث عن الجميع والثانية عن المهتمّين.
+syntax:almost|«كاد الطفل يسقط» و «أخذ الطفل يبكي». آغاز کدام عمل گزارش شده است؟|گریه شروع شده، افتادن فقط نزدیک بوده است.|أخذ همراه مضارع اینجا از افعال شروع است. كاد به تنهایی وقوع را ثابت نمی‌کند.|از نزدیک بودن باران به آغاز بارش برو.|كادت السماء تمطر، ثم أخذ المطر يهطل.
+root:أرض|«عاد إلى أرضه» و «جلس على الأرض». آیا ترجمهٔ یکسان همیشه طبیعی است؟|اولی می‌تواند سرزمین او و دومی زمین زیر پای او باشد.|فعل حرکت، حرف جر و ضمیر به تشخیص مقیاس مکان کمک می‌کنند.|صورت جمع معرفه را برای زمین‌های کشاورزی به کار ببر.|هذه الأراضي الزراعية واسعة.
+verb:فتح-present|«يفتح المتجر ظهراً» بدون حرکت می‌تواند عامل را پنهان کند. دو خوانش فعلی پیدا کن.|يَفْتَحُ یا يُفْتَحُ.|در «يَفْتَحُ التاجرُ المتجرَ» تاجر فاعل است. در «يُفْتَحُ المتجرُ» مغازه نائب فاعل است.|برای موزه، ساعت بازگشایی را بدون نام کارکنان بگو.|يُفْتَحُ المتحفُ صباحاً.
+verb:فهم-present|آیا «نفهم وجهة نظرك» الزاماً وعدهٔ موافقت است؟|خیر، گزارش فهم دیدگاه است.|نون مضارعه گوینده و همراهانش را دربر می‌گیرد. فهمیدن و پذیرفتن دو کنش متفاوت‌اند.|از طرف گروه، هم فهم و هم مخالفت را محترمانه بیان کن.|نفهم وجهة نظرك لكننا نختلف معك.
+root:حمد|«حَمِدَ محمودٌ زميلَه». چرا محمود با وجود وزن مفعول اینجا فاعل است؟|نام شخص است و فعل را او انجام می‌دهد.|وزن صرفی به تنهایی نقش نحوی را تعیین نمی‌کند. ضمه و جایگاه به تشخیص کمک می‌کنند.|محمود را این بار به عنوان صفتی برای رفتار به کار ببر.|هذا سلوكٌ محمودٌ.
+text:siffin|«أحمده استتماماً لنعمته، واستسلاماً لعزّته». دو مصدر به کدام پرسش پاسخ می‌دهند؟|با چه انگیزه‌ای او را می‌ستایم؟|دو مصدر با ساخت و آهنگ مشابه، غرض را بیان می‌کنند. ضمیر هاء به ستوده برمی‌گردد.|برای سفر دو انگیزه را با دو مصدر منصوب و واو بیان کن.|سافرتُ طلباً للعلم ورغبةً في اللقاء.
+verb:كرم-past|«كَرُمَ الرجلُ» و «أَكْرَمَ الرجلُ ضيفَه». کدام جمله به مهمان نیاز دارد؟|دومی رفتار مرد با مهمان را بیان می‌کند.|کَرُمَ وصف لازم است. أَكْرَمَ می‌تواند مفعول بگیرد.|از سخاوت یک زن در گذشته با فعل لازم بگو.|كَرُمَتِ المرأةُ.
+root:سرج|«أضاء السراجُ السَّرْجَ». چرا جابه‌جایی این دو واژه عجیب می‌شود؟|چراغ زین را روشن کرده است.|الفِ سراج و نقش روشن‌کننده را با سَرْجِ مربوط به اسب مقایسه کن. شباهت حروف، تاریخ مشترک را ثابت نمی‌کند.|دو اسم را در موقعیتی دیگر به کار ببر.|علّق الفارس السراجَ قرب السَّرْج.
+root:فردوس|اگر کسی از روی جمع «فراديس» نتیجه بگیرد فردوس حتماً واژه‌ای بومی است، چه شاهدی کم دارد؟|برای منشأ تاریخی باید صورت‌های قدیمی و مسیر انتقال بررسی شود.|جمع عربی سازگاری صرفی را نشان می‌دهد. صورت‌های هم‌معنا در زبان‌های دیگر نیز به تنهایی مسیر وام‌گیری را تعیین نمی‌کنند.|از خانوادۀ این واژه در یک تشبیه استفاده کن.|هذه الحدائق كالفراديس.
+syntax:praise|در «نِعْمَ الخُلُقُ الصدقُ» چه چیزی ستوده شده است؟|راستگویی.|الخُلُق فاعل نعم و الصدق مخصوص به مدح است. جایگاه دوم را با مفهوم کلی اشتباه نگیر.|با بئس همین ساخت را برای دروغ بساز.|بِئْسَ الخُلُقُ الكذبُ.`
+</script>
+<script>// Route key | skill | prompt | accepted responses | rationale | audio ID (listening only)
+const l3Finals = `text:f261|R|لم تتلقَّ ليلى خبرًا عن إلغاء رحلتها. وفي الطريق وصلتها رسالة تقول إنّ رحلة أخيها سامر أُلغيت. عند البوابة سمعت اسمها في النداء الأخير وصعدت إلى الطائرة.¶چه کسی سوار شد و پرواز چه کسی لغو شد؟ دو نام عربی به ترتیب.|ليلى سامر/ليلي سامر|پیام دربارهٔ پرواز برادر بود. سوار شدن لیلا را جملهٔ آخر تأیید می‌کند.
+text:privacy|R|أذنت مريم بنشر صورتها في المجلة الورقية وحدها. أرسلها كريم إلى المطبعة، ووضعها عادل على الموقع. طلبت مريم من نور أن تزيلها من هناك ففعلت.¶چه کسی از محدودهٔ اجازه عبور کرد و چه کسی آن را جبران کرد؟ فقط دو نام عربی به ترتیب.|عادل نور|اجازه فقط برای چاپ بود. «هناك» به سایت و فاعل «ففعلت» به نور برمی‌گردد.
+text:f1657|R|من حجز عبر مكتب السفر فليراجعه لتغيير الموعد. أمّا الحجز المباشر فنعدّله هنا في الفندق. حجزت هدى من موقع الفندق، واشترى فريد الرحلة من المكتب.¶فرید و سپس هدی برای تغییر زمان به کجا مراجعه کنند؟ برای هر نفر یک اسم عربی با ال، بدون حرف جر.|المكتب الفندق/مكتب السفر الفندق|هدی از سایت خود هتل رزرو کرده است. شرط مراجعه به دفتر فقط دربارهٔ فرید صدق می‌کند.
+syntax:scope|R|لم يوقّع المحضر إلا من حضر الجلسة كاملة. وقّع نديم وانصرف. أمّا سلمى فدخلت بعد بدء الجلسة، وبقيت حتى النهاية.¶حضور کامل چه کسی قطعی است و چه کسی طبق قاعده نمی‌توانسته امضا کند؟ فقط دو نام عربی به ترتیب.|نديم سلمى/نديم سلمي|امضا مستلزم حضور کامل است. ماندن سلمی تا پایان، غیبت ابتدای جلسه را جبران نمی‌کند.
+text:f1552|R|كان من المقرّر نشر التقرير يوم الأحد. وفي مساء السبت قرأنا في الموقع أن النشر تأجّل يومين عن الموعد الأصلي. أمّا الملخّص فنُشر في موعد التقرير الأصلي.¶خلاصه چه روزی منتشر شد و موعد جدید گزارش چه روزی است؟ دو نام روز به عربی با ال.|الأحد الثلاثاء/الاحد الثلاثاء|مبدأ دو روز تأخیر یکشنبه است. شنبه فقط زمان اطلاع‌رسانی است.
+sense:estimate|R|حسِبَ ياسر أن المال يكفي للكتابين. حسَبَ البائع ثمنهما فإذا به يزيد على ما معه. أقرضته ريم الفرق فاشتراهما.¶داوری اولیهٔ چه کسی رد شد و چه کسی مانع خرید را برطرف کرد؟ فقط دو نام عربی به ترتیب.|ياسر ريم|پندار یاسر با حساب فروشنده ناسازگار بود. ضمیر «ه» در «أقرضته» به یاسر برمی‌گردد.
+text:apple1|R|دفع المعلّم طلابه إلى البحث عن نسخة قديمة. وجدتها رنا عند بائع الكتب. دفع المعهد ثمنها، ثم أهدتها رنا باسم المعهد إلى المكتبة.¶هزینه بر عهدهٔ چه نهادی بود و نسخه در پایان به کجا رسید؟ دو اسم با ال و بدون حرف جر.|المعهد المكتبة|«دفع … إلى البحث» تشویق است. «دفع … ثمنها» پرداخت است و گیرندهٔ هدیه در پایان معرفی می‌شود.
+syntax:substitute|R|أعجبني الكتاب أسلوبُه، لكنّ غلافه كان ممزّقًا. عرض البائع نسخةً جديدةً مترجمةً وأخرى قديمةً بالنصّ الأصلي. أردتُ أن أقرأ كلمات المؤلّف نفسه فاشتريت الثانية.¶کدام ویژگی کتاب را پسندیدم و سرانجام کدام نسخه را خریدم؟ نام ویژگی با ضمیرش و سپس صفت قدمت نسخه با ال را بنویس.|أسلوبه القديمة/اسلوبه القديمة|«أسلوبه» ویژگی پسندیده است. مرجع «الثانية» نسخهٔ قدیمی است که عبارت خود مؤلف را دارد.
+syntax:metaphor|R|كان العامل آخرَ من غادر المصنع. كتب في دفتره «نامت الآلات وبقيتُ أعدّ الدقائق». لم ينم أحد في المصنع، فقد انقطع التيّار فجأة.¶اگر بخواهی منظور او را بی‌تصویر بگویی، با «توقّف» در ماضی و سپس فاعل با ال یک جملهٔ دوکلمه‌ای بساز.|توقفت الآلات/توقفت الالات|قطع برق قرینهٔ توقف کار ماشین‌هاست. جمع غیرعاقل با فعل مؤنث مفرد آمده است.
+sense:promise|R|قال المدير لعادل «إن تأخّرتَ مرّة أخرى خصمتُ من راتبك». جاء عادل في الموعد طوال الشهر. وتأخّر زميله سمير يومًا فخصم المدير من راتبه.¶مخاطب تهدید نخست و کسی که واقعاً جریمه شد چه کسانی‌اند؟ دو نام عربی به ترتیب.|عادل سمير|شرط برای عادل محقق نشد. «راتبه» در جملهٔ آخر به سمیر برمی‌گردد.
+exchange:verify|R|@12,26,28 در داستان یوسف و همسر عزیز، دو فرض شاهد را با مشاهدهٔ آخر بسنج. پیراهن از کدام سو پاره شده بود و طبق شرط شاهد چه کسی راست می‌گفت؟ ابتدا واژهٔ عربیِ جهت بدون «من»، سپس نام شخص را بنویس.|دبر يوسف|آیهٔ ۲۸ جهت پارگی را مشخص می‌کند. در شرط آیهٔ ۲۷ همین مشاهده به راستی یوسف می‌انجامد.
+syntax:lam|R|أرسلت سلمى رسالة إلى أمين ليعرفَ موعد اللقاء. كتب أمين إلى هدى «لِتُخبري عليًّا بالموعد». أخبرته هدى في المساء.¶در پیام اول چه کسی قرار بود مطلع شود و در پیام دوم انجام کار را از چه کسی خواستند؟ دو نام عربی به ترتیب.|أمين هدى/أمين هدي/امين هدى/امين هدي|لام نخست غرض فرستنده را می‌رساند. لام دوم امر است و یای مخاطب به هدی اشاره می‌کند.
+sense:opinion|R|قال التاجر إن سعر الكتاب لم يتغيّر. أظهرت فاتورة الأمس وفاتورة اليوم السعر نفسه للكتاب، لكنّ المجموع ارتفع. وفي أسفل الثانية بند جديد هو أجرة التوصيل.¶علت تفاوت در مبلغ کل چیست؟ عبارت دوکلمه‌ای عربی متن را بنویس.|أجرة التوصيل/اجرة التوصيل|رقم مربوط به کتاب ثابت است. هزینهٔ ارسال فقط در صورت‌حساب دوم آمده است.
+text:n21|R|@93,6,10 پیوند وضعیت پیشین و رفتار خواسته‌شده را پیدا کن. کسی که از پناه برخوردار شده، از چه رفتاری با یتیم و سپس با درخواست‌کننده منع شده است؟ دو فعل به ترتیب بدون «لا».|تقهر تنهر|در کنار یادآوری یتیمی و پناه، دو نهی جدا آمده است. «تقهر» به یتیم و «تنهر» به سائل مربوط است.
+sense:heart|R|قالت هند للطبيب «يؤلمني قلبي كلّما صعدتُ الدرج». وبعد الفحص وصلها خبر عودة ابنها، فكتبت إليه «عاد قلبي إلى مكانه».¶در کدام کاربرد می‌توان «قلبي» را به احساس نسبت داد؟ فعل و فاعل همان عبارت را با ضمیر متصل بنویس.|عاد قلبي|در گفت‌وگوی نخست، درد با بالا رفتن از پله همراه است. در پیام دوم خبر بازگشت فرزند علت آسودگی است.
+syntax:almost|R|كادت مريم تبكي حين ضاع المفتاح. وأخذ أخوها يفتّش في الحديقة. وما إن وجدته مريم في جيبها حتى ضحكت.¶چه کسی جست‌وجو در باغ را شروع کرد و چه کسی کلید را پیدا کرد؟ فاعل‌ها را به عربی با همان ضمیر ملکیِ متن بیاور. واو را ننویس.|أخوها مريم/اخوها مريم|«أخذ» آغاز کار برادر را نشان می‌دهد. فاعل «وجدته» مریم است و هاء مفعول به کلید برمی‌گردد.
+text:f824|R|قد يكون الحجز المبكّر أفضل، لكن لا يثبت الحجز إلّا بعد الدفع. حجز سليم أوّلًا ولم يدفع. حجزت ندى بعده وسدّدت المبلغ، فوصلها التأكيد.¶رزرو چه کسی تأیید شد و کدام شرط برای نفر دیگر فراهم نبود؟ ابتدا نام عربی و سپس مصدر با ال از جملهٔ اول.|ندى الدفع/ندي الدفع|اولویت زمانی پیشنهاد است. پرداخت شرط تأیید است و «سدّدت المبلغ» انجام آن را می‌رساند.
+sense:argue|R|@18,79,82 آسیب به کشتی و تعمیر دیوار به ترتیب به نفع چه کسانی بود؟ اسم دو گروه را بدون لام جر به شکل مجرور و با املای امروز بنویس.|مساكين غلامين/مساكين يتيمين/مساكين غلامين يتيمين|گرفتن کشتی‌ها به دست پادشاه، زیان نخست را توضیح می‌دهد. دیوار از گنج دو کودک تا رسیدن به سن رشد محافظت می‌کرد.
+syntax:praise|R|@49,11,12 در آیهٔ اول کسی را با لقبی می‌رنجانند و در آیهٔ دوم دنبال امور پنهان دیگران می‌روند. برای هر رفتار، فعلِ نهی مربوط را به ترتیب بدون «لا» و بدون واو آغازین بنویس.|تنابزوا تجسسوا|«بالألقاب» قرینهٔ نهی اول است. جست‌وجوی پنهانی به تجسس مربوط است و با غیبت در ادامه تفاوت دارد.
+root:سرج|R|انطفأ السراج عند باب الإسطبل. حمل الفارس السرج إلى فرسه، لكنّه لم يستطع تثبيته في الظلام. أشعل الصبيّ الأوّل، فثبّت الفارس الثاني.¶کودک چه چیزی را روشن کرد و سوار چه چیزی را بست؟ به جای «الأوّل» و «الثاني» دو اسم با ال بنویس.|السراج السرج|تاریکی با روشن شدن چراغ رفع شد و آنچه به اسب بستند زین بود. یک الف معنی را عوض کرده است.
+syntax:front|G|در «الصديقَ زرتُ» فقط نقش دستوری الصديق را به عربی بنویس.|مفعول به/مفعول به مقدم/مفعول مقدم|تاء فاعل است. مفعول پیش از فعل قرار گرفته است.
+syntax:emphasis|G|«قابلتُ المديرةَ …» با نفس و ضمیر مؤنث تأکید کن. فقط واژهٔ جاافتاده.|نفسها|ضمیر به مدیر زن بازمی‌گردد.
+syntax:ma|G|در «أحببتُ ما صنعتَ» برای خوانشِ چیزی که، ما را با یک اسم موصول مذکر مفرد عوض کن.|الذي|جملهٔ بعد صله است و مفعول بازگشتی در آن حذف شده است.
+syntax:simile|G|در «هو بحرٌ في الكرم» کدام عبارت وجه شبه را تصریح می‌کند؟ همراه حرف جر.|في الكرم|بخشندگی مشخص می‌کند کدام ویژگی دریا مطرح است.
+syntax:rhetorical|G|برای تأیید آمدن در پاسخ «ألم تصل؟» فقط حرف جواب عربی بنویس.|بلى|بلى نفی را رد می‌کند.
+syntax:doubt|G|«وجدتُ الطريقَ …» برای وصف طولانی، طويل را با الفِ نصب و بدون ال بنویس.|طويلا|در معنای یافتن به این وصف، مفعول دوم منصوب است.
+syntax:result|G|«إن سمعتَ الخبر …» با امر مذکر مفرد از أخبر و ضمیر من جواب شرط را در یک واژه همراه فاء بنویس.|فأخبرني|جواب طلبی به فاء نیاز دارد.
+syntax:lam|G|«خرجتُ لأدرسَ». نام کارکرد لام را به عربی بنویس.|التعليل/تعليل/لام التعليل|درس خواندن غرض خروج است.
+syntax:twelve|G|«استمعتُ إلى … طالبةً» عدد ۱۲ را به حروف بنویس.|اثنتي عشرة|حرف جر شکل نخست را تغییر می‌دهد و هر دو بخش با مؤنث هماهنگ‌اند.
+syntax:genus|G|در «لا مسافرَ هنا» نام این نوع لا را به عربی بنویس.|لا النافية للجنس/النافية للجنس/نافية للجنس|تمام افراد این جنس نفی شده‌اند.
+syntax:substitute|G|در «أحببتُ الشاعرَ أسلوبَه» نوع بدل را به عربی با واژهٔ بدل بنویس.|بدل اشتمال/بدل الاشتمال|سبک یک ویژگی است.
+syntax:quantity|G|در «كم صديقاً زرتَ؟» تمییزِ منصوب را با الف بنویس.|صديقا|کم پرسشی در این ساخت تمییز منصوب می‌گیرد.
+syntax:wonder|G|«ما … هذا الخطّ!» از جَمُلَ فعل تعجب بساز. فقط فعل بدون حرکت.|أجمل|در ساخت ما أفعل فعل به صورت ماضی می‌آید.
+syntax:decades|G|در «نجحت … طالبةً» عدد ۲۴ را به حروف و با واو متصل به دهگان بنویس.|أربع وعشرون|یکان با طالبة مخالفت می‌کند و دهگان در رفع است.
+syntax:almost|G|«… المطر يهطل» برای آغاز واقعی از أخذ در ماضی مذکر مفرد استفاده کن. فقط فعل.|أخذ|أخذ با خبر فعلی مضارع از شروع خبر می‌دهد.
+verb:جلس-imperative|G|امر نشستن برای جمع مؤنث از جلس، بدون ضمیر جدا.|اجلسن|نون نسوه باقی می‌ماند.
+root:حمد|G|از حمد اسم فاعل مذکر مفرد بساز، بدون ال.|حامد|حامد ستایشگر و محمود ستوده است.
+verb:كرم-past|G|برای «او بخشنده بود» ماضی مذکر مفرد لازم را با هر سه حرکت بنویس.|*كَرُمَ|ضمهٔ راء ساختِ وصف لازم را مشخص می‌کند.
+verb:فتح-present|G|مضارع مجهولِ مرفوع فتح برای سوم شخص مذکر مفرد، با همهٔ حرکت‌ها.|*يُفْتَحُ|پیشوند ضمه دارد و پیش از حرف آخر فتحه است.
+root:صبر|G|برای بسیار شکیبا از صبر بر وزن فعول صفت مؤنثِ بدون تاء بساز، بدون ال.|صبور|فعول در این وصف برای زن هم بدون تاء به کار می‌رود.
+listen:3r034|L|مهلت تقریبی به ساعت و سمت شخصی که باید کار را تحویل بگیرد چیست؟ یک رقم و یک اسم فارسی مثل «۳ حسابدار».|1 مدیر/1 رئیس/1 رییس|فد ساعة حدود یک ساعت است و المدير پیگیر کار است.|o_3r034
+listen:3r007|L|فاصلهٔ پرش زمانی و نسبت کسانی که نگرانشان است را با الگوی «دو روز برادرانش» به فارسی بنویس.|یک هفته دخترانش/یک هفته دخترهایش/یک هفته دختران|أسبوع واحدِ زمان است و بناتي نسبت را مشخص می‌کند.|o_3r007
+listen:1p015|L|دو مفهوم را به ترتیب علت سپس پیامد از صدا بگیر. دو اسم عربی با ال، بدون حرف ربط.|الاحترام الحب|راوی ابتدا احترام می‌خواهد و بعد محبت پدید می‌آید.|o_1p015
+listen:1p006|L|موضوع دو پرسش را به ترتیب با اسم‌های عربی خود صدا، بدون أكثر و بدون ال بنویس.|إنجاز خيبة أمل/انجاز خيبة أمل|نخست دستاورد و سپس ناکامی آموزنده مطرح است.|o_1p006
+listen:3c034|L|مقطع تحصیلی و مکان مرتبط با مسئولیت‌های روزمره را به ترتیب به عربی مطابق صدا بنویس. مکان با ال.|ماجستير البيت|ناوية أكمل هدف و ويه البيت محدودیت اجرایی را معرفی می‌کند.|o_3c034
+listen:3c082|L|چند سال بعد و در چه سنی؟ دو عدد با رقم و یک فاصله.|10 50|وره عشر سنين زمان و عمري خمسين سن است.|o_3c082
+listen:3c031|L|مقصد سفر و سن تقریبی را به ترتیب با نام عربی محل و یک رقم بنویس.|عقرة 5/عقره 5|يمكن نشانهٔ تقریبی بودن سن است.|o_3c031
+listen:1c015|L|نام شهر و زمان سفر را به فارسی مثل «بغداد امسال» بنویس.|دبی پارسال/دبی سال گذشته/دبی سال قبل|بالسنة اللي فاتت زمان بازدید از دبی را می‌دهد.|o_1c015
+listen:3c083|L|چه کار متعارفی را عمداً انجام نداد؟ دو واژهٔ فارسی، مصدر با سلام.|سلام کردن/سلام دادن|هدفِ وانمود کردن، پرهیز از سلام بود.|o_3c083
+listen:3c062|L|گوینده کدام رسانه را در توضیح باور دیگران مطرح می‌کند؟ یک اسم فارسی.|فیلم/فیلم‌ها/فیلمها/فیلم سینمایی|اشاره به هاي الأفلام است.|o_3c062
+listen:3c044|L|نخستین مواجهه با ترس به آغاز چه فعالیتی مربوط بود؟ اسم فارسی.|کار/اشتغال/کار کردن/شغل|دأشتغل از شروع کار خبر می‌دهد.|o_3c044
+listen:3c069|L|بعد از شیر نام کدام حیوان را مثال می‌زند؟ فارسی.|لاما/لاماها|راوی از حیوانات آشنای باغ‌وحش می‌گوید.|o_3c069
+listen:1c016|L|کدام مکان را برای شناخت آثار و فرهنگ محل زندگی ترجیح می‌دهد؟ مفرد فارسی.|موزه|المتاحف جمع متحف است.|o_1c016
+listen:1p017|L|به نظر گوینده چه چیزی در آینده شاید بتواند هنر تولید کند؟ اسم جمع عربی با ال.|الآلات/الالات|این امکان به ماشین‌ها نسبت داده شده است.|o_1p017
+listen:1p004|L|پیشنهاد گوینده دربارهٔ آموزش هنر بیشتر متوجه کدام گروه سنی است؟ اسم جمع فارسی.|کودکان/بچه‌ها/بچه ها/بچهها|الأطفال هم المستقبل دلیل توجه به این گروه است.|o_1p004
+listen:1p020|L|به گفتهٔ راوی همدلی چه چیزی را تقویت می‌کند؟ اسم جمع با ال از صدا.|العلاقات|فعل يعزّز به روابط مربوط است.|o_1p020
+listen:3c051|L|به تناسب کدام نقش شغلی برای خودش اشاره می‌کند؟ نام سمت، یک کلمهٔ فارسی.|مدیر/مدیریت/رئیس|مدیریت دفتر و شرکت دو مثال از این نقش‌اند.|o_3c051
+listen:3c052|L|کدام خصلت را برای توضیح دوباره در خود کم می‌بیند؟ یک اسم فارسی.|صبر/شکیبایی/حوصله|أظلّ أعيد نیاز به صبر در تکرار را نشان می‌دهد.|o_3c052
+listen:2c052|L|دشواری تدریس برای گوینده به‌ویژه با چه شاگردانی بیشتر است؟ یک صفت جمع با ال به عربی.|الصغار|خاصة نشان می‌دهد مسئله برای این گروه پررنگ‌تر است.|o_2c052
+listen:2p034|L|درس مورد بحث را فقط با نام عربی آن با ال بنویس.|التاريخ|راوی از فایدهٔ این ماده برای یک دانش‌آموز رشتهٔ علمی سخن می‌گوید.|o_2p034
+gram:21|W|بگو «فقط کمک می‌خواهم». از لا، أطلب، إلا و المساعدة استفاده کن.|لا أطلب إلا المساعدة|نفی و استثنا درخواست را محدود می‌کنند.
+syntax:front|W|با تقدیم «الدليل» بگو «دلیل را خواستم، نه وعده را». از طلبت و لا و الوعد استفاده کن.|الدليل طلبت لا الوعد|مفعول پیش از فعل قرار می‌گیرد.
+syntax:scope|W|«همهٔ مهمانان نرسیدند» را با ترتیب لم، وصل، كلّ، الضيوف بنویس. فعل پیش از فاعل بیاید.|لم يصل كل الضيوف|لم با مضارع مجزوم می‌آید و نفی بر رسیدن همه اثر دارد.
+syntax:emphasis|W|«خود مدیر مرد آمد». از جاء، المدير و نفس همراه با ضمیر استفاده کن.|جاء المدير نفسه|ضمیر تأکید باید مذکر مفرد باشد.
+syntax:simile|W|«دانش مانند چراغ است» را با العلم و واژهٔ مصباح به تشبیه بلیغِ دوکلمه‌ای تبدیل کن. خبر نکره باشد.|العلم مصباح|ادات و وجه شبه حذف شده‌اند.
+syntax:speech|W|از یک زن مؤدبانه بخواه در را ببندد. با هل تستطيعين و مصدر إغلاق و الباب بنویس.|هل تستطيعين إغلاق الباب|ساخت پرسشی در این موقعیت درخواست است.
+syntax:result|W|«اگر رسیدی برایم بنویس» با إن، وصل و كتب برای یک مرد و لي.|إن وصلت فاكتب لي|جواب امر است و فاء می‌گیرد.
+syntax:genus|W|نبودن هر گونه تردید را با لا و شكّ و في ذلك بیان کن.|لا شك في ذلك|لا اسم نکره دارد و جار و مجرور پس از آن آمده است.
+syntax:doubt|W|«خانه را نزدیک پنداشتم» را با ظننت و البيت و قريب بنویس. الف نصب را بیاور.|ظننت البيت قريبا|مفعول دوم نکرهٔ منصوب است.
+syntax:praise|W|با بئس و الخلق و الكذب، دروغ را نکوهش کن. مخصوص به ذم آخر باشد.|بئس الخلق الكذب|بئس با فاعل معرفه و سپس مخصوص به ذم آمده است.
+text:privacy|W|گزارش دو جمله‌ای بساز. «عکس منتشر شد. سپس حذف شد.» از نشر و حذف در ماضی مجهول مؤنث و الصورة و ثم استفاده کن. روی هر دو فعل همهٔ حرکات و روی اسم هیچ حرکتی نگذار.|*نُشِرَتِ الصورة ثم حُذِفَتْ/نُشِرَتْ الصورة ثم حُذِفَتْ|هر دو فعل مجهول‌اند و با مرجع مؤنث می‌آیند.
+exchange:verify|W|«خبر را شنیدم. ولی آن را تأیید نکردم.» از سمعت الخبر سپس لكنّي لم و أكّد با ضمیر استفاده کن.|سمعت الخبر لكني لم أؤكده/سمعت الخبر لكنني لم أؤكده|شنیدن خبر به معنای تأیید آن نیست.
+text:f261|W|دو جملهٔ پیوسته بنویس. «هشداری به ما نرسید. پس خارج شدیم.» با لم يصلنا، تحذير و فاء و خرجنا.|لم يصلنا تحذير فخرجنا|فاعل تحذير است. فاء رویداد دوم را به اول پیوند می‌دهد.
+sense:opinion|W|«گمان کردم او بیمار است. سپس فهمیدم سالم است». از ظننت و ثم علمت با أنّه، مريض و سليم استفاده کن.|ظننت أنه مريض ثم علمت أنه سليم|درجهٔ اطمینان و محتوای داوری تغییر کرده‌اند.
+syntax:almost|W|«نزدیک بود بیفتد ولی ایستاد». با كاد، سقط، لكنّه و توقّف برای یک مرد بنویس.|كاد يسقط لكنه توقف|خبر كاد مضارع است و بند دوم جلوی برداشت وقوع قطعی را می‌گیرد.
+exchange:empathy|W|«مشکلت را می‌فهمم. کمکی می‌خواهی؟» با أفهم، مشكلة با ضمیر تو و هل تريد مساعدة برای یک مرد بنویس.|أفهم مشكلتك هل تريد مساعدة|ضمیر ملکی به مخاطب برمی‌گردد و پیشنهاد کمک به صورت سؤال است.
+listen:3c034|W|«قصد سفر دارم. ولی وقت ندارم». از أنوي السفر، لكن و ليس لديّ وقت استفاده کن.|أنوي السفر لكن ليس لدي وقت/أنوي السفر ولكن ليس لدي وقت|خواستن از داشتن فرصت جدا شده است.
+syntax:lam|W|«برای دیدنت آمدم. پس به من گوش بده». با جئت، لام تعلیل، أزورك، فاء و استمع إليّ برای مرد بنویس.|جئت لأزورك فاستمع إلي|لام به هدف و فاء به درخواست بعدی مربوط است.
+syntax:parallel|W|«می‌خوانیم تا بفهمیم و می‌نویسیم تا توضیح بدهیم». از قرأ، فهم، كتب و شرح با لام هدف و واو استفاده کن.|نقرأ لنفهم ونكتب لنشرح|هر چهار فعل اول شخص جمع‌اند.
+root:حمد|W|«او را ستودم. سپس رفت». فقط با حمدت و ضمیر مذکر متصل، ثم و غادر بنویس.|حمدته ثم غادر|ضمیر مفعولی در جملهٔ اول و فاعل مستتر در جملهٔ دوم به همان شخص برمی‌گردند.`
+
+// Two paired probes per topic form. They never double as the final questions.
+const l3Probes = `gram:21|«ما اشتريتُ إلا الخبز». تنها خرید را با ال بنویس.|الخبز|إلا دامنه را محدود می‌کند.|«قابلنا الزوّار …» با كلّ و ضمیر جمع تأکید کن.|كلهم|مرجع الزوّار است.|«فهمت قصدك» را با تقدیم مفعول بازنویسی کن.|قصدك فهمت|کاف همراه اسم می‌ماند.|به دو مرد با جلس و هنا فرمان نشستن بده.|اجلسا هنا|امر مثنی الف دارد.
+sense:forgive|«لم ينفِ المتحدّث الخبر ولم يؤكّده». فعل مضارع مربوط به تأیید را با ضمیر بردار.|يؤكده|هر دو نسبت نفی شده‌اند.|«ما قرأتُ ما أرسلتَ». شمارهٔ ما موصوله با رقم.|2|ما دوم به فرستاده اشاره دارد.|با مَن و نشر و الخبر منبع انتشار را بپرس.|من نشر الخبر|من فاعل را می‌پرسد.|با عمل به گروهی از مردان بگو اینجا کار کنید. از هنا استفاده کن.|اعملوا هنا|واو جماعت و الف فارقه لازم‌اند.
+gram:22|«غنّت النوافذ للريح». فعل دارای قرینهٔ انسانی چیست؟|غنت|آواز خواندن به پنجره نسبت داده شده است.|در «رأيُه كالسيف» فقط حرف تشبیه را بنویس.|ك|کاف به اسم چسبیده است.|«دانش نور است» را در دو کلمه با العلم و نور بنویس.|العلم نور|دو طرف تشبیه باقی‌اند.|با فعل سمع و ضمیر من، از یک زن بخواه به تو گوش دهد.|اسمعيني|یای مخاطب پیش از نون وقایه است.
+gram:40|«هل تفتح الباب؟ يدي مشغولة». درخواست مربوط به کدام اسم با ال است؟|الباب|گرفتار بودن دست قرینهٔ درخواست است.|نوع جملهٔ «لا تهملْ عملك» را به عربی، نام دستوریِ بازداشتن از انجام کار بنویس.|نهي/النهي|لا بر مضارع مجزوم وارد شده است.|با هل و عندك و دليل وجود دلیل را بپرس.|هل عندك دليل|خبر شبه‌جمله پیش از اسم نکره آمده است.|با بلى و فعل قرأ همراه با ضمیر مذکر تأیید کن که آن را خوانده‌ام.|بلى قرأته|بلى پاسخ مثبت به پرسش منفی است.
+gram:41|«لا ينام الحارس حين ينام الناس». فعل تکراری بدون لا چیست؟|ينام|فعل مثبت و منفی تقابل می‌سازند.|از صبر اسم فاعل مذکر بدون ال بساز.|صابر|بر وزن فاعل است.|با صبرتُ و على و الأذى بگو آزار را تحمل کردم.|صبرت على الأذى|على به تحمل سختی پیوند می‌خورد.|با يضحك و يبكي تقابل «می‌خندد و گریه نمی‌کند» را بساز.|يضحك ولا يبكي|واو با لا آمده است.
+syntax:doubt|«لعلّ السفر غداً». کدام واژه قطعیت را کم می‌کند؟|لعل|لعلّ انتظار یا احتمال را می‌رساند.|«حسبتُ الامتحان …» صفت «آسان» را از سهل با الف نصب بساز.|سهلا|خبر پیشین مفعول دوم است.|«او را صادق پنداشتم» با ظننت و ضمیر مرد و صادق با الف نصب.|ظننته صادقا|ضمیر مفعول اول است.|با علمت أنّ و الخبر و صحيح از درستی خبر بگو.|علمت أن الخبر صحيح|پس از أنّ جملهٔ اسمیه می‌آید.
+syntax:with|«سافرتُ لأتعلّم». فعلِ دال بر هدف را با لام بنویس.|لأتعلم|یادگیری هدف است.|«سرتُ والنيلَ». نقش النيل را به عربی در دو کلمه بنویس.|مفعول معه|نیل در عمل راه رفتن شریک نیست.|با إن و نجحتَ و اِفرح بگو اگر موفق شدی خوشحال باش.|إن نجحت فافرح|امر به فاء متصل می‌شود.|با أمرِ غایب از كتب، برای یک مرد بگو گزارش را بنویسد. از التقرير استفاده کن.|ليكتب التقرير|لام امر پیش از مضارع است.
+syntax:twelve|«كم مدينةً زرتَ؟». تمییز را بدون تنوین بنویس.|مدينة|مفرد منصوب است.|۱۲ را در «جاء … رجلاً» به حروف بنویس.|اثنا عشر|بخش نخست در رفع است.|با لا و حرج و عليك بگو ایرادی بر تو نیست.|لا حرج عليك|حرج نکره است.|با رأيتُ و ۱۲ و رجلاً یک جمله بنویس. عدد با حروف و اسم با الف نصب.|رأيت اثني عشر رجلا|عدد در نصب و تمییز مفرد است.
+syntax:wonder|«أعدّوا برنامجاً خاصّةً للأطفال». گروهی را که برجسته شده با ال و بدون لام جر بنویس.|الأطفال|لام جر پیش از ال آمده است.|عدد ۲۱ پیش از طالبةً در رفع به حروف.|إحدى وعشرون|یک با مؤنث هماهنگ است.|با ما و أجمل و الفن شگفتی خود را از زیبایی هنر بگو.|ما أجمل الفن|الفن مفعول است.|با أمر فهم از دو نفر بخواه نظر تو را بفهمند. از رأيي استفاده کن.|افهما رأيي|الف مثنی در پایان فعل است.
+sense:heart|«لا أريد حلاً بل أذناً تسمعني». چه چیزی را نمی‌خواهد؟ اسم با الف نصب.|حلا|بل خواستهٔ واقعی را معرفی می‌کند.|در «يُقوّي التعاطفُ الروابطَ» مفعول را با ال بنویس.|الروابط|فاعل التعاطف است.|با هل و تسمح و لي و بالنشر اجازهٔ انتشار بخواه.|هل تسمح لي بالنشر|لام برای شخص و باء برای عمل است.|با أحتاج و إلى و وقت از نیاز خود به زمان بگو.|أحتاج إلى وقت|احتاج با إلى می‌آید.
+listen:2p034|«التاريخ مهمّ للباحثين». گروه را با ال بدون حرف جر بنویس.|الباحثين|اهمیت به گروه معینی نسبت داده شده است.|از أرض جمع معرفه با یای پایانی بساز.|الأراضي|یای اسم منقوص در معرفه ثابت است.|با كاد و بدأ و الدرس بگو نزدیک بود درس شروع شود. اسم پیش از خبر.|كاد الدرس يبدأ|خبر فعل مضارع است.|با نفهم و رأيك همدلی گروه را بیان کن.|نفهم رأيك|فاعل اول شخص جمع است.
+root:حمد|«وضع السراج على الطاولة». چه چیزی را گذاشت؟ با ال.|السراج|الف میان راء و جیم نشانهٔ چراغ است.|جمع مکسر فردوس را بدون ال بنویس.|فراديس|جمع، مسیر تاریخی را تعیین نمی‌کند.|با نعم و الصديق و حامد دوست خوب را بستای.|نعم الصديق حامد|حامد مخصوص به مدح است.|«مهمان را گرامی داشت» با أكرم و الضيف بساز.|أكرم الضيف|باب افعال در این معنی متعدی است.`
+</script>
+<script>'use strict'
+const l3Topics=C.route.filter(t=>t.level==='L3')
+const l3Keys=l3Topics.flatMap(txKeys)
+const l3Lessons=txRows(l3Scenes),l3Tasks=txRows(l3Probes)
+const l3Index=(key=null,label='فصل سه · بلاغت و استدلال')=>btn(esc(label),'go',['l3',key],'quiet')
+PARENT.l3='path'
+
+function l3Due(now=Date.now()){
+  const ready=[]
+  for(const key of l3Keys){
+    const date=state.done[key]?.[0]
+    if(!date||trialRecord('l3-week',key))continue
+    const early=trialRecord('l3-day',key)
+    const stage=early?'week':'day'
+    const time=Math.max(early?Math.max(date+7*DAY,early.t+DAY):date+DAY,(trialRecord('l3-wait',key)?.t||0)+DAY)
+    if(now>=time)ready.push({key,time,stage})
+  }
+  return ready.sort((a,b)=>a.time-b.time)
+}
+function l3Card(key,stage='guess'){
+  const [first,model,why,transfer,sample]=l3Lessons.get(key)
+  const late=['day','week'].includes(stage),second=['change','week'].includes(stage)
+  const clips=l2Clips(key)
+  const title={guess:'پیش از توضیح',change:'کاربرد تازه',day:'بازیابی یک‌روزه',week:'بازیابی هفت‌روزه'}[stage]
+  return '<section class="discover three-scene" data-stage="'+stage+'" data-key="'+esc(key)+'">'+
+    '<div class="discover-tag"><span>'+title+'</span><small>'+fa(l3Keys.indexOf(key)+1)+' از ۹۵</small></div>'+
+    (second?'<p>'+esc(first)+'</p>':'')+'<h2>'+esc(second?transfer:first)+'</h2>'+
+    clips.map((clip,i)=>say(clip,clips.length===1?'شنیدن پیام':'پیام '+fa(i+1))).join('')+
+    '<form data-do="l3Answer"><textarea dir="auto" name="response" rows="2" maxlength="1200" aria-label="پاسخ من" placeholder="پاسخ و سرنخت را بنویس"></textarea>'+
+    '<div class="row"><button class="primary">مقایسه با نمونه</button>'+btn('نمی‌دانم','l3Skip',[],'quiet')+'</div></form>'+
+    '<div class="discover-answer" hidden tabindex="-1"><p class="mine" dir="auto"></p><small>یک پاسخ ممکن</small>'+
+    '<p dir="auto"><b>'+esc(second?sample:model)+'</b></p>'+(second?'<p>'+esc(model)+'</p>':'')+'<p>'+esc(why)+'</p>'+
+    (late?'<div class="row">'+btn('بدون کمک به نتیجه رسیدم','l3Rate',[true],'primary')+btn('فردا دوباره تمرین کنم','l3Rate',[false],'quiet')+'</div>':
+      stage==='guess'?btn('امتحان در موقعیت دیگر','l3Change',[],'primary'):'')+'</div></section>'
+}
+function l3Reveal(form,value){
+  const panel=form.closest('.three-scene'),{key,stage}=panel.dataset
+  const box=$('.discover-answer',panel)
+  if(!box.hidden)return
+  const due=stage==='day'||stage==='week'
+  if(due&&!l3Due().some(d=>d.key===key&&d.stage===stage))return go('l3')
+  // Revealing a delayed answer (even if the browser closes) restarts the waiting period.
+  rememberTrial(due?'l3-wait':'l3-'+stage,key,value)
+  if(due){
+    panel.dataset.attempt=trialRecord('l3-wait',key).id
+    if(!value)$('[data-do=l3Rate]',panel).hidden=true
+  }
+  $('.mine',box).textContent=value?'پاسخ تو · '+value:due?'نمونه را بخوان و فردا دوباره تلاش کن.':'نمونه را با حدس خودت مقایسه کن.'
+  form.hidden=true
+  box.hidden=false
+  box.focus()
+}
+actions.l3Answer=(data,form)=>l3Reveal(form,data.get('response').trim())
+actions.l3Skip=b=>l3Reveal(b.closest('form'),'')
+actions.l3Rate=(success,b)=>{
+  const {key,stage,attempt}=b.closest('.three-scene').dataset
+  const last=trialRecord('l3-wait',key)
+  if(last?.id===attempt&&success&&last.value)rememberTrial('l3-'+stage,key,last.value)
+  go('l3')
+}
+actions.l3Change=b=>{
+  const panel=b.closest('.three-scene')
+  panel.outerHTML=l3Card(panel.dataset.key,'change')
+  $('.three-scene textarea').focus()
+}
+function l3First(bar,step){
+  const html=typeof step.html==='function'?step.html():step.html
+  const [kind,id]=run.key.split(':')
+  const link=kind==='sense'?btn('آزمایش معنای واژه','go',['lab','context/'+id],'quiet'):kind==='root'?rootLink(id,'شواهد و ساخت واژه'):''
+  return bar+'<section class="step discover-step">'+l3Card(run.key)+link+
+    '<details class="discover-full"><summary>توضیح، مثال و تمرین بیشتر</summary>'+html+'</details>'+
+    '<div class="foot">'+btn('ادامهٔ درس','step',[1],'primary')+l3Index(run.key,'راهنمای درس')+'</div></section>'
+}
+function l3Home(){
+  const t=l3Topics.find(t=>!passed(t.id))||checkById.get('L3')
+  return card('فصل سه · '+esc(t.title),'<p>'+fa(l3Keys.filter(k=>did(k)).length)+' از ۹۵ درس · '+fa(l3Due().length)+' مرور آماده</p>'+
+    btn('ادامه از نقشه','go',['path',passed('L3')?(nextCheck()?.id||'L3'):t.id],'primary')+l3Index())
+}
+views.l3=key=>{
+  const due=l3Due()
+  if(l3Lessons.has(key)){
+    const t=topicOf.get(key),review=due.find(d=>d.key===key)
+    const last=trialRecord('l3-change',key)
+    return l3Index()+card(esc(t.title)+' · '+esc(short(key.split(':'))),l3Card(key,review?.stage||'change')+
+      (!review&&last?.value?'<details><summary>آخرین پاسخ من</summary><p dir="auto">'+esc(last.value)+'</p></details>':'')+
+      btn('رفتن به درس','open',key.split(':'),'primary')+btn('نقشهٔ مبحث','go',['path',t.id],'quiet'))
+  }
+  const current=l3Topics.find(t=>!passed(t.id))
+  return '<h1>فصل سه · بلاغت و استدلال</h1>'+
+    card('۹۵ درس در ۱۲ مبحث','<p>اول برداشت خودت را با یک نشانه از متن یا صدا توضیح بده. بعد موقعیت را تغییر بده. مرورهای یک و هفت روز بعد خودسنجی‌اند و نمرهٔ آزمون را عوض نمی‌کنند.</p>'+
+      btn('ادامه از نقشه','go',['path',current?.id||'L3'],'primary')+btn('کاوش ریشه و واژه','go',['lab','ety'],'quiet')+
+      (due.length?'<h3>'+fa(due.length)+' مرور آماده</h3>'+due.slice(0,6).map(d=>l3Index(d.key,short(d.key.split(':')))).join(''):'')+
+      '<p>برای هر مبحث ۸ پاسخ درست از ۱۰ و دست‌کم نصف هر مهارت لازم است. در آزمون جامع هر چهار مهارت را جداگانه با ۴ از ۵ بگذران.</p>')+
+    pendingPanel('L3')+l3Topics.map((t,i)=>'<details class="card" '+(t===current?'open':'')+'><summary>'+fa(i+1)+' · '+esc(t.title)+' · '+fa(txKeys(t).filter(did).length)+' از '+fa(t.units.length)+(passed(t.id)?' ✓':'')+'</summary>'+
+      txKeys(t).map(k=>'<div class="line">'+unitRow(...k.split(':'))+l3Index(k,'تغییر موقعیت')+'</div>').join('')+checkControls(t)+'</details>').join('')+
+    card('پایان فصل',checkControls(checkById.get('L3'))+latestFocus('L3'))
+}
+fieldReview.L3=[]
+fieldBank.L3=l3Finals.split('\n').map(line=>{
+  const [key,skill,ask,forms,why,audio]=line.split('|')
+  fieldReview.L3.push(key)
+  return {skill,ask,forms,why,audio}
+})
+function l3Case(ref,n){
+  const row=l3Tasks.get(ref.replace('.',':'))
+  if(!row||![0,1,2,3].includes(n))return
+  const [prompt,answers,why]=row.slice(n*3)
+  const [a,...also]=answers.split('/')
+  return {c:'assess:l3:'+ref+':'+n,k:'RGWW'[n],ask:'<p>'+esc(prompt)+'</p>',a,also,why,contextual:true}
 }
 </script>
 <script>'use strict'
@@ -15206,8 +15530,8 @@ const familyLink=(id='',label='واژه‌شناسی')=>btn(esc(label),'go',['le
 const bookLink=(q,label='شش معجم')=>btn(esc(label),'go',['lexicon',q||'@books'],'quiet')
 const toQuiz=()=>btn(state.quizzes.words?'ادامهٔ آزمون واژه':'آزمون واژه','go',['lexicon','@quiz'],'quiet')
 const wordTabs=active=>'<div class="tabs lex-tabs word-tabs">'+[
-  ['@words/','واژه‌نامه'],['@family/','واژه‌شناسی'],['@books','معجم عربی'],['@mine','واژه‌های من'],['@quiz','آزمون']
-].map(([route,label])=>btn(label,'go',['lexicon',route],active===route?'on':'')).join('')+'</div>'
+  ['@words/','واژه‌نامه'],['@family/','واژه‌شناسی'],['@roots','ریشه‌شناسی'],['@books','معجم عربی'],['@mine','واژه‌های من'],['@quiz','آزمون']
+].map(([route,label])=>btn(label,'go',route==='@roots'?['lab','ety']:['lexicon',route],active===route?'on':'')).join('')+'</div>'
 const useTitle=key=>[usages.get(key)[0],usages.get(key)[3]].join(' و ')
 const usePairs=key=>{
   const row=usages.get(key)
@@ -15218,14 +15542,13 @@ function familyPage(id){
   const head='<h1>واژه‌شناسی</h1>'+wordTabs('@family/')
   if(!usages.has(id))return head+'<p>دو کاربرد را در جمله مقایسه کن، سپس خودت یک واژه بساز. بعضی جفت‌ها نزدیک‌معنا هستند و ریشهٔ مشترک ندارند.</p>'+
     '<div class="row">'+wordLink()+btn('شاهد قرآنی','go',['lab','root'],'quiet')+btn('خاستگاه تاریخی','go',['lab','ety'],'quiet')+toQuiz()+'</div>'+
-    '<div class="word-grid">'+[...usages].map(([key,row])=>btn('<span lang="ar">'+esc(useTitle(key))+'</span><small>'+esc(row[1])+' · '+esc(row[4])+'</small>','go',['lexicon','@family/'+key],'word-pick')).join('')+'</div>'
+    meaningCatalog()
   const {ask,forms,why}=guidedWord(id)
-  const item=C.lex.find(x=>x.root===id)
   const root=lexAliases[id]||id
   return head+familyLink('','همهٔ مقایسه‌ها')+card(familyKey(id)+' · '+rootLetters(id),usePairs(id)+
     '<div class="row">'+wordLink(id,'واژه‌های مرتبط')+bookLink(root)+
     (roots().has(root)?btn('شواهد قرآن','go',['lab','root/'+root],'quiet'):'')+
-    (item?btn('خانواده و خاستگاه','go',['lab','ety/'+id],'quiet'):'')+sensesForRoot(root)+'</div>')+
+    rootLink(id,'ساخت و شواهد معجم')+sensesForRoot(root)+'</div>')+
     card('حالا خودت بساز','<p>'+esc(ask)+'</p><form data-do="wordTry" data-family="'+esc(id)+'"><div class="row"><input class="grow ar" name="v" aria-label="پاسخ تمرینی" maxlength="90" required><button class="primary">بررسی</button></div>'+ (forms.startsWith('*')?markPad():'')+'</form><div role="status" id="wordFeedback"></div>'+
     '<details><summary>دیدن پاسخ و دلیل</summary>'+ar(forms.replace(/^\*/,''))+'<p>'+esc(why)+'</p></details><small>تمرین بدون نمره است.</small>')+toQuiz()
 }
@@ -15337,7 +15660,7 @@ function wordRow({row:x,rank}){
     (x.note?'<p>'+esc(x.note)+'</p>':'')+(x.translation?'<p>'+esc(x.translation)+'</p>':'')+(x.clip?say(x.clip,'شنیدن در جمله'):wordSamples(x.word))+
     '<div class="row">'+btn('ساخت کارت','cardFrom',[x.word,x.gloss],'chip')+
     (family?familyLink(family,'مقایسه در جمله'):'')+(x.lesson?btn('درس','open',x.lesson,'quiet'):'')+
-    bookLink(x.root||x.word)+(x.root&&roots().has(x.root)?btn('شواهد قرآن','go',['lab','root/'+x.root],'quiet'):'')+
+    bookLink(x.root||x.word)+(x.root?rootLink(rootFileKey(x.root)):'')+(x.root&&roots().has(x.root)?btn('شواهد قرآن','go',['lab','root/'+x.root],'quiet'):'')+
     '</div></details></article>'
 }
 function studyDictionary(q){
@@ -15517,14 +15840,240 @@ function validWordSet(rows){
   return new Set(rows.map(x=>x[0])).size===12&&Object.values(wordTotals(rows).by).every(pair=>pair[1]===3)
 }
 </script>
+<script>// lookup key | observed form | segmentation | historical reading prompt | independent task | key | feedback
+const rootStudies = `كتب|مَكْتُوبَاتُهُمْ|مَكْتُوب + ات + هُم. میم و واو از قالب مفعول‌اند. ات جمع و هم مالک است.|ابن فارس از جمع شدن سخن می‌گوید. پیوند دادن حروف یک تحلیل معنایی است، نه تاریخ نخستین کاربرد کتاب.|در «كتبتِ الكاتبةُ رسالتين» صورت مؤنثِ انجام‌دهنده را بدون ال بنویس.|كاتبة|کاتب روی وزن فاعل است و تاء مربوطه شخص را مؤنث می‌کند.
+علم|مُعَلِّمُونَ|مُعَلِّم + ون. لام مشدد و کسرهٔ آن را از مُعَلَّم جدا کن.|مقاییس از نشانه‌ای برای تمایز سخن می‌گوید. برای پیوند تاریخی عالَم با زبان‌های دیگر شاهد جدا لازم است.|در «زارنا … في الفيزياء» دانشمند را با همهٔ حرکت‌های درونی و بدون تنوین بنویس.|*عَالِم|وزن فاعل به شخص اشاره می‌کند. با فتحهٔ لام معنی جهان می‌دهد.
+سلم|يُسَلِّمُونَ|یاء و ون نشانه‌های مضارع جمع‌اند. تشدید لام از باب تفعیل است.|سلامت را با هستهٔ پیشنهادی مقاییس مقایسه کن. اسم سلام به تنهایی مقصد وام‌گیری را نشان نمی‌دهد.|در «سلّم السائقُ … إلى صاحبها» راننده بسته را تحویل داد. مصدر این فعل را بنویس.|تسليم|مفعول و گیرنده، خوانش تحویل دادن را تقویت می‌کنند.
+رحم|رَحْمَتُنَا|رَحْمَة + نا. ة در اتصال به ضمیر به ت تبدیل می‌شود.|رأفت در مقاییس را با کاربرد خویشاوندی مقایسه کن. ترتیب مدخل‌ها ترتیب پیدایش معنی‌ها نیست.|در «هذه …» رحمة را به ضمیر هم متصل کن.|رحمتهم|تاء پیش از ضمیر آشکار می‌شود.
+قرأ|قِرَاءَة|همزه حرف سوم ریشه است. الفِ پیش از همزه بخشی از ساخت مصدر است.|در مفردات توضیح قرائت را از گزارش‌های مربوط به منشأ نام قرآن جدا کن.|از قرأ برای یک خوانندهٔ مرد، اسم فاعل بدون ال بساز.|قارئ|همزهٔ آخر بعد از کسره روی پایهٔ یاء می‌نشیند.
+ملك|مَمْلَكَة|میم نخست جزء وزن مَفْعَلة و میم دوم نخستین حرف ریشه است.|قدرت و استواری در مقاییس را با اختیار داشتن بسنج. مَلِک و مالِک یک عنوان نیستند.|مالک زن را از همین ریشه بر وزن فاعلة بساز.|مالكة|الف پس از میم در اسم فاعل می‌آید.
+بيت|بُيُوتُنَا|بُيُوت + نا. یاء از ریشه و واو از قالب جمع فُعول است.|پناهگاه در مقاییس را بخوان و برای کاربرد شعری شاهد جداگانه در همان خانواده بجوی.|جمع بيت برای خانه‌های مسکونی را بر وزن فعول بنویس.|بيوت|برای بیت‌های شعر غالباً أبيات به کار می‌رود.
+لسن|أَلْسِنَتُهُمْ|أَلْسِنَة + هم. همزهٔ آغاز افزودهٔ جمع أفعلة است.|نام عضو و زبان گفتار را مقایسه کن. نسبت سامی را از تشابه نوشتاری تنها نتیجه نگیر.|اسم «زبان ما» را با لسان بنویس.|لساننا|نون اول از لسان و دومی از نا است.
+أرض|أَرَاضِيهِمْ|أراضي + هم. همزهٔ آغاز ریشه‌ای است. یاء پایانی در اضافه می‌ماند.|مقاییس برای این حروف چند اصل می‌شمارد. هر کاربرد زمین را به کل خانواده تعمیم نده.|صورت مفرد أرض را با ضمیر نا بنویس.|أرضنا|همزه با افزوده شدن ضمیر از بین نمی‌رود.
+ذهب|مَذْهَب|میم افزوده و سه حرف باقی‌مانده ریشه‌اند. از معنی راه به شیوهٔ فکری هم می‌رسیم.|در مقاییس بخش طلا و بخش رفتن را جدا بخوان. شباهت نوشتار برای یکی دانستن دو معنا کافی نیست.|جمع مذهب را با وزن مَفاعِل بساز.|مذاهب|الف پس از ذال به قالب جمع می‌رسد.
+روح|رِيَاح|برای پیدا کردن واو به صورت أَرْوَاح و گزارش معجم هم نگاه کن. هر یایی اصلی نیست.|فراخی در مقاییس یک تفسیر از شبکهٔ معناست. باد و روح را در جمله جایگزین هم نکن.|جمع روح را بر وزن أفعال بنویس.|أرواح|واو میانی در این صورت آشکار است.
+صلو|صَلَوَات|در جمع صَلاة، واو ظاهر می‌شود. مدخل برخی معجم‌ها صلا یا صلي است.|کلیدهای مختلف چاپ‌ها را مقایسه کن. برچسب نمایه، منشأ تاریخی واژه را تعیین نمی‌کند.|جمع صلاة را با ات و بدون ال بنویس.|صلوات|واو پیش از الف جمع دیده می‌شود.
+صرط|الصِّرَاط|ال + صراط. الفِ درونی در توصیف صرفی بخشی از فِعال است.|ابن فارس به صورت با سین ارجاع می‌دهد. این گزارش ابدال را از فرضیهٔ مسیر انتقال خارجی جدا کن.|«راهِ مستقیم» را با دو اسم و صفت معرفه، صراط و مستقيم بنویس.|الصراط المستقيم|ال روی هر دو جزء می‌آید و از ریشه نیست.
+قلم|يُقَلِّمُ|ریشهٔ ق ل م در فعل باب تفعیل با لام مشدد دیده می‌شود.|بریدن و تراشیدن در مقاییس توضیحی درون عربی است. شباهت به واژهٔ یونانی را جداگانه بررسی کن.|مصدر قلّم در معنی هرس کردن را بنویس.|تقليم|تفعیل مصدر این فعل است.
+فردوس|فَرَادِيس|جمع مکسرِ فردوس است. فردس کلید فهرست چند معجم است. واژه را به زور سه‌حرفی نکن.|مختار نظر فرّاء را گزارش می‌کند. کنار آن گزارش ایرانیکا را بخوان و میان نقل یک نظر و اجماع فرق بگذار.|نام مفردِ فراديس را با ال بنویس.|الفردوس|وجود جمع مکسر نشانهٔ جا گرفتن در صرف عربی است.
+سرج|سِرَاج|الف در فِعال میان راء و جیم است. سَرْج در کاربرد مربوط به اسب این الف را ندارد.|تحلیل زینت در مقاییس را با فرضیهٔ تاریخی سراج مقایسه کن. پیوند سراج و چراغ به سَرج تعمیم داده نمی‌شود.|در «شدّ الفارسُ … على حصانه» نام زین را با ال بنویس.|السرج|فعل بستن و نام اسب به تشخیص کمک می‌کنند.
+دين|مَدِين|میمِ افزوده و دال و یاء و نون را تشخیص بده. بدهکار را در جمله با طلبکار مقایسه کن.|معانی فرمان‌برداری و حساب را در شواهد جدا کن. دینِ اعتقادی و بدهی بافت متفاوت دارند.|برای طلبکار اسم فاعل مفردِ دانَ را بنویس.|دائن|در دائن حرف میانی به صورت همزه دیده می‌شود.
+حمد|مَحْمُود|قالب مَفْعُول. میم دوم ریشه‌ای است. این صورت می‌تواند نام خاص هم باشد.|خلاف ذم در مقاییس تعریف تقابلی است. کاربرد اسم شخص را از نقش وصفی جدا بخوان.|از حمد، مصدر باب تفعیل را بنویس.|تحميد|تشدید در حمّد با ساخت تحميد متناظر است.
+صبر|اِصْطَبَرَ|در افتعال، تاء پس از صاد به ط تبدیل شده است. ط حرف ریشه نیست.|ابن فارس چند اصل می‌شمارد. حبس و خودداری را برای خوانش شکیبایی بررسی کن.|سه حرف اصلی اصطبار را پیوسته بنویس.|صبر|همزه و طاء و الف از ساخت مصدرند.
+خوش|خُوشْ فِكْرَة|در این ترکیب بغدادی، خوش پیش از اسم است. برایش وزن اشتقاقی عربی فرض نکن.|مدخل کلاسیک خوش در مقاییس معنای دیگری دارد. آن را گواهِ معنای خوب در بغدادی ندان.|در خوش ولد اسم را به بنت تغییر بده و هر دو واژه را بنویس.|خوش بنت|در این کاربرد صورت خوش با جنس اسم تغییر نمی‌کند.
+فتح|مَفَاتِيح|جمع مکسر مفتاح. میم جزو ریشه نیست و جای الف در جمع تغییر می‌کند.|بازکردن را با تعبیرهای گشایش و پیروزی در متن بسنج.|صورت مفردِ ابزار بازکردن را بدون ال بنویس.|مفتاح|مِفعال در این نمونه نام ابزار است.
+درس|دُرُوس|دال و راء و سین می‌مانند. واو در فُعول افزوده است.|در مقاییس محو شدن اثر را هم می‌بینی. معنی امروزِ درس را بر همهٔ شواهد تحمیل نکن.|از درّس مصدر تفعیل را بنویس.|تدريس|درس خواندن و درس دادن نقش‌های متفاوتی دارند.
+عمل|عُمَّال|جمع مکسر عامل با تشدید میم. دو میم در این ساخت دو حرف مستقل ریشه نیستند.|عمل در گزارش معجم از اشتغال اداری گسترده‌تر است.|«همکاران زنِ شاغل» را با جمع مؤنث سالمِ عاملة، بدون ال بنویس.|عاملات|ة با ات جایگزین می‌شود.
+سفر|يُسَافِرُ|سافَرَ روی قالب فاعَلَ است. یای آغاز نشانهٔ مضارع است.|مقاییس از آشکار شدن سخن می‌گوید. برای معنی سفر، قرینهٔ مقصد را بجوی.|مصدر سافر را بر وزن مُفَاعَلَة با همهٔ حرکت‌های درونی و بدون تنوین بنویس.|*مُسَافَرَة|مُسافَرَة مصدر است و مُسافِرَة با کسرهٔ فاء اسم فاعل زن.
+دخل|مَدَاخِل|جمع مکسر مَدْخَل بر وزن مفاعِل است.|ورود حسی را با دخالت در بحث مقایسه کن. حرف جر را هم بخوان.|از أدخل مصدر باب افعال بساز.|إدخال|همزه و الف داخل مصدر به ریشه تعلق ندارند.
+خرج|اِسْتِخْرَاج|استـ و الفِ پیش از جیم جزء وزن استفعال‌اند.|در مختار، مخرجِ مکان و عمل خروج را از هم تشخیص بده.|فعل ماضی مفرد مذکر متناظر با استخراج را بنویس.|استخرج|الفِ پیش از جیم در فعل نمی‌آید.
+سكن|مَسَاكِن|جمع مسكن روی وزن مفاعل است.|ساکن شدن در یک محل و از حرکت ایستادن را با «خلاف الاضطراب» بسنج.|مفردِ خانه یا اقامتگاه از مساكن چیست؟|مسكن|میم از ساخت مکان است.
+طعم|إِطْعَام|مصدر أَطْعَمَ، باب افعال. همزه و الف درونی افزوده‌اند.|چشیدن، خوراک و غذا دادن را با نقش خورنده و دهنده جدا کن.|از أطعم اسم فاعل مرد با همهٔ حرکات درونی، بدون تنوین بساز.|*مُطْعِم|کسرهٔ عین در مُطعِم آن را از مطعم به معنی غذاخوری جدا می‌کند.
+شرب|شَارِب|الف در فاعل افزوده است. این هم‌نوشت در معنی سبیل هم می‌آید.|از نزدیکی واژه در خط، نقش شارب را بدون متمم تعیین نکن.|اسم مفعول مفردِ شرب بدون ال چیست؟|مشروب|میم و واو از وزن مفعول‌اند.
+سمع|اِسْتِمَاع|از باب افتعال است. سین از ریشه است و استـ پیشوند کامل استفعال نیست.|تعریف شنیدن را با شاهدهای گوش دادنِ عمدی مقایسه کن.|سه حرف اصلی استماع را پیوسته بنویس.|سمع|سین را نگه دار و تاء افتعال را کنار بگذار.
+نظر|مُنْتَظِر|اسم فاعل انتظر با تاء افتعال است. ظاء ریشه‌ای است.|در مثال‌ها بین نگاه با إلى و انتظار با مفعول مستقیم فرق بگذار.|مصدر انتظر را بنویس.|انتظار|الف پیش از راء از قالب افتعال است.
+وعد|يَعِدُ|در این مضارع واو آغازینِ وعد حذف شده است. در موعد دوباره دیده می‌شود.|قول دادن را با متمم خوشایند و ناخوشایند بسنج.|ماضی مفرد مذکرِ يَعِدُ بدون ضمیر چیست؟|وعد|در ماضی واو برمی‌گردد.
+بيع|يَبِيعُ|یای نخست مضارعه و یای میانی حرف اصلی است. در باع صورت الف دیده می‌شود.|مقاییس از کاربرد بيع برای خرید هم یاد می‌کند. نقش دو طرف را از جمله تعیین کن.|از باع اسم فاعل مرد بدون ال بساز.|بائع|یاء میانی در این ساخت به همزه تبدیل می‌شود.
+قول|قُلْتُ|با پیوستن تاء متکلم به ماضی، واکهٔ بلند میانی حذف شده است.|برای ریشهٔ واوی شاهدهای يقول و قول را کنار هم بگذار.|مضارع مفرد مذکرِ قال را بدون ضمیر بنویس.|يقول|واو در این صورت آشکار است.
+وصل|مُتَّصِل|در باب افتعال، واو ریشه به تاء تبدیل و در تاء بعدی ادغام می‌شود.|پیوند دو چیز در مقاییس را با کاربرد امروزی تماس تلفنی مقایسه کن.|صورت ماضی اتّصال برای یک مرد را بنویس.|اتصل|تشدید دو تاء را در یک حرف نشان می‌دهد.
+حفظ|مَحْفُوظَات|محفوظ + ات. این جمع ممکن است به متن‌های ازبرشده اشاره کند.|مراعات و مراقبت را در کنار حفظ از بر قرار بده. نوع مفعول مهم است.|از حافظَ در «حافظ على البيئة» مصدر مفاعلة بساز.|محافظة|معنای اداریِ همین صورت را از جمله تشخیص بده.
+عدل|عَادِل|اسم فاعل بر وزن فاعل است. متمم می‌تواند خوانش را تغییر دهد.|مقاییس دو جهتِ نزدیک به تقابل را مطرح می‌کند. عدل عن را با حكم بالعدل یکی نگیر.|مصدرِ منصرف شدن در «… عن القرار» را بر وزن فُعول بنویس.|عدول|عن همراه با این مصدر به ترک تصمیم اشاره می‌کند.
+رغب|مَرْغُوب|اسم مفعول است و حرف جر بعدی در تعبیر آن نقش دارد.|درخواست و میل در مدخل معجم را با دو حرف جر مختلف بیازمای.|«چیزی خواستنی» را با شيء مرغوب و حرف جر و ضمیر مناسب بنویس.|شيء مرغوب فيه|في همراه ضمیر به چیز مورد علاقه اشاره می‌کند.
+طلب|مَطْلُوب|بر وزن مفعول و در آگهی‌ها گاهی به معنی مورد نیاز است.|جست‌وجو و خواستن را با نقش امروزی طالب دانشگاه مقایسه کن.|جمع مکسر مطلب را بر وزن مفاعل بنویس.|مطالب|مطلب و طالب دو مفرد متفاوت‌اند.
+سأل|مَسْؤُول|همزهٔ ریشه پس از سین ساکن به صورت ؤ دیده می‌شود.|در مقاییس دو مصدر سؤال و مسألة را کنار هم ببین. کاربرد اداری مسئول به بافت نیاز دارد.|سه حرف ریشهٔ مسائل را با همزه روی الف بنویس.|سأل|پایهٔ همزه در صورت‌های مختلف یکسان نمی‌ماند.
+صمم|أَصَمّ|وزن أَفْعَل. دو میم ریشه در هم ادغام می‌شوند. در صَمَم هر دو را می‌بینی.|در مصباح صفت انسان و سختی سنگ را مقایسه کن. دیدگاه ابن فارس دربارهٔ بسته بودن، تحلیل معنایی اوست.|در «صخرة …» مؤنث أصم را بدون ال بنویس.|صماء|صورت مؤنث بر وزن فَعْلاء و جمع صُمّ است.
+بكم|أَبْكَم|همزه افزودهٔ أفعل است. باء حرف نخست ریشه است.|با بِكُم به معنی با شما مقایسه کن. شباهت خط در اینجا دو ساخت متفاوت را پنهان می‌کند.|جمع أبكم را با ضمه و سکون درونی و بدون تنوین بنویس.|*بُكْم|بُكْم جمع صفت است و بِكُم جار و مجرور.
+عمي|أَعْمَى|الف مقصوره با یای ریشه پیوند دارد. همزهٔ اول از وزن است.|پوشیدگی در مقاییس را با کاربرد مجازی ندیدن حقیقت بسنج.|مؤنث أعمى را بر وزن فعلاء بساز.|عمياء|یاء پیش از الف و همزه آشکار می‌شود.
+حمر|اِحْمَرَّ|فعل تغییر رنگ بر قالب اِفْعَلَّ است. راء دوم را جزو ریشهٔ چهارحرفی حساب نکن.|سرخی در مقاییس محور توضیح واژه است. قالب به تنهایی نام رنگ را تعیین نمی‌کند.|از حمراء صفت مذکر مفرد بساز.|أحمر|برای این رنگ، جفت أفعل و فعلاء به کار می‌رود.
+حسب|حِسَاب|الف داخلِ قالب فِعال است. با حَسِبَ در جملهٔ دو مفعولی مقایسه کن.|ابن فارس چند اصل می‌آورد. هر صورت را به حساب عددی فرو نکاه.|برای شمارش با «او شمرد» ماضی مذکر را با سه حرکت بنویس.|*حَسَبَ|فتحهٔ سین با کسره در معنای پنداشتن فرق دارد.
+نطق|مَنْطُوق|میم و واو از قالب مفعول‌اند. در برابر مکتوب می‌تواند وصف گفتار باشد.|همهٔ شاخه‌های مدخل با سخن گفتن یکسان نیستند. به تقسیم ابن فارس دقت کن.|اسم فاعل مفرد برای سخنگو را بساز.|ناطق|ناطق باسم در معرفی سخنگو رایج است.
+جهد|اِجْتِهَاد|تاء پس از جیم از باب افتعال است. هاء را با حاء عوض نکن.|مشقتِ یادشده در مقاییس را با تلاش و سپس کاربرد تخصصی فقهی مقایسه کن.|از اجتهد اسم فاعل مذکر بساز.|مجتهد|مجتهد می‌تواند کوشا یا صاحب صلاحیت اجتهاد باشد.
+ظنن|ظَنَنْتُ|با تاء متکلم ادغام باز می‌شود و دو نون دیده می‌شوند.|مقاییس از شک و یقین سخن می‌گوید. در خواندن هر شاهد، شواهد بافت را جدا بررسی کن.|سه حرف اصلی ظنّ را پیوسته بنویس.|ظنن|تشدید جانشین دو نون شده است.
+حلم|حَلِيم|صفت فعیل است. حِلم و حُلم را با آن مقایسه کن.|در گزارش چنداصلِ مقاییس، درنگ در داوری را از رؤیای خواب جدا بخوان.|بردباری را با حرکت حاء و سکون لام، بدون تنوین بنویس.|*حِلْم|حُلم با ضمه در کاربرد رؤیا می‌آید.
+عفو|يَعْفُو|در عفا حرف پایانی به صورت الف است. مضارع و مصدر واو را آشکار می‌کنند.|گذشت از شخص و از میان رفتن اثر را با حرف جر و فاعل مقایسه کن.|مضارع پس از لم را برای یک مرد، از يعفو در یک کلمه بنویس.|يعف|در جزم، واو پایانی حذف می‌شود.
+شبه|تَشْبِيه|مصدرِ شَبَّهَ است. تشدید باء در مصدر به قالب تفعیل بدل شده است.|شباهت در یک وصف به هویت تاریخی مشترک منجر نمی‌شود.|برای دو چیز شبیه، صفت متشابه را در مثنی رفع بنویس.|متشابهان|الف و نون به صفت افزوده می‌شوند.
+صدق|تَصْدِيق|صدّق و صدق نقش‌های یکسان ندارند. تصدیق می‌تواند دربارهٔ گفتهٔ دیگری باشد.|تعبیر قوت در مقاییس را با راست بودن ادعا و باور کردن آن تفکیک کن.|اسم فاعل صدق را بدون ال بنویس.|صادق|فاعل صدق بر وزن فاعل است.
+بين|بَيَان|در بیان، باء و یاء و نون ریشه‌اند. الف درونی را جدا کن.|گزارش معجم را با دو کاربرد جدایی و روشن شدن بخوان.|از بيّن مصدر بر وزن تفعيل بساز.|تبيين|در این مصدر دو یاء کنار هم نوشته می‌شوند.
+خبر|أَخْبَار|جمع خبر روی وزن أفعال است. با إخبار مصدر أخبر اشتباه نشود.|یکی از شاخه‌های مقاییس به علم مربوط است. خبر بودن تضمین درستی نیست.|«اطلاع دادن» مصدر أخبر را با همزهٔ زیر الف بنویس.|إخبار|إفعال با أفعال فرق دارد.
+خوف|خَائِف|واو ریشه در اسم فاعل به همزه تبدیل می‌شود. در خوف هنوز واو را می‌بینی.|هراس را از احتیاط جدا کن و ببین از چه کسی یا چه چیزی بیم دارند.|سه حرف اصلی خائف را پیوسته بنویس.|خوف|الف و همزهٔ صورت ظاهر را عیناً به ریشه منتقل نکن.
+رجو|رَجَاء|واو اصلی در پایان این مصدر بعد از الف به همزه تبدیل شده است.|برای شناخت صورت واوی، شاهد مصباح را با فعل ماضی کنار هم بگذار.|مضارع مفرد مذکرِ رجا چیست؟|يرجو|واو پایانی در مضارع مرفوع باقی است.
+قدر|تَقْدِير|مصدر قدّر است. یک واژه می‌تواند هم برآورد باشد و هم قدردانی.|حد و اندازه در مقاییس را با مفعول‌هایی مانند هزینه و تلاش مقایسه کن.|در «… التكاليف» مصدر قدّر را بنویس.|تقدير|هزینه‌ها خوانش برآورد را تقویت می‌کنند.
+سمو|سَمَاء|همزهٔ پایانی را با واوِ سماوات مقایسه کن.|بلندی در مقاییس توضیح درون خانواده است. کاربردهای مجازی را به تعریف فیزیکی محدود نکن.|جمع سماء را با ات بنویس.|سماوات|پیش از ات واو دیده می‌شود.
+وصف|يَصِفُ|واو نخست در این مضارع نمی‌آید. مصدر وَصْف نشانش می‌دهد.|با توضیح دادن ویژگی چیزی در معجم شروع کن. اصطلاح نحوی صفت کاربرد خاص دارد.|ماضی مذکر مفرد يصف را بنویس.|وصف|واو دوباره آشکار می‌شود.
+حكم|مَحْكَمَة|میم و تاء مربوطه در قالب مَفْعَلَة افزوده‌اند.|مقاییس از منع سخن می‌گوید. قضاوت و نام مکان را با شاهدهای دیگر مقایسه کن.|جمع محكمة را بر وزن مَفاعِل بنویس.|محاكم|تاء مربوطه در این جمع مکسر باقی نمی‌ماند.`
+
+// Two readings of the same moment, one explicit clue, then a change of intention.
+const senseTrials = `promise|«قال لهم إن عدتم إلى التخريب عاقبتكم». کدام برچسب آشکارا تهدید را می‌رساند؟|وَعِيد|وَعْد|پیامد زیان‌بار و شرطِ تکرار خطا تعیین‌کننده‌اند. وعد هم با متمم صریح می‌تواند دربارهٔ بدی بیاید.|اگر جای مجازات، پاداشِ همکاری را بگذاری، کدام مناسب‌تر است؟|وَعْد
+forgive|قاضی از مجازات گذشت. در «… القاضي عنه» با توجه به حرف جر کدام فعل طبیعی است؟|عَفَا|غَفَرَ|عفا عنه با عن می‌آید. برای آمرزش در تعبیر غفر له از لام استفاده می‌شود.|اگر عبارت «… الله له ذنبَه» باشد چه می‌نویسی؟|غَفَرَ
+rumor|در «وصل … عظيم» برای برجسته کردن شأن رویداد از کدام تعبیر قرآنیِ معروف الهام می‌گیری؟|نَبَأ|خَبَر|خبر عظیم هم درست است. ترکیب النبإ العظيم در سورهٔ نبأ، آیهٔ دوم آمده است.|برای «اخبار روز» از کدام جمع رایجِ خبر استفاده می‌کنی؟|أَخْبَار
+clear|برای کامل کردن «جعل الشمس … والقمر نوراً» مطابق یونس ۵ کدام واژه را می‌گذاری؟|ضِيَاءً|نُورًا|انتخاب در اینجا بر پایهٔ همین شاهد است. نور خورشید در عربی هم می‌تواند تعبیر درستی باشد.|در «يُخْرِجُهُم مِنَ الظُّلُمَاتِ إِلَى …» مطابق تعبیر بقره ۲۵۷ چه می‌آید؟|النُّور
+argue|گزارشگر فقط می‌داند دو طرف نوبتی دیدگاه خود را بیان کردند. کدام عنوان خنثی‌تر است؟|حِوَار|جِدَال|حوار رفت‌وبرگشت گفتار را برجسته می‌کند. جدال بر استدلال در برابر طرف دیگر تأکید بیشتری دارد.|اگر هدف، برجسته کردن کشمکش استدلالی باشد چه می‌گویی؟|جِدَال
+prove|در یک مسئلهٔ هندسی به استنتاج گام‌به‌گام نیاز داری. کدام اصطلاح تخصصی‌تر است؟|بُرْهَان|دَلِيل|دلیل عام‌تر است. برهان در این موقعیت زنجیره‌ای برای اثبات گزاره است.|برای راهنمای سفر در «… سياحيّ» از کدام اسم استفاده می‌کنی؟|دَلِيل
+patience|کسی می‌تواند تلافی کند اما هنگام خشم با متانت پاسخ می‌دهد. کدام واژه این وجه را دقیق‌تر می‌رساند؟|حِلْم|صَبْر|صبر هم ممکن است، اما حِلم مهار شتاب و خشم را برجسته می‌کند.|برای ادامهٔ کار طولانی با وجود خستگی کدام مناسب‌تر است؟|صَبْر
+opinion|دوستت هنوز شواهد کافی ندارد. برای «… أنّ القطار تأخّر» کدام فعل تعهد او را کمتر می‌کند؟|أَظُنُّ|أَعْلَمُ|در این بافت گمان از دانستن ضعیف‌تر است. در متون تاریخی ظنّ همیشه این درجه را ندارد.|بعد از دریافت تأیید قطعی کدام را انتخاب می‌کنی؟|أَعْلَمُ
+estimate|«… عدد الصفحات فوجدها مئة». شخص صفحه‌ها را یک‌به‌یک شمرده. سین چه حرکتی دارد؟|حَسَبَ|حَسِبَ|محاسبه و رسیدن به یک عدد قرینه‌اند.|در «… الطريقَ قصيراً» اگر فقط پنداشته باشد چطور؟|حَسِبَ
+fear|صدای ناگهانی کودک را ترساند. کدام اسم بدون فرض آگاهی قبلی طبیعی‌تر است؟|خَوْف|خَشْيَة|خوف دامنهٔ گسترده‌ای دارد. در برخی شاهدها خشیت با شناخت و بزرگداشت همراه است.|در «إنما يخشى اللهَ من عباده العلماءُ» مصدر همین فعل چیست؟|خَشْيَة
+heart|به دنبال بخش بیماری‌های قلب در بیمارستانی. کدام واژه در «أمراض …» اصطلاح رایج است؟|القَلْب|الفُؤَاد|در پزشکی امروز قلب نام رایج عضو است. در متن ادبی مرز این دو به بافت بستگی دارد.|در تعبیر قرآنی «وأصبح … أم موسى فارغاً» مطابق قصص ۱۰ کدام اسم بدون ال می‌آید؟|فُؤَاد`
+</script>
+<script>'use strict'
+const rootFiles=txRows(rootStudies)
+const rootLink=(key='',label='ریشه‌شناسی')=>btn(esc(label),'go',['lab',key?'ety/'+key:'ety'],'quiet')
+function rootFileKey(root){
+  return root==='فردس'?'فردوس':root
+}
+function studySources(key){
+  const main=lexAliases[key]||key
+  const rows=lexMatches(main,'','root').exact
+  if(key==='صلو')rows.push(...lexMatches('صلي','','root').exact)
+  const order=['maqayis','misbah','mukhtar','mufradat','lisan','qamus']
+  const priority={قرأ:'mufradat',فردوس:'mukhtar',خرج:'mukhtar',صلو:'mukhtar'}[key]
+  const rank=r=>r.book[0]===priority?-1:order.indexOf(r.book[0])
+  return rows.filter(row=>row.root===main||key==='صلو'&&row.root==='صلي').sort((a,b)=>rank(a)-rank(b))
+}
+function evidenceLine(row,key){
+  const text=lexText(row)
+  const phrase=key==='قرأ'?'القراءة':key==='صمم'&&row.book[0]==='misbah'?'فالذكر':key==='صلو'?'الصلاة':''
+  const pos=phrase?text.indexOf(phrase):-1
+  const start=Math.max(0,pos-32)
+  const part=text.slice(start,start+160)
+  const excerpt=(start?'… ':'')+part+(text.length>start+part.length?' …':'')
+  return lexEntry(row,excerpt,phrase&&pos>=0?phrase:row.head)
+}
+function rootChoices(query){
+  const key=lexKey(query),bases=wordBases(query)
+  if(!key)return []
+  const possible=new Set(plausibleRoots(query).map(rootFileKey))
+  const matched=new Set(),other=new Set(),translations=new Set()
+  for(const [id,[example]] of rootFiles){
+    if(lexKey(id)===key||bases.has(lexKey(example))||lexAliases[id]===key)matched.add(id)
+  }
+  for(const {row,rank} of wordSearch(query)){
+    const root=rootFileKey(row.root||row.family)
+    if(!root)continue
+    if(rank===3||rank===7){
+      if(row.gloss.split(/[،,]/).some(x=>lexKey(x)===key))translations.add(root)
+    }else if(rank<=5)possible.add(root)
+  }
+  for(const r of QURAN.roots)if(r&&lexKey(r)===key)possible.add(rootFileKey(r))
+  for(const row of lexMatches(query).exact)if(row.root)possible.add(rootFileKey(row.root))
+  for(const hit of lexLookup(query)){
+    if(hit.rank===2&&hit.row.root)other.add(rootFileKey(hit.row.root))
+  }
+  return [...new Set([...matched,...possible,...(matched.size||possible.size?[]:[...translations,...other])])]
+}
+function rootSearchBox(){
+  return '<form data-do="findFamily" class="row" role="search"><input class="grow" dir="auto" aria-label="واژه یا ریشه" name="q" placeholder="أصمّ، مکتوب، يَعِدُ، ناشنوا" required maxlength="60"><button class="primary">کاوش</button></form>'+
+    '<div class="row">'+['صمم','قول','فردوس','حمد'].map(k=>rootLink(k,rootFiles.get(k)[0])).join('')+'</div><div id="familyResults" role="status"></div>'
+}
+actions.findFamily=(data,form)=>{
+  const query=data.get('q').trim(),keys=rootChoices(query),out=$('#familyResults')
+  if(keys.length===1)return go('lab','ety/'+keys[0])
+  out.innerHTML='<p>'+(keys.length?'چند کلید احتمالی پیدا شد. با توجه به معنی و صورت واژه انتخاب کن.':'تحلیل قابل اتکا پیدا نشد. واژه را در متن معجم یا واژه‌نامه بررسی کن.')+'</p>'+
+    keys.map(k=>rootLink(k,rootLetters(k)+(rootFiles.has(k)?' · '+rootFiles.get(k)[0]:''))).join('')+wordLink(query)+bookLink(query)
+  out.scrollIntoView({block:'center'})
+}
+function rootPractice(key){
+  const [,,,prompt,forms]=rootFiles.get(key)
+  return '<form class="root-try" data-do="rootTry" data-family="'+esc(key)+'"><p>'+esc(prompt)+'</p>'+
+    '<div class="row"><input name="v" class="grow ar" aria-label="پاسخ ریشه" required maxlength="100"><button class="primary">بررسی</button></div>'+
+    (forms.startsWith('*')?markPad():'')+'<div role="status"></div></form>'
+}
+actions.rootTry=(data,form)=>{
+  const key=form.dataset.family,[,,,,answer,why]=rootFiles.get(key)
+  const value=data.get('v').trim(),marked=answer.startsWith('*'),model=answer.replace(/^\*/,'')
+  if(!norm(value))return
+  const ok=txNorm(value,marked)===txNorm(model,marked)
+  const status=$('[role=status]',form)
+  const again=form.dataset.tried==='yes'
+  rememberTrial('root-build',key,value,ok&&!again?true:ok?null:false)
+  form.dataset.tried='yes'
+  if(ok){
+    status.innerHTML='<p class="note good">'+(again?'اصلاح درست بود. ':'درست است. ')+esc(why)+'</p>'
+    form.querySelectorAll('input,button').forEach(el=>el.disabled=true)
+  }else{
+    status.innerHTML='<p class="note">'+(marked&&norm(value)===norm(model)?'حرکت‌ها و تشدید را بررسی کن.':esc(why))+'</p>'+
+      (again?'<p>نمونه · '+ar(model)+'</p>':'<small>یک بار دیگر تلاش کن.</small>')
+  }
+}
+function rootList(){
+  const rows=[...rootFiles],done=rows.filter(([k])=>trialRecord('root-build',k)?.ok===true)
+  const retry=rows.filter(([k])=>trialRecord('root-build',k)&&trialRecord('root-build',k).ok!==true)
+  return '<h2>ریشه‌شناسی و ساخت واژه</h2>'+rootSearchBox()+
+    '<p>در ۶۰ پرونده صورت واژه را باز کن، دو گزارش معجم را با هم بسنج و واژه‌ای بساز. برای کلیدهای دیگر، شواهد موجود را مستقیم می‌بینی. اشتراک حروف به تنهایی مسیر وام‌گیری را نشان نمی‌دهد.</p>'+
+    '<small>آخرین تمرین درست در تلاش اول · '+fa(done.length)+' از '+fa(rows.length)+' · تمرین‌ها بدون نمره‌اند.</small>'+
+    (retry.length?card('برای تمرین دوباره',retry.map(([key,row])=>rootLink(key,row[0])).join('')):'')+
+    '<div class="word-grid">'+rows.map(([key,[example]])=>btn(ar(example)+'<small>'+familyKey(key)+' · '+esc(rootLetters(key))+'</small>','go',['lab','ety/'+key],'word-pick')).join('')+'</div>'
+}
+function rootStudy(key){
+  if(!key)return rootList()
+  key=rootFileKey(key)
+  const record=rootFiles.get(key),x=C.lex.find(x=>x.root===key)
+  const root=lexAliases[key]||key,sources=studySources(key),q=roots().get(root)
+  const course=topicOf.has('root:'+key)?'root:'+key:null
+  const related=studyWords().filter(w=>w.root===key||w.family===key)
+  const labels=[...new Set(related.map(w=>w.word))].slice(0,9)
+  const first=record?card('ساخت واژه',ar(record[0],'focus-word')+'<p>'+esc(record[1])+'</p>'):''
+  return rootLink('','همهٔ پرونده‌ها')+'<h2>'+familyKey(key)+' · '+esc(rootLetters(key))+'</h2>'+first+
+    (labels.length?'<div class="row">'+labels.map(w=>wordLink(w,w)).join('')+'</div>':'')+
+    (record?card('حالا خودت بساز',rootPractice(key)):'')+
+    card('شاهدهای معجم',(record?'<p>'+esc(record[2])+'</p>':'')+
+      (sources.length?'<small>برای دیدن متن کامل و مقایسه، مدخل را باز کن. برچسب‌های هر کتاب ممکن است متفاوت باشند.</small><div id="lexSelection"></div>'+
+        sources.slice(0,2).map(row=>evidenceLine(row,key)).join('')+
+        (sources.length>2?'<details><summary>شاهدهای دیگر · '+fa(sources.length-2)+'</summary>'+sources.slice(2).map(row=>lexEntry(row)).join('')+'</details>':''):
+        '<p>برای این کلید مدخل مستقیمی پیدا نشد.</p>')+
+      '<div class="row">'+bookLink(root)+wordLink(key)+(usages.has(key)?familyLink(key,'مقایسهٔ کاربردها'):'')+'</div>')+
+    (q?card('کاربرد قرآنی', [...q].sort((a,b)=>b[1][0]-a[1][0]).slice(0,4).map(([lemma,[count,s,a]])=>
+      '<div class="line">'+ar(lemma)+' · '+fa(count)+' بار '+btn('شاهد · '+SURA[s-1]+' '+fa(a),'go',['quran',s+':'+a],'chip')+'</div>').join('')+
+      btn('مقایسهٔ دو آیه','go',['lab','root/'+root],'primary')):'')+
+    (x?card('خانواده و خاستگاه',rootCard(x,true)):'<p class="note">برای این مدخل گزارش تاریخی مستقلی دربارهٔ زبان مبدأ یا زمان پیدایش ارائه نشده است.</p>')+
+    sensesForRoot(root)+(course?btn('درس خانواده','open',course.split(':'),'primary'):'')+rootSearchBox()
+}
+
+const meaningCases=txRows(senseTrials)
+function meaningTrial(id){
+  if(!meaningCases.has(id))return ''
+  const [prompt,first,other]=meaningCases.get(id)
+  const options=mix([first,other],id)
+  return '<section class="discover sense-trial"><small>برداشت اول · بدون نمره</small><h3>'+esc(prompt)+'</h3>'+
+    '<div class="row">'+options.map(x=>btn(ar(x),'meaningPick',[id,x],'chip')).join('')+'</div><div class="meaning-result" role="status"></div></section>'
+}
+actions.meaningPick=(id,value,b)=>{
+  const [,first,,why,change,sample]=meaningCases.get(id)
+  const box=b.closest('.sense-trial')
+  for(const item of $$('button',box))item.disabled=true
+  rememberTrial('meaning-choice',id,value)
+  $('.meaning-result',box).innerHTML='<p>'+esc(value===first?'با سرنخ این موقعیت سازگار است. ':'انتخاب پیشنهادی در این بافت · '+first+' ')+esc(why)+'</p>'+
+    '<p>'+esc(change)+'</p><details><summary>مقایسه با پاسخ</summary>'+ar(sample)+'</details>'
+}
+function meaningCatalog(){
+  return '<form class="row" data-do="meaningSearch"><input class="grow" type="search" name="term" dir="auto" aria-label="جست‌وجوی مقایسه" placeholder="مثلاً صبر، عالِم، کتابخانه"><button>بیاب</button></form>'+
+    '<div id="meaningList">'+meaningRows('')+'</div>'
+}
+actions.meaningSearch=(data,form)=>{
+  const list=$('#meaningList')
+  list.innerHTML=meaningRows(data.get('term').trim())
+  list.scrollIntoView({block:'start'})
+}
+function meaningRows(query){
+  const key=lexKey(query)
+  const pairs=[...usages].filter(([k,row])=>[k,...row.slice(0,6)].some(s=>lexKey(s).includes(key)))
+  const topics=C.senses.filter(t=>[t.title,...senseRoots(t),...t.models.flatMap(m=>[m.fa,m.parts.join('')])].some(s=>lexKey(s).includes(key)))
+  const group=(title,rows)=>rows.length?'<h3>'+title+' · '+fa(rows.length)+'</h3><div class="word-grid">'+rows.join('')+'</div>':''
+  const buttons=items=>items.map(t=>btn(esc(t.title)+'<small>'+esc(t.level)+'</small>','go',['lab','context/'+t.id],'word-pick'))
+  return group('معنا و استدلال در فصل سه',buttons(topics.filter(t=>meaningCases.has(t.id))))+
+    group('مقایسه و ساخت واژه',pairs.map(([k,row])=>btn(ar(useTitle(k))+'<small>'+esc(row[1])+' · '+esc(row[4])+'</small>','go',['lexicon','@family/'+k],'word-pick')))+
+    group('واژه در بافت در فصل‌های دیگر',buttons(topics.filter(t=>!meaningCases.has(t.id))))||
+    '<p>مقایسه‌ای پیدا نشد.</p>'+wordLink(query)+bookLink(query)+rootLink()
+}
+</script>
 <script>'use strict'
 /* ---------- labs ---------- */
 const rootLetters = r => [...r].join(' ')
-const rootCard = x => `${familyLink(x.root,'واژه‌شناسی در جمله')}${wordLink(x.root)}${bookLink(x.root)}<details><summary>نمودار خانواده</summary>${graph(x.root)}</details><p><b>${esc(x.core)}</b></p><table><tr><th>واژه</th><th>معنا</th><th>وزن</th></tr>${x.fam.map(f => `<tr><td class="ar">${esc(f[0])}</td><td>${esc(f[1])}</td><td class="ar">${esc(f[2])}</td></tr>`).join('')}</table>
+const rootCard = (x,detail=false) => `${detail?'':rootLink(x.root,'ساخت واژه و شواهد معجم')}${familyLink(x.root,'واژه‌شناسی در جمله')}${wordLink(x.root)}${bookLink(x.root)}<details><summary>نمودار خانواده</summary>${graph(x.root)}</details><p><b>${esc(x.core)}</b></p><table><tr><th>واژه</th><th>معنا</th><th>وزن</th></tr>${x.fam.map(f => `<tr><td class="ar">${esc(f[0])}</td><td>${esc(f[1])}</td><td class="ar">${esc(f[2])}</td></tr>`).join('')}</table>
 <dl><dt>در بغدادی</dt><dd>${ar(x.ir)}</dd><dt>نزدیک / مقابل</dt><dd>${ar(x.syn || '—')}</dd><dt>دام فارسی</dt><dd>${esc(x.trap)}</dd></dl>
-<div class="note"><b>خاستگاه تاریخی</b> <span class="grade">${esc(x.claim.grade)}</span><p>${esc(x.claim.text)}</p><p>${esc(x.claim.cog)}</p><small>منبع: ${esc(x.claim.src)}
+<div class="note"><b>خاستگاه تاریخی</b> <span class="grade">${esc(x.claim.grade)}</span>${x.claim.grade==='نیازمند شاهد'?'<p>دربارهٔ منشأ یا مسیر تاریخی این واژه شاهد مستقیم کافی نداریم.</p><details><summary>فرضیه برای بررسی بیشتر</summary>':''}<p>${esc(x.claim.text)}</p><p>${esc(x.claim.cog)}</p><small>مأخذ و وضعیت بررسی · ${esc(x.claim.src)}
 ${['فردوس', 'سرج'].includes(x.root) ? link('https://www.iranicaonline.org/articles/arabic-ii/', 'وام‌واژه‌های ایرانی در عربی') : ''}
-${x.root === 'فردوس' ? link('https://www.iranicaonline.org/articles/paradise/', 'تاریخ واژهٔ پردیس') : ''}</small></div><small>«ریشه» نظم درون عربی را نشان می‌دهد و به‌تنهایی دلیل خاستگاه تاریخی واژه نیست.</small>`
+${x.root === 'فردوس' ? link('https://www.iranicaonline.org/articles/paradise/', 'تاریخ واژهٔ پردیس') : ''}</small>${x.claim.grade==='نیازمند شاهد'?'</details>':''}</div><small>«ریشه» نظم درون عربی را نشان می‌دهد و به‌تنهایی دلیل خاستگاه تاریخی واژه نیست.</small>`
 let rootStats
 /** root → Map(lemma → [count, first location]) over the whole Quran. */
 function roots() {
@@ -15551,7 +16100,7 @@ views.lab = arg => {
 actions.findRoot = (f,form) => {
   const word=f.get('q').trim(),q=lexKey(word)
   if(!q)return toast('واژه یا ریشه را بنویس.')
-  const possible=[...new Set([...QURAN.roots,...C.lex.map(x=>x.root),...usages.keys()].filter(r=>r&&lexKey(r)===q).concat(plausibleRoots(word)))]
+  const possible=[...new Set(rootChoices(word).map(k=>lexAliases[k]||k))]
   if(possible.length===1)return go('lab','root/'+possible[0])
   const el=$('#rootChoices')
   el.innerHTML=(possible.length?'چند احتمال وجود دارد. با توجه به جمله انتخاب کن.':'ریشهٔ قابل اتکایی پیدا نشد.')+
@@ -15607,13 +16156,13 @@ function labRoot(r = 'سلم') {
   QURAN.suras.forEach((S, s) => S.forEach((A, a) => { for (let i = 0; i < A[3].length; i += 3) if (QURAN.roots[A[3][i]] === r) refs.push([s + 1, a + 1, i / 3]) }))
   rootRefs = refs
   selectedRefs = []
-  return `<form data-do="findRoot" class="row"><input name="q" class="grow ar" dir="rtl" placeholder="ریشه یا واژه: علم، مكتوب" required><button class="primary">بیاب</button></form><div id="rootChoices" role="status"></div><h2>${ar(rootLetters(r))} <small>${fa(refs.length)} بار در قرآن</small></h2>${wordLink(r)}${bookLink(r)}${usages.has(r)?familyLink(r,'کاربرد در جمله'):''}${sensesForRoot(r)}<details><summary>نمودار خانواده</summary>${graph(r)}</details>${C.lex.some(x => x.root === r) ? btn('خاستگاه و مقایسه', 'go', ['lab', 'ety/' + r], 'primary') : '<p><small>برای این ریشه هنوز مدخل تاریخی ننوشته‌ام. این گراف فقط خانوادهٔ قرآنی را نشان می‌دهد.</small></p>'}
+  return `<form data-do="findRoot" class="row"><input name="q" class="grow ar" dir="rtl" placeholder="ریشه یا واژه: علم، مكتوب" required><button class="primary">بیاب</button></form><div id="rootChoices" role="status"></div><h2>${ar(rootLetters(r))} <small>${fa(refs.length)} بار در قرآن</small></h2>${rootLink(rootFileKey(r),'ساخت و شواهد معجم')}${wordLink(r)}${bookLink(r)}${usages.has(r)?familyLink(r,'کاربرد در جمله'):''}${sensesForRoot(r)}<details><summary>نمودار خانواده</summary>${graph(r)}</details>${C.lex.some(x => x.root === r) ? btn('خاستگاه و مقایسه', 'go', ['lab', 'ety/' + r], 'primary') : '<p><small>برای این ریشه هنوز مدخل تاریخی ننوشته‌ام. این گراف فقط خانوادهٔ قرآنی را نشان می‌دهد.</small></p>'}
   ${L.length ? '<table><tr><th>واژهٔ پایه</th><th>تعداد</th></tr>' + L.map(([l, e]) => `<tr><td class="ar">${esc(l)}</td><td>${fa(e[0])}</td></tr>`).join('') + '</table>' : ''}
   ${refs.length ? '<h2>در بافت</h2><p>دو شاهد را انتخاب کن تا ساخت واژه و ترجمهٔ آیه‌ها را کنار هم ببینی.</p><section id="compare" aria-live="polite"></section><section id="examples">' + rootPage(0) + '</section>' : ''}`
 }
 function labEty(r) {
-  const x = C.lex.find(l => l.root === r)
-  return x ? `<h2>${ar(rootLetters(r))}</h2>${sensesForRoot(r)}${rootCard(x)}${btn('همهٔ ریشه‌ها', 'go', ['lab', 'ety'], 'quiet')}` : `<p>${fa(C.lex.length)} خانواده. «نیازمند شاهد» یعنی مدرک مستقیم کافی در این مدخل نداریم. «محتمل» و «فرضیهٔ تاریخی» پیشنهادند. «اختلافی» یعنی چند تحلیل مطرح است.</p>` + C.lex.map(l => btn(`${ar(rootLetters(l.root))} ${esc(l.core)} <small>${esc(l.claim.grade)}</small>`, 'go', ['lab', 'ety/' + l.root], 'list')).join('')
+  lexSelection=[]
+  return rootStudy(r)
 }
 let vform = 1
 function labVerb(r = 'كتب') {

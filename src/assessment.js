@@ -53,6 +53,7 @@ function sourceTask(kind,id,turn) {
   const c='assess:'+kind+':'+id+':'+turn
   if(kind==='field')return fieldQuestion(id,turn)
   if(kind==='l0') return zeroTest(id,turn);
+  if(kind==='l3')return l3Case(id,turn)
   if(kind==='l2')return l2Case(id,turn)
   if(kind==='l1')return oneTest(id,turn)
   if(kind==='read') return testReading(id,turn)

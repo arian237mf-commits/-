@@ -324,8 +324,8 @@ function txValidate(s,check){
  }
  for(const score of s.scores||[])if(score.by!==undefined){
    check(dictionary(score.by))
-   if(score.repair!==undefined)check(['L0','L1','L2'].includes(score.topic)&&Array.isArray(score.repair)&&
-     score.repair.length<=20&&score.repair.every(c=>typeof c==='string'&&c.startsWith('assess:field:'+score.topic+':')&&(score.topic==='L2'?l2Lessons:foundation).has(fieldReviewKey(c))))
+   if(score.repair!==undefined)check(['L0','L1','L2','L3'].includes(score.topic)&&Array.isArray(score.repair)&&
+     score.repair.length<=20&&score.repair.every(c=>typeof c==='string'&&c.startsWith('assess:field:'+score.topic+':')&&(score.topic==='L3'?l3Lessons:score.topic==='L2'?l2Lessons:foundation).has(fieldReviewKey(c))))
    let n=0,d=0
    for(const [k,p] of Object.entries(score.by)){
      check(Object.hasOwn(SKILLS,k)&&Array.isArray(p)&&p.length===2&&p.every(countValue)&&p[1]>0&&p[0]<=p[1])
