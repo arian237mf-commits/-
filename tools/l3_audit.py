@@ -50,7 +50,11 @@ sheet('L3-audit.csv', ['مبحث', 'شناسه', 'عنوان', 'مواجهه', '
 questions = []
 for k, skill, prompt, answers, why, *clips in finals:
     assert k in owner and clips == (['o_' + k.split(':')[1]] if skill == 'L' else [])
-    questions.append(['جامع', k, skill, prompt, answers, why, ''.join(clips)])
+    if skill == 'R':
+        assert prompt.startswith('@') or prompt.count('¶') == 1
+        assert all(' ' in variant.strip() for variant in answers.split('/'))
+    assert '*' not in answers[1:]
+    questions.append(['جامع', k, skill, prompt.replace('¶', '\n'), answers, why, ''.join(clips)])
 for k, *cells in probes:
     assert len(cells) == 12
     for i, skill in enumerate('RGWW'):

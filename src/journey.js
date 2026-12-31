@@ -311,6 +311,10 @@ function fieldQuestion(level,index){
    ask:passagePrompt(x.ask),why:x.why,audio:x.audio}
 }
 function passagePrompt(ask){
+ if(ask.includes('¶')){
+  const [passage,task]=ask.split('¶')
+  return '<div class="ar q" lang="ar">'+esc(passage)+'</div><p>'+esc(task)+'</p>'
+ }
  const ref=ask.match(/^@(\d+),(\d+),(\d+) /)
  if(!ref)return '<p>'+esc(ask)+'</p>'
  const [,s,a,b]=ref
@@ -323,8 +327,9 @@ function fieldExam(t,round){
  const bank=fieldBank[t.id]
  const steps=['R','W','L','G'].flatMap(k=>{
   const ids=bank.map((x,i)=>x.skill===k?i:-1).filter(i=>i>=0)
-  // The first eight L2 reading and listening items each require two facts.
-  const group=['L2','L3'].includes(t.id)&&['R','L'].includes(k)?i=>i%20<8:
+  // Reserve one Quran passage per L3 form. Balance the two-part listening tasks.
+  const group=t.id==='L3'&&k==='R'?i=>bank[i].ask.startsWith('@'):
+    ['L2','L3'].includes(t.id)&&['R','L'].includes(k)?i=>i%20<8:
     k==='R'&&t.id==='L1'?i=>bank[i].ask.startsWith('@'):k==='W'?i=>i>=70:null
   let chosen
   if(group){
@@ -337,7 +342,9 @@ function fieldExam(t,round){
  return mix(steps,seed+n)
 }
 function fieldCorrect(q,v){
- const key=txNorm(v,q.txMarks)
+ // Recover the long alif in a pasted Uthmani form without accepting singular مسكين.
+ const value=q.field&&q.c.startsWith('assess:field:L3:')&&q.ask.includes('﴿')?String(v).replace(/([سل])َ?ٰ/g,'$1ا'):v
+ const key=txNorm(value,q.txMarks)
  return [q.a,...q.also].some(x=>txNorm(x,q.txMarks)===key)
 }
 

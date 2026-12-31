@@ -92,6 +92,11 @@ with sync_playwright() as pw:
             }
           }
           const backup=()=>validateBackup(JSON.parse(JSON.stringify(state)))
+          const passage=fieldQuestion('L3',fieldBank.L3.findIndex(x=>x.ask.startsWith('@18,')))
+          check(!correct(passage,'مسكين يتيمين')&&correct(passage,'مَسَٰكِينَ غُلَٰمَيْنِ'),'Quranic alif')
+          const report=fieldBank.L3.findIndex(x=>x.forms.startsWith('*نُشِرَت'))
+          for(const v of ['نُشِرَتْ الصورة ثم حُذِفَتْ','نُشِرَتِ الصورة ثم حُذِفَتْ'])
+            check(correct(fieldQuestion('L3',report),v),'connected speech')
           let tested=0
           for(const t of checkpoints.filter(t=>t.level==='L3')){
             const seen=new Set()
@@ -100,6 +105,12 @@ with sync_playwright() as pw:
               const qs=checkQuestions(t,round).map(x=>x.q)
               check(qs.length===(t.final?20:10),'size')
               if(t.final)for(const k of 'RGLW')check(qs.filter(x=>x.k===k).length===5,k)
+              if(t.final){
+                const reading=qs.filter(x=>x.k==='R')
+                check(reading.filter(q=>q.ask.includes('﴿')).length===1,'Quran per paper')
+                check(reading.every(q=>q.ask.includes('lang="ar"')&&!q.ask.includes('¶')&&
+                  q.a.includes(' ')&&!correct(q,q.a.split(' ')[0])),'two-part reading')
+              }
               for(const q of qs){
                 tested++
                 check(!q.opts&&!q.tiles&&!seen.has(q.ask),'duplicate '+t.id+' '+q.c)
