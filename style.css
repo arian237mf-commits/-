@@ -797,3 +797,5 @@ body[data-view="cross"] .tx-feedback { margin-block:1rem }
 .three-scene [hidden],.root-try [hidden] {display:none}
 .sense-trial {margin-block:1rem}
 #meaningList {scroll-margin-top:4rem}
+/* A full passage needs space for the task and response on narrow screens. */
+.ask > div.ar.q:has(+ p) { font-size:clamp(1.35rem,3vw,1.65rem); line-height:2.1; text-align:start }
