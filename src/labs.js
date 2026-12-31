@@ -386,6 +386,8 @@ function validateBackup(raw) {
     check(input.events.every(e => typeof e.concept === 'string' && typeof e.skill === 'string' && typeof e.status === 'string'))
   }
   const s = input.version === 2 ? input : fromV1(input)
+  check(Array.isArray(s.trials||[])&&(s.trials||[]).every(x=>x&&typeof x.id==='string'&&countValue(x.t)&&typeof x.kind==='string'&&typeof x.key==='string'&&typeof x.value==='string'&&[true,false,null].includes(x.ok)))
+  validateHistory(s,check)
   txValidate(s,check)
   validateCross(s,check)
   check(unique(s.log) && unique(s.items) && unique(raw.blobs ?? []))
@@ -437,6 +439,7 @@ function validateBackup(raw) {
     const steps = UNIT[kind].steps(id, draft.round ?? 0, draft.layout == null || draft.layout < layout, false, draft.layout)
     if(draft.foundation) zeroAdapt(key,steps,draft)
     if(draft.concise===1){check(draft.foundation&&encounters.has(key));shortLesson(key,steps)}
+    if(draft.studio===1){check(draft.concise===1);integrateStudio(key,steps)}
     check(s.pos[key] < steps.length && Object.keys(draft.results).every(i => steps[i]?.q))
     if (draft.round != null) check(countValue(draft.round))
     for (const flags of [draft.hints, draft.errors, draft.flagged]) {
@@ -456,7 +459,7 @@ function validateBackup(raw) {
         check(typeof q.c === 'string' && typeof q.a === 'string' && Object.hasOwn(SKILLS, q.k) && countValue(q.round))
         if (q.c.startsWith('p:')) check(countValue(q.index) && [0, 1].includes(q.turn))
       }
-      const placement = topic ? checkpointSteps(topic, draft.round, draft) : kind === 'place' ? UNIT.place.steps(null,0,false,false,2,draft).filter(step => step.q) : null
+      const placement = topic ? checkpointSteps(topic, draft.round, draft,s) : kind === 'place' ? UNIT.place.steps(null,0,false,false,2,draft).filter(step => step.q) : null
       if (placement) check(draft.questions.length === placement.length)
       if (draft.examId != null) check(kind === 'exam' && draft.responses.length === draft.questions.length)
       draft.questions.forEach((q, i) => {
@@ -617,7 +620,23 @@ function merge(a, b) {
   out.set = { ...a.set, marks: { ...b.set?.marks, ...a.set.marks } }
   if (b.set?.listening) out.set.listening = { ...b.set.listening, ...a.set.listening }
   out.attempts = { ...b.attempts, ...a.attempts }
+  out.trials=by(a.trials||[],b.trials||[]).sort((x,y)=>x.t-y.t)
+  out.archive=by(a.archive||[],b.archive||[])
+  out.pendingWork=by(b.pendingWork||[],a.pendingWork||[])
+  for(const w of out.pendingWork){
+    const other=b.pendingWork?.find(x=>x.id===w.id)
+    if(!w.review&&other?.review)w.review=other.review
+  }
   out.quizzes = { ...b.quizzes, ...a.quizzes }
+  for(const [key,x] of Object.entries(a.quizzes)){
+    const y=b.quizzes[key]
+    if(!y)continue
+    const [long,short]=x.responses.length>=y.responses.length?[x,y]:[y,x]
+    const equivalent=JSON.stringify(long.questions)===JSON.stringify(short.questions)
+    const same=equivalent&&short.responses.every((r,i)=>r.v===long.responses[i]?.v&&r.status===long.responses[i]?.status)
+    if(same)out.quizzes[key]=long
+    else preserveQuiz(out,key,y,[],'merge')
+  }
   out.study = { ...a.study }
   for (const [key, ms] of Object.entries(b.study || {})) out.study[key] = Math.max(ms, out.study[key] || 0)
   txMerge(out,a,b)

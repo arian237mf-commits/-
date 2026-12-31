@@ -2,6 +2,7 @@
 // Discovery is deliberately ungraded. Preserve the runner's original lesson and
 // question indexes for old drafts, the review queue and imported progress.
 const encounters=txRows([discoverRows,discoverOne,discoverTwo].join('\n'))
+const bridgePrompts=txRows(soundBridges)
 function discoveryClips(key){
  const tokens=(encounters.get(key)?.[5]||'').split(',').filter(Boolean)
  return tokens.map(token=>{
@@ -22,13 +23,16 @@ function variety(k){
 }
 function discoveryAudio(key,reveal){
  const clips=discoveryClips(key)
+ if(!clips.length&&key.startsWith('sura:'))return '<details><summary>تلاوت آیهٔ نخست · نیاز به اینترنت</summary>'+reciter(+key.slice(5),1)+'</details>'
  if(!clips.length)return ''
  const pair=clips.every(x=>x.type==='هجا'||x.type==='واژه')
- const ordered=pair?mix(clips,'sound/'+key):clips
- return '<div class="discover-audio">'+ordered.map(({id,text,type,by},i)=>
+ const helper=bridgePrompts.get(key)?.[0]
+ const ordered=pair&&!helper?mix(clips,'sound/'+key):clips
+ const controls='<div class="discover-audio">'+ordered.map(({id,text,type,by},i)=>
     '<div>'+say(id,(pair?type+' ': 'ضبط ')+fa(i+1))+
     (reveal&&text?ar(text)+(by?'<small> '+esc(by)+'</small>':''):'')+'</div>').join('')+'</div>'+
-    (pair?'<small>این‌ها نمونهٔ جداگانهٔ '+clips[0].type+' هستند. '+(clips.length>1?'ترتیب صداها و کارت‌ها مستقل است.':'')+'</small>':'')
+    (pair?'<small>این‌ها نمونهٔ جداگانهٔ '+clips[0].type+' هستند. '+(!helper&&clips.length>1?'ترتیب صداها و کارت‌ها مستقل است.':'')+'</small>':'')
+ return helper?'<details><summary>گوش بده و امتحان کن · نمونهٔ مرتبط</summary><p>'+esc(helper)+'</p>'+controls+'</details>':controls
 }
 const terms=[
  ['هجا','یک تکهٔ شنیداری با یک واکه، مثل «بَا» در «بَابَا».'],
@@ -103,7 +107,7 @@ function studyCleared(t){
 function waitingReviews(l){
  const now=Date.now()
  return [...levelTopics(l),checkById.get(l)].flatMap(t=>[1,7].map(day=>({t,day,id:txLater(t,day),due:txDue(t,day)})))
-   .filter(x=>!state.proofs[x.id]?.ok&&x.due<=now).sort((a,b)=>a.due-b.due)
+   .filter(x=>!recalled(x.id)&&x.due<=now).sort((a,b)=>a.due-b.due)
 }
 function nextFor(l){
  const pending=levelTopics(l).find(t=>!studyCleared(t))||checkById.get(l)
@@ -141,14 +145,14 @@ function routePanel(l,compact=false){
 }
 function journeyHome(){
  const l=studyCleared(checkById.get('L0'))?'L1':'L0'
- const due=waitingReviews('L0').concat(waitingReviews('L1'))
+ const due=waitingReviews('L0').concat(waitingReviews('L1')).sort((a,b)=>a.due-b.due)
  const cards=dueCards().length
  const missing=['L0','L1'].filter(n=>studyCleared(checkById.get(n))&&!passed(n))
- if(studyCleared(checkById.get('L1'))&&!due.length&&!missing.length)return ''
+ if(studyCleared(checkById.get('L1'))&&!due.length&&!missing.length)return practicalDay(l)
  return '<div class="journey-home">'+artImage(lisanArt.sections.home,'journey-city',lisanArt.sections.heritageHome[0])+'<div class="today-title"><h1>'+(state.log.length?'ادامهٔ یادگیری':'عربی را از یک موقعیت شروع کن')+'</h1></div>'+
   '<div class="row">'+zeroIndex(null,'فصل صفر · صدا و مکالمه')+oneIndex(null,'فصل یک · کاربرد جمله')+'</div>'+
   (due.length?'<div class="note">'+txButton(due[0].id,'وقت بازیابی • '+due[0].t.title,'primary')+' <small>'+fa(due.length)+' نوبت آماده</small></div>':'')+
-  (!state.log.length?'<p class="first-visit">یک صدا را مقایسه کن، یک سلام عراقی جواب بده و اولین واژه‌ات را بساز. لازم نیست از قبل چیزی بلد باشی.</p>':'')+routePanel(l,true)+
+  (!state.log.length?'<p class="first-visit">یک صدا را مقایسه کن، یک سلام عراقی جواب بده و اولین واژه‌ات را بساز. لازم نیست از قبل چیزی بلد باشی.</p>':'')+routePanel(l,true)+practicalDay(l)+
   (cards?btn('مرور واژه‌ها و خطاها • '+fa(cards),'open',['review','due'],'chip'):'')+
   missing.filter(x=>x!==l).map(x=>txButton(x,'تکمیل ارزیابی '+x,'chip')).join('')+'</div>'
 }
@@ -262,8 +266,8 @@ function shortLesson(key,steps){
  if(key==='read:1')steps.splice(1,0,{title:'سلام به یک دوست',html:morning})
 }
 function morning(){
- return '<div class="morning"><p>دوستت رمزی را در بغداد دیدی. سلام صبح او را بشنو و پیش از پخش جواب بلند پاسخ بده.</p>'+
- say('d1_1_0','سلام صبح')+'<details><summary>معنی سلام و یک سرنخ</summary>صباح الخير یعنی صبح به‌خیر. در پاسخ، به‌جای «خیر» از «نور» استفاده کن.</details>'+
+ return '<div class="morning"><p>در بغداد نقش رمزی را بگیر و به سلام دوستت گوش بده. اول با صدای بلند جواب بده و دربارهٔ حالش بپرس. پاسخ کتبی پایین فقط تمرین املاست.</p>'+
+ say('d1_1_0','سلام صبح')+recorder('','سلام و احوال‌پرسی')+'<details><summary>معنی سلام و یک سرنخ</summary>صباح الخير یعنی صبح به‌خیر. در پاسخ، به‌جای «خیر» از «نور» استفاده کن.</details>'+
  '<form data-do="morningReply"><input name="v" dir="rtl" class="ar" aria-label="پاسخ سلام صبح" placeholder="پاسخ را به عربی بنویس" maxlength="70" required autocomplete="off"><button>امتحان کن</button></form>'+
  keyboard()+'<div class="reply-feedback" role="status"></div><details><summary>جواب را بشنو و مقایسه کن</summary>'+ar('صَبَاح النُّور')+' '+say('d1_1_1','پاسخ دوست')+
  '<p>در گفتار عراقی «آني» یعنی من. بعد از جواب، نام خودت را بگو و صدایت را بشنو. این تمرین نمره ندارد.</p>'+recorder('d1_1_1','سلام و معرفی')+'</details></div>'
@@ -273,7 +277,7 @@ actions.morningReply=(f,form)=>{
  const message=input==='صباح النور'?'درست بود. حالا نوبت دوم را بشنو و نامت را اضافه کن.':
   input==='صباح الخير'?'سلام اول را تکرار کردی. یک بار به او جواب بده و واژهٔ آخر را عوض کن.':
   input.includes('نور')?'نور را پیدا کردی. با «صباح» شروع کن و قبل از نور، ال را هم بنویس.':
-  'در این گفت‌وگو منتظر جواب صبح‌به‌خیر هستیم. اگر نمی‌دانی، جواب دوست را بشنو.'
+  'در این گفت‌وگو منتظر جواب صبح‌به‌خیر هستیم. اگر نمی‌دانی، پاسخ نمونه را بشنو.'
  form.parentNode.querySelector('.reply-feedback').textContent=message
 }
 function secondVoice(key){
@@ -289,14 +293,12 @@ function nearbyAudio(k){
    QURAN.suras[id-1].map((_,i)=>'<div class="line">'+ar(ayahWords(id,i+1).join(' '))+reciter(id,i+1)+'</div>').join('')+
    recorder('',zeroTitle(k))+'</details>'
  }
- if(k==='speak:1.2')return '<details><summary>دعوت را در بافت متفاوت بشنو</summary><p>ضبط اصلی دعوت چای موجود نیست. اینجا پیشنهاد شام از درس رستوران را می‌شنوی. «شتگول» نظر طرف مقابل را می‌پرسد. این بار با همین شروع، نوشیدن چای را پیشنهاد بده.</p>'+say('d13_2_0','پیشنهاد شام')+'</details>'
  if(k==='read:6')return zeroAudio(k)
  if(k==='read:14')return '<details><summary>دو کاربرد با دو صدای متفاوت</summary>'+Object.entries(readingPhrases).map(([w,v])=>'<div>'+ar(w)+say(v.id)+ar(v.text)+' · '+esc(v.meaning)+'</div>').join('')+'</details>'
  return secondVoice(k)
 }
 
-// Each complete exam takes five unseen-in-the-previous-round prompts per skill.
-// The sibling form is the complement of the first. Each pair gets a new seed.
+// Four disjoint forms per cycle. Balance Quran passages and connected writing.
 const fieldBank={L0:[],L1:[]}
 for(const line of finalRows.split('\n')){
  const [level,skill,ask,forms,why,audio]=line.split('|')
@@ -307,15 +309,31 @@ function fieldQuestion(level,index){
  if(!x)return
  const [a,...also]=x.forms.replace(/^\*/,'').split('/')
  return {c:'assess:field:'+level+':'+index,k:x.skill,a,also,field:true,txMarks:x.forms.startsWith('*'),
-   ask:'<p>'+esc(x.ask)+'</p>',why:x.why,audio:x.audio}
+   ask:passagePrompt(x.ask),why:x.why,audio:x.audio}
+}
+function passagePrompt(ask){
+ const ref=ask.match(/^@(\d+),(\d+),(\d+) /)
+ if(!ref)return '<p>'+esc(ask)+'</p>'
+ const [,s,a,b]=ref
+ const lines=QURAN.suras[s-1].slice(a-1,+b).map((v,i)=>'<span lang="ar">'+esc(v[0])+' ﴿'+fa(i+Number(a))+'﴾</span>').join(' ')
+ return '<div class="ar q">'+lines+'</div><p>'+esc(ask.slice(ref[0].length))+'</p>'
+
 }
 function fieldExam(t,round){
- const seed=t.id+'/exam/'+Math.floor(round/2),start=5*(round%2)
- const steps=Object.keys(txSkill).filter(k=>k!=='S').flatMap(k=>{
-  const ids=fieldBank[t.id].map((x,i)=>x.skill===k?i:-1).filter(i=>i>=0)
-  return mix(ids,seed+k).slice(start,start+5).map(i=>examStep(fieldQuestion(t.id,i),'کاربرد مستقل · '+txSkill[k]))
+ const seed=t.id+'/comprehension/'+Math.floor(round/4), n=round%4
+ const bank=fieldBank[t.id]
+ const steps=['R','W','L','G'].flatMap(k=>{
+  const ids=bank.map((x,i)=>x.skill===k?i:-1).filter(i=>i>=0)
+  const group=k==='R'&&t.id==='L1'?i=>bank[i].ask.startsWith('@'):k==='W'?i=>i>=70:null
+  let chosen
+  if(group){
+   const first=mix(ids.filter(group),seed+k+'a'),second=mix(ids.filter(i=>!group(i)),seed+k+'b')
+   const from=Math.floor(n*first.length/4),to=Math.floor((n+1)*first.length/4)
+   chosen=first.slice(from,to).concat(second.slice(n*5-from,(n+1)*5-to))
+  }else chosen=mix(ids,seed+k).slice(n*5,n*5+5)
+  return chosen.map(i=>examStep(fieldQuestion(t.id,i),'کاربرد مستقل · '+txSkill[k]))
  })
- return mix(steps,seed)
+ return mix(steps,seed+n)
 }
 function fieldCorrect(q,v){
  const key=txNorm(v,q.txMarks)

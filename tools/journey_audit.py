@@ -27,6 +27,11 @@ def index(data):
     return output
 
 scenes=index(rows('discovery',3))
+bridges=index(list(rows('discovery',4))[len(scenes):])
+workshops=[index([line.split('|') for line in block.splitlines()]) for block in read('practicum.js').split(chr(96))[1::2]]
+assert list(map(len,workshops))==[25,9,16,9,7]
+assert len(bridges)==79 and set(bridges)<=set(names)
+assert all(v[0] in audio_set for audio_set in [{x.stem for x in (root/'audio').glob('*.mp3')}] for v in workshops[0].values())
 free=index(rows('transfer',2))
 goals={r[0]:r[1] for r in rows('l0')}
 goals.update({k:v['goal'] for k,v in json.loads(read('l1.js').splitlines()[0].split('=',1)[1].rstrip(';')).items()})
@@ -53,8 +58,8 @@ for level,skill,ask,forms,note,*sound in rows('finals'):
     assert (skill=='L')==bool(sound) and set(sound)<=audio,(skill,sound)
     counts[level,skill]+=1
     finals.add((ask,forms,tuple(sound)))
-assert len(finals)==80
-assert counts=={(l,k):10 for l in ('L0','L1') for k in 'RWGL'}
+assert len(finals)==160
+assert counts=={(l,k):20 for l in ('L0','L1') for k in 'RWGL'}
 records=[]
 for topic in topics:
     for unit in topic['units']:
@@ -63,14 +68,18 @@ for topic in topics:
         assert a!=b and len(sound)<=1 and len(free[key])==3,key
         clips=[clip(x) for x in sound[0].split(',')] if sound else []
         assert set(clips)<=audio,(key,clips)
+        assert clips or key.startswith('sura:'),key
         prompt=free[key][0]
         if key in ('gram:3','syntax:gender'):
             prompt='جمله با ضمیر و خبر و توضیح دلیل برای '+prompt
         elif key=='speak:1.2':
             prompt='دعوت، پذیرش، پرداخت و رد مؤدبانه در چهار نوبت'
-        records.append([topic['level'],topic['title'],key,goals[key],ask,why,experiment,','.join(clips),prompt,*cases[topic['id']]])
+        records.append([topic['level'],topic['title'],key,goals[key],ask,why,experiment,','.join(clips),prompt,*cases[topic['id']],bridges.get(key,[''])[0],
+                        'آفلاین' if clips else 'قاری برخط',
+                        '، '.join(label for i,label in [(0,'گفت‌وگو'),(2,'ریشه و خانواده'),(4,'تغییر جمله')] if key in workshops[i])
+                        or ('تلاوت و ترجمه' if key.startswith('sura:') else 'بازگویی' if key.startswith('text:') else 'مقایسهٔ هجا' if key in ['read:5','read:7','read:8','read:9','read:10'] else '')])
 with (root/'docs/content/learning-journey.csv').open('w',newline='',encoding='utf-8-sig') as stream:
     out=csv.writer(stream,lineterminator='\n')
-    out.writerow(['فصل','مبحث','درس','هدف','پرسش آغاز','توضیح','آزمایش','صوت کارت آغاز','تولید پاسخ','موقعیت اول مبحث','موقعیت دوم مبحث'])
+    out.writerow(['فصل','مبحث','درس','هدف','پرسش آغاز','توضیح','آزمایش','صوت کارت آغاز','تولید پاسخ','موقعیت اول مبحث','موقعیت دوم مبحث','راهنمای شنیدن نمونهٔ مرتبط','دسترسی صوت آغاز','کارگاه'])
     out.writerows(records)
 print(len(records),'lessons,',sum(bool(r[7]) for r in records),'audio openers,',sum(len(x) for x in cases.values()),'cases,',len(finals),'final items')

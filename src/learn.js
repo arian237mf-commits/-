@@ -15,7 +15,7 @@ const answers = () => '<details><summary>پاسخ‌ها</summary>' + run.exam.m
   const detail=q.field&&!x.ok&&x.v?'<p>'+esc(txIssue(['',[q.a,...q.also].join('/').replace(/^/,q.txMarks?'*':''),'',q.c],x.v))+'</p>':practice && x.v ? '<p>'+esc(writingIssue(q,x.v))+'</p>' : ''
   const link=q.field&&!x.ok?fieldRepair(q.c):practice ? btn('مرور قاعده و تمرین دیگر','go',['gram','g'+topicParent(...practice.c.split(':').slice(1))],'quiet') : ''
   const keys=modelAnswers(q)+(q.field&&q.audio?say(q.audio,'بازشنوی'):'')
-  return '<div class="line">'+q.ask+'<p>'+(x.status==='flawed'?'گزارش اشکال':x.ok?'✓':'✕ پاسخ تو: '+esc(x.v||'نمی‌دانم'))+
+  return '<div class="line">'+q.ask+'<p>'+(x.status==='flawed'?'گزارش اشکال':x.ok?'✓':(needsReader(x)?'نیازمند ارزیابی · ':'✕ پاسخ تو · ')+esc(x.v||'نمی‌دانم'))+
     '</p>'+detail+keys+'<small>'+esc(q.why||'')+'</small>'+link+zeroRepair(q)+'</div>'
 }).join('') + '</details>'
 const table = by => '<table><tr><th>مهارت</th><th>درست</th><th>پرسش</th></tr>' + Object.entries(by).map(([k, s]) => '<tr><td>' + SKILLS[k] + '</td><td>' + fa(s[0]) + '</td><td>' + fa(s[1]) + '</td></tr>').join('') + '</table>'
@@ -114,6 +114,7 @@ function startQuiz() {
   const initial = { questions, responses: [], round: run.steps[0].round }
   let draft = state.quizzes[run.quizKey] ||= initial
   if (draft.questions.length !== questions.length || questions.some((q, i) => q.c !== draft.questions[i].c || q.a !== draft.questions[i].a)) {
+    preserveQuiz(state,run.quizKey,draft,[])
     draft = state.quizzes[run.quizKey] = initial
     toast('محتوای آزمون تغییر کرده است. از ابتدا شروع کن.')
   }

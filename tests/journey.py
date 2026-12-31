@@ -106,7 +106,12 @@ with sync_playwright() as w:
    print(level,p.evaluate("""l=>{
     const t=checkById.get(l)
     let ids=r=>fieldExam(t,r).map(x=>x.q.c)
-    checkJ(new Set([...ids(0),...ids(1)]).size===40,'overlap')
+    checkJ(new Set([0,1,2,3].flatMap(ids)).size===80,'overlap')
+    for(let r=0;r<4;r++){
+      const qs=fieldExam(t,r).map(x=>x.q)
+      checkJ(qs.filter(q=>q.k==='L').every(q=>q.audio.startsWith('d')),'dictation')
+      if(l==='L1')checkJ(qs.filter(q=>q.ask.includes('﴿')).length===1,'passage')
+    }
     quizJ(t,true)
     checkJ(latestFocus(l)&&!studyCleared(t),'18/20 with weak writing')
     quizJ(t)

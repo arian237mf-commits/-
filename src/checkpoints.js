@@ -100,7 +100,7 @@ function checkQuestions(t, round, review = false, previous = false) {
 
 // A saved test stores responses as a prefix. Match each answer to at most one
 // current question, then put replacements after the retained answers.
-function checkpointSteps(topic, round, draft) {
+function checkpointSteps(topic, round, draft, owner=state) {
   if(draft&&topic.final&&['L0','L1'].includes(topic.level)&&draft.questions?.length===20){
     const items=draft.questions.map(q=>attempt(()=>restoreQuestion(q)))
     const own=new Set(topic.units.map(u=>u.join(':')))
@@ -110,7 +110,26 @@ function checkpointSteps(topic, round, draft) {
       const [tag,kind,ref]=old.c.split(':')
       return tag==='assess'&&(kind==='field'?ref===topic.level:own.has(['l0','l1'].includes(kind)?ref.replace('.',':'):kind+':'+ref))
     })
-    if(valid&&new Set(items.map(x=>x.q.c)).size===20)return items
+    // Fully restorable old quizzes remain playable for history only. Never mix
+    // legacy multiple-choice evidence into a current no-options grade.
+    if(valid&&new Set(items.map(x=>x.q.c)).size===20&&
+       (items.every(x=>x.q.field)||items.every(x=>!x.q.field)))return items
+  }
+  if(draft&&topic.final&&['L0','L1'].includes(topic.level)){
+    const pool=fieldExam(topic,round), answered=[], kept=[], used=new Set()
+    draft.responses.forEach((response,i)=>{
+      const old=draft.questions[i], q=attempt(()=>restoreQuestion(old))?.q
+      if(!q?.field||q.c!==old.c||!q.c.startsWith('assess:field:'+topic.id+':')||q.a!==old.a||q.k!==old.k||used.has(q.c))return
+      const exact=pool.findIndex(s=>s.q.c===q.c)
+      const slot=exact>=0?exact:pool.findIndex(s=>s.q.k===q.k&&!draft.questions.slice(0,draft.responses.length).some(v=>v.c===s.q.c))
+      if(slot<0)return
+      pool.splice(slot,1);answered.push(examStep(q,'پاسخ منتقل‌شده'));kept.push(i);used.add(q.c)
+    })
+    preserveQuiz(owner,'checkpoint:'+topic.id,draft,kept)
+    const ordered=answered.concat(pool)
+    draft.responses=kept.map(i=>draft.responses[i])
+    draft.questions=ordered.map(({q})=>({c:q.c,k:q.k,a:q.a,round:0}))
+    return ordered
   }
   if(topic.level==='L1' && draft){const old=oneRestoreDraft(topic,draft);if(old)return old}
   const previous=topic.level==='L0'&&draft?.questions.some(q=>/^assess:(read|listen|speak|text):/.test(q.c))
@@ -137,14 +156,14 @@ function checkpointSteps(topic, round, draft) {
       return examStep(sourceTask(kind,id,0),s.title)
     return s
   })
-  const answered = [], responses = []
+  const answered = [], responses = [], kept=[]
   draft.responses.forEach((response, i) => {
     const saved = draft.questions[i]
     const concept = listeningConcept(saved.c)
     const index = pending.findIndex(({ q }) => q.c === concept && q.k === saved.k && q.a === saved.a)
     if (index < 0) return
     answered.push(...pending.splice(index, 1))
-    responses.push(response)
+    responses.push(response);kept.push(i)
   })
   const ordered = [...answered, ...pending]
   // A changed lesson can also replace a question without renaming its concept.
@@ -152,6 +171,7 @@ function checkpointSteps(topic, round, draft) {
     const old = draft.questions[i]
     return !old || old.c !== q.c || old.k !== q.k || old.a !== q.a
   })) {
+    if(kept.length!==draft.responses.length)preserveQuiz(owner,'checkpoint:'+topic.id,draft,kept)
     draft.questions = ordered.map(({ q }) => ({ c: q.c, k: q.k, a: q.a, index: q.index, turn: q.turn, round: 0 }))
     draft.responses = responses
   }
@@ -183,17 +203,22 @@ function checkpointResult() {
   const right = run.exam.filter(x => x.ok).length
   const total = run.steps.length - 2
   const by=examResult(), topic=checkById.get(run.id), enhanced=['L0','L1'].includes(topic.level)
-  const format=enhanced&&topic.final&&run.exam.every(x=>x.q.field)?'field-1':undefined
-  const ok = enhanced ? txQualified({topic:run.id,by,right,total,format},topic) : right * 5 >= total * 4
+  const format=enhanced&&topic.final&&run.exam.every(x=>x.q.field)?'field-2':undefined
+  const held=run.exam.filter(x=>needsReader(x))
+  const pending=held.length
+  const ok = enhanced ? txQualified({topic:run.id,by,right,total,format,pending},topic) : right * 5 >= total * 4
   if (!run.scored && run.exam.length === total) {
     const repair=format?run.exam.filter(x=>!x.ok).map(x=>x.q.c):undefined
-    state.scores.push({ id: uid(), topic: run.id, t: Date.now(), right, total, by, format, repair })
+    const scoreId=uid()
+    for(const x of held)keepWork(run.id,x.q.ask.replace(/<[^>]+>/g,' '),x.v,'',{scoreId,question:x.q.c})
+    state.scores.push({ id: scoreId, topic: run.id, t: Date.now(), right, total, by, format, repair, pending })
     run.scored = true
     delete state.quizzes[run.key]
     save()
     feedbackSound((enhanced?passed(run.id):ok) ? 'finish' : 'retry')
   }
-  return '<p class="big-fa">' + fa(right * 100 / total, 1) + '٪ • ' + (enhanced&&topic.final&&!format?'آزمون قدیمی ثبت شد. آزمون جامع تازه را هم انجام بده.':enhanced?(ok?passed(run.id)?'قبول شدی':'کتبی قبول • تکمیل کارنامه لازم است':'حداقل ۸۰٪ در هر مهارت آزمون لازم است'):(ok?'قبول شدی':'هنوز به ۸۰٪ نرسیدی')) + '</p>' +
+  const notice=pending?'<p class="note">نیازمند ارزیابی · '+fa(pending)+' نوشته در کارنامه ثبت شد. عدد زیر فقط پاسخ‌های قطعی را می‌شمارد. این نوبت قبولی خودکار ندارد.</p>':''
+  return notice+'<p class="big-fa">' + fa(right * 100 / total, 1) + '٪ • ' + (enhanced&&topic.final&&!format?'آزمون قدیمی ثبت شد. آزمون جامع تازه را هم انجام بده.':enhanced?(ok?passed(run.id)?'قبول شدی':'کتبی قبول • تکمیل کارنامه لازم است':'حداقل ۸۰٪ در هر مهارت آزمون لازم است'):(ok?'قبول شدی':'هنوز به ۸۰٪ نرسیدی')) + '</p>' +
     '<p>' + fa(right) + ' پاسخ درست از ' + fa(total) + '</p>' + table(by) + (format?latestFocus(topic.level):'') + (enhanced?txMissing(topic)+(topic.final?'':crossLink(topic))+btn('ادامهٔ مسیر','go',[topic.level.toLowerCase()],'primary')+txButton(topic.level,'کارنامهٔ عملی'):'') + answers() +
     '<div class="row">' + btn('مرور', 'open', ['recap', run.id]) + btn('آزمون دوباره', 'open', ['checkpoint', run.id]) + '</div>'
 }

@@ -98,10 +98,11 @@ with sync_playwright() as pw:
           for(const s of UNIT.place.steps()) if(s.q)verify(s.q)
           for(const id of UNIT.verb.ids()) for(let turn=0;turn<13;turn++)verify(sourceTask('verb',id,turn))
           for(const [id,index] of Object.keys(endingTasks).map(c=>c.split(':'))) {
-            const steps=UNIT.gram.steps(id,0)
-            const pos=steps.findIndex(s=>s.q?.c==='g:'+id+':'+index)
+            // Discovery and workshop steps can shift the raw unit offsets.
+            openRun('gram',id,0)
+            const pos=run.steps.findIndex(s=>s.q?.c==='g:'+id+':'+index)
             check(pos>=0,id+' missing ending')
-            openRun('gram',id,pos)
+            actions.step(pos)
             const q=current()
             check($('#qbox .ask mark') && !q.opts && q.writing && !correct(q,strip(q.a)),q.c+' rendering')
             check(document.documentElement.scrollWidth<=innerWidth+1,q.c+' overflow')
@@ -109,7 +110,10 @@ with sync_playwright() as pw:
             check(run.state==='closed'&&!$('.mark-pad'),q.c+' marking')
           }
           for(const k of Object.keys(parsingContrasts)) {
-            openRun('syntax',k,2)
+            openRun('syntax',k,0)
+            const pos=run.steps.findIndex(s=>s.html?.includes('مقایسه با تحلیل'))
+            check(pos>=0,k+' missing comparison')
+            actions.step(pos)
             check(document.documentElement.scrollWidth<=innerWidth+1 && $('#app').innerText.includes('مقایسه با تحلیل'),k)
           }
           state=fresh()
@@ -119,8 +123,10 @@ with sync_playwright() as pw:
           actions.answer(current().a)
           actions.step(1)
           validateBackup(JSON.parse(localStorage.getItem(KEY)))
-          openRun('gram','9')
-          actions.step(1)
+          openRun('gram','9',0)
+          const pastIndex=run.steps.findIndex(s=>s.q?.c==='compose:past:0')
+          check(pastIndex>=0,'missing past exercise')
+          actions.step(pastIndex)
           actions.answer('وَصَلْتَ')
           check($('#fb').innerText.includes('حرکت') && $('.mark-pad'),'mark feedback')
           actions.answer(current().a)
@@ -133,7 +139,7 @@ with sync_playwright() as pw:
         page.wait_for_selector('#nav button')
         assert page.evaluate("""()=>{
           openRun('gram','9')
-          if(run.i!==2 || current().c!=='compose:past:1')return false
+          if(run.i<=0 || run.steps[run.i-1].q?.c!=='compose:past:0' || current().c!=='compose:past:1')return false
           openRun('focus','b.0')
           return run.i===1 && current().c==='compose:bridge:0.1'
         }""")

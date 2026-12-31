@@ -1,6 +1,6 @@
 # راهنمای نگهداری لسان
 
-**فقط main نسخهٔ جاری است.** چهار شاخهٔ زیر به ترتیب زمانی، نقاط بازیابی نسخه‌های قبلی‌اند. آن‌ها را دوباره در شاخهٔ اصلی ادغام نکنید. برای تغییر تازه از آخرین نسخهٔ main شروع کنید.
+شاخهٔ اصلی پروژه `main` است. برای تغییر تازه از آخرین ثبت این شاخه شروع کنید. پیوندهای جدول به ثبت‌های ثابت اشاره می‌کنند و برای بررسی نسخه‌های قدیمی یا آزمون انتقال به کار می‌روند.
 
 | نقطهٔ بازیابی | تغییر اصلی | ثبت |
 | --- | --- | --- |
@@ -8,27 +8,57 @@
 | codex/lisan-l0 | فصل صفر و روخوانی | [ae28dab](https://github.com/arian237mf-commits/-/commit/ae28dabfffeeb8e199c92de55023a67d06655bdd) |
 | codex/lisan-l1 | فصل یک، کارنامه و مأموریت‌ها | [9192e42](https://github.com/arian237mf-commits/-/commit/9192e421bd6a9538bc9ad78deaadca52a99d8af4) |
 | codex/lisan-journey | مسیر اکتشافی و سنجش ترکیبی | [4e0c218](https://github.com/arian237mf-commits/-/commit/4e0c2184097b7aac60d8b1cb9bb39d2ec2d0c71b) |
+| codex/lisan-assessment | سنجش Field، بایگانی آزمون‌ها و تمرین عملی | [a43a03b](https://github.com/arian237mf-commits/-/commit/a43a03be90d91609d87d7d5167ff092be041d70b) |
 
-## ساخت و آزمون
+## اجرا و ساخت
 
-از ریشهٔ پروژه و با پایتون ۳ اجرا کنید. فایل تک‌صفحه‌ای و بستهٔ بازبین خروجی ساخت‌اند. در مخزن فقط کد، محتوای درس و دارایی‌های آن نگهداری می‌شوند. صدای زبان‌آموز و نسخه‌های پشتیبان را وارد مخزن نکنید.
+از ریشهٔ پروژه با پایتون ۳٫۱۰ یا بالاتر اجرا کنید. ساخت نسخهٔ تک‌فایلی به کتابخانهٔ استاندارد پایتون نیاز دارد. برای اجرای وب محلی، پس از راه‌اندازی سرور [برنامه](http://127.0.0.1:3000/) را باز کنید.
 
 ```sh
-python3 tools/build_course.py
-python3 tools/journey_audit.py
 python3 build.py
-python3 tools/review_pack.py LISAN-Review.zip
 python3 -m http.server 3000 --bind 127.0.0.1
 ```
 
-در ترمینال دوم، با Chromium و Playwright پایتون و ffmpeg آزمایش کنید.
+فایل تک‌صفحه‌ای و بستهٔ بازبین خروجی ساخت‌اند. نسخه‌های پشتیبان، صدای زبان‌آموز و برگه‌های فردی را در مخزن قرار ندهید.
+
+## به‌روزرسانی محتوا و آزمون‌ها
+
+برای بازسازی گزارش‌ها و اجرای آزمون‌ها، Node.js، ابزار ffmpeg و Playwright پایتون لازم‌اند. برای تکرار محیط مرورگر از فرمان‌های زیر در یک محیط مجازی پایتون استفاده کنید. آزمون‌ها در صورت دسترسی به `chromium` در مسیر اجرایی سیستم، آن را انتخاب می‌کنند.
 
 ```sh
+python3 -m pip install playwright==1.62.0
+python3 -m playwright install --only-shell chromium
+python3 tools/build_course.py
+python3 tools/content_audit.py
+python3 tools/journey_audit.py
+python3 build.py
+python3 tools/grammar_audit.py
+python3 tools/l1_audit.py
+python3 tools/review_pack.py LISAN-Field-Review.zip
+python3 tools/verify_review.py LISAN-Field-Review.zip
+node tests/verbs.mjs
 python3 tests/audio.py
-python3 tests/l0.py
-python3 tests/transfer.py
-python3 tests/production.py
-python3 tests/journey.py
+python3 tests/browser_checks.py
 ```
 
-این آزمایش‌ها با داده و پاسخ شبیه‌سازی‌شده کار می‌کنند. آزمون یادگیری با انسان و تأیید تلفظ توسط متخصص به‌صورت جداگانه انجام می‌شوند.
+| فایل | روش به‌روزرسانی |
+| --- | --- |
+| `data/course.js` | گردآوری منابع با `tools/build_course.py` |
+| `lessons.csv` و `recording-queue.csv` | ثبت همهٔ سطوح و صف ضبط با `tools/content_audit.py` |
+| `learning-journey.csv` | بررسی مسیر دو فصل و بانک آزمون با `tools/journey_audit.py` |
+| `sw.js` و `Lisan.html` | ساخت مجدد با `build.py` پس از تغییر برنامه، داده، صدا یا تصویر |
+| `grammar-coverage.csv` و `Lisan-L1-audit.csv` | استخراج از آخرین نسخهٔ تک‌فایلی با دو ابزار ممیزی مرورگر |
+
+جدول‌ها در `docs/content` هستند. تغییرات فایل‌های تولیدشده را پیش از ثبت با `git diff` بررسی کنید. [گردش کار گیت‌هاب](../.github/workflows/lisan-offline.yml) اختلاف خروجی ساخت با فایل‌های ثبت‌شده، پخش فنی صدا، ۱۸ جدول بستهٔ بازبینی و مسیر یادگیری در مرورگر را بررسی می‌کند. فایل‌های آموزشی و ضبط‌ها را به‌عنوان خروجی عمومی بارگذاری نمی‌کند.
+
+## انتقال پیشرفت بین نسخه‌ها
+
+`tests/browser_checks.py` یک سرور موقت محلی می‌سازد و پس از آزمون‌ها آن را می‌بندد. برای بررسی انتقال از نسخه‌های قبلی، مسیر `index.html` یا فایل تک‌صفحه‌ای آن‌ها را هم بدهید. برای اجرای جداگانهٔ همین آزمون می‌توانید از نمونهٔ زیر در مخزنی با تاریخچهٔ کامل استفاده کنید.
+
+```sh
+git worktree add --detach ../lisan-journey 8e3556b
+git worktree add --detach ../lisan-l1 9192e42
+python3 tests/continuity.py ../lisan-journey/index.html ../lisan-l1/index.html
+```
+
+آزمون از هر مبدأ یک پشتیبان با سه پاسخ در هر یک از پنج آزمون و یک ضبط ساختگی می‌گیرد. پس از بازیابی در نمایهٔ تازه، جمع پاسخ‌های منتقل‌شده و بایگانی‌شده باید برای هر آزمون سه باشد. ورود دوباره نباید ضبط تکراری ایجاد کند. آزمون واقعی بین دستگاه‌ها و ارزیابی تلفظ در [راهنمای آمادگی](content/STATUS.fa.md) آمده‌اند.

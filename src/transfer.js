@@ -29,21 +29,7 @@ function txIssue(row,s,reason=''){
  if(key==='read:9'&&v==='سيف')return 'شمشیر نوشتی. زمان واکه ثابت می‌ماند، صدای آغازین را پرحجم کن.'
  if(key==='syntax:five'&&v.endsWith('ون'))return 'واو جماعت را درست نگه داشتی. پس از لن نونِ رفع دیگر جایی ندارد.'
  if(key==='verb:كتب-past'&&v.endsWith('تُ'))return 'به‌جای مخاطب زن از زبان خودت جواب دادی. به حرکت تاء توجه کن.'
- if(txGender(key)){
-   const f=key==='syntax:gender', words=v.split(' ')
-   if(words[0]!==forms[0].split(' ')[0])return 'ضمیر آغاز جمله با مرجع نام سازگار نیست. از ظاهر آخر اسم به‌تنهایی نتیجه نگیر.'
-   if(words.length!==2)return 'فقط ضمیر منفصل و یک خبر وصفی نکره بنویس.'
-   if(words[1].startsWith('ال'))return 'صفتِ خبری را نکره بیاور.'
-   const stem=words[1]==='هادئة'?'هادئ':words[1].replace(/ة$/,'')
-   if(!/^(مجتهد|ذكي|نشيط|لطيف|سعيد|جميل|كريم|طويل|قصير|حاضر|غائب|مريض|جديد|صادق|ماهر|صبور|متعب|مشغول|صغير|كبير|قوي|سريع|ممتاز|ناجح|طيب|هادئ|مسرور|مؤدب|متفوق|سليم|نظيف|حزين|غاضب|عامل|مبتسم|عطشان|محبوب|خجول|عالم|صبور|مخلص|شجاع|مستعد)$/.test(stem)||['عطشان','صبور'].includes(stem))return 'این صفت در دامنهٔ تصحیح خودکار نیست. یک صفت سادهٔ دیگر با صورت مؤنث منظم بساز.'
-   if(words[1].endsWith('ة')!==f)return 'ضمیر را درست انتخاب کردی. اکنون جنس خبر وصفی را با همان مرجع هماهنگ کن.'
-   const r=txNorm(reason)
-   if((f?/(مذكر|پسر|مرد)/:/(مونث|مؤنث|دختر|زن)/).test(r)&&!/(نشانه|علامت|ظاهري|آخر|پايان|با وجود|هرچند|نيست)/.test(r))return 'به نظر می‌رسد توضیح و جمله دربارهٔ یک جنس نیستند. دلیل را با نام شخص تطبیق بده.'
-   if(!/(ضمير|هو|هي)/.test(r)||!/(صفت|خبر|وصف)/.test(r))return 'دلیل انتخاب ضمیر و دلیل شکل صفت را جدا توضیح بده.'
-   if(!(f?/(مونث|مؤنث|دختر|زن)/:/(مذكر|مرد|پسر)/).test(r)||!/(نام|اسم|شخص|مرجع|سعاد|اسامه|أسامه|أسامة)/.test(r))return 'دلیل باید مرجع نام و جنس آن را روشن کند.'
-   if(!/(تطابق|مطابق|هماهنگ|همخوان|تبعيت|پيروي|هم.جنس|متناسب|مطابقت)/.test(r))return 'رابطهٔ دستوری صفت و مرجع را در توضیحت مشخص کن.'
-   return ''
- }
+ if(txGender(key))return genderVerdict(key,s,reason).message
  if(forms.includes(v))return ''
  if(key==='speak:1.2'){
    const norm=v.replace(/[إأآ]/g,'ا').replace(/گ/g,'ك').replace(/ة/g,'ه')
@@ -69,8 +55,8 @@ function txIssue(row,s,reason=''){
  return (w.length!==t.length?'تعداد واژه‌ها با قالب تمرین فرق دارد. ':'واژهٔ '+fa(i+1)+' با پاسخ‌های شناخته‌شده سازگار نیست. ')+why
 }
 const txScore=s=>s.by && s.right*5>=4*s.total && Object.values(s.by).every(([n,d])=>d>0&&5*n>=4*d)
-const txFinalFormat=s=>s.format==='field-1'&&s.total===20&&['R','G','W','L'].every(k=>s.by?.[k]?.[1]===5)
-const txQualified=(s,t)=>s.topic===t.id&&txScore(s)&&(!t.final||txFinalFormat(s))
+const txFinalFormat=s=>s.format==='field-2'&&s.total===20&&['R','G','W','L'].every(k=>s.by?.[k]?.[1]===5)
+const txQualified=(s,t)=>s.topic===t.id&&!s.pending&&txScore(s)&&(!t.final||txFinalFormat(s))
 const txWritten=t=>state.scores.some(s=>txQualified(s,t))
 const txFree=t=>txKeys(t).every(k=>state.proofs[k]?.ok)
 const txReady=t=>txWritten(t)&&txFree(t)
@@ -80,8 +66,12 @@ const txStamp=t=>{
  return Math.max(quiz.t,...txKeys(t).map(k=>state.proofs[k].first))
 }
 const txLater=(t,d)=>'after/'+t.id+'/'+d
-const txDue=(t,d)=>{const start=txStamp(t);return start?start+d*DAY:Infinity}
-const txHeld=t=>[1,7].every(d=>state.proofs[txLater(t,d)]?.ok)
+const txDue=(t,d)=>{const start=txStamp(t);return start?Math.max(start+d*DAY,state.proofs[txLater(t,d)]?.dueAt||0):Infinity}
+const txHeld=t=>[1,7].every(d=>recalled(txLater(t,d)))
+const makeUpKey=k=>{const [prefix,id,day]=k.split('/');return prefix==='after'&&['1','7'].includes(day)&&['L0','L1'].includes(checkById.get(id)?.level)&&k==='after/'+id+'/'+day}
+const recalled=id=>{const x=state.proofs[id];return x?.ok===true&&(x.recall===2||x.tries===1&&!checkById.get(id.split('/')[1])?.final)||x?.turn===3&&txReviewed(id)}
+const recallTurn=x=>x?.recall===2?x.turn:Math.min(x?.tries||0,2)
+const txClipId=clip=>clip.startsWith('d')?clip:'o_'+clip
 const missionKeys=l=>[...levelTopics(l).map(t=>t.id),l,...(l==='L0'?['tea']:[])]
 const txReviewed=k=>state.performances[k]?.review?.scores.every(x=>x===2)===true
 function txPass(t){
@@ -94,9 +84,11 @@ function txTask(id){
    const [,k,d]=id.split('/'), t=checkById.get(k)
    if(!t||!['1','7'].includes(d)||txDue(t,+d)>Date.now())return
    const i=d==='1'?0:1
-   const alternate=state.proofs[id]?.turn===1
-   if(t.final){const [clip,...row]=(alternate?retryVoices:voiceChecks)[k][i];return [...row,id,[clip]]}
-   const a=(alternate?alternateRows:laterRows).get(k)
+   if(recalled(id))return
+   const turn=recallTurn(state.proofs[id])
+   if(turn>=3)return
+   if(t.final){const [clip,...row]=listeningChecks[k][turn][i];return [...row,id,[clip]]}
+   const a=[laterRows,alternateRows,reserveMap][turn].get(k)
    return [a[i*2],a[i*2+1],a[4],id,[]]
  }
  const row=freeRows.get(id)
@@ -109,7 +101,8 @@ function txSchedule(t){
  return [1,7].map(d=>{
    const id=txLater(t,d), due=txDue(t,d), status=state.proofs[id]
    const label=d===1?'۲۴ ساعت':'۷ روز'
-   if(status?.ok)return '<small>✓ '+label+(status.tries>1?' • پس از تمرین':' • مستقل')+'</small>'
+   if(recalled(id))return '<small>✓ '+label+(status.turn===3?' • بازبینی انسانی':' • مستقل')+'</small>'
+   if(due<=Date.now()&&status?.turn===3)return txMark(id)
    if(due<=Date.now())return txButton(id,label+' • '+(t.final?'صدای تازه':'موقعیت تازه'),'primary')
    return '<small>'+label+' • '+(Number.isFinite(due)?new Date(due).toLocaleString('fa-IR'):'پس از قبولی کتبی و پاسخ‌های مستقل')+'</small>'
  }).join(' ')
@@ -123,7 +116,7 @@ function txExercise(id,row){
  const [ask,answer,,key,clips]=row,l=txSource(id).level
  const previous=state.proofs[id]
  return txBack(l)+(id.startsWith('after/')?'':btn('بازگشت به درس','go',[l.toLowerCase(),id],'quiet'))+card(id.startsWith('after/')?'بازیابی تأخیری • '+txSource(id).title:'بدون گزینه • '+zeroTitle(id),
-   (id.startsWith('after/')&&previous&&!previous.ok?'<small>این بار یک نمونهٔ متفاوت را از حافظه حل کن. دو موقعیت به نوبت تکرار می‌شوند.</small>':'')+
+   (id.startsWith('after/')&&previous&&!previous.ok?'<small>پاسخ قبلی در سابقه ماند. حالا یک نمونهٔ تازه را بدون کمک بازیابی کن.</small>':'')+
    (key==='speak:1.2'?'<small>نوبت '+fa((previous?.turn||0)+1)+' از ۴ • گفت‌وگوی متنی</small>':'')+
    '<p>'+esc(ask)+'</p><div class="row">'+clips.map((x,i)=>btn('▶ ضبط '+fa(i+1),'txHear',[id,i],'say')).join('')+'</div>'+
    '<form data-do="txAnswer" autocomplete="off"><input name="v" dir="auto" class="ar" maxlength="150" required aria-label="پاسخ مستقل" placeholder="پاسخت را بنویس">'+
@@ -133,20 +126,35 @@ function txExercise(id,row){
 }
 actions.txHear=async(id,i,b)=>{
  const form=$('[data-do=txAnswer]'),clip=txTask(id)?.[4][i]
- if(form&&clip&&await play('o_'+clip)&&form.isConnected){form.dataset['heard'+i]='yes';b.textContent='✓ پخش دوباره'}
+ if(form&&clip&&await play(txClipId(clip))&&form.isConnected){form.dataset['heard'+i]='yes';b.textContent='✓ پخش دوباره'}
 }
 actions.txAnswer=(f,form)=>{
  const id=viewArg,row=txTask(id)
  if(!row||!form.isConnected||view!=='transfer'||form.querySelector('button').disabled)return
  const box=$('.tx-feedback')
  if(row[4].some((_,i)=>!form.dataset['heard'+i])){box.textContent='هر ضبط را تا پایان گوش کن.';return}
- const s=f.get('v'),reason=f.get('reason')||'',issue=txIssue(row,s,reason)
+ const s=f.get('v'),reason=f.get('reason')||'',decision=verdict(row,s,reason),issue=decision.message
+ if(decision.status==='review'){
+   keepWork(id,row[0],s,reason,{origin:'independent'})
+   box.className='tx-feedback note'
+   box.innerHTML='<b>نیازمند ارزیابی</b><p>'+esc(issue)+'</p><small>این پاسخ امتیاز مثبت یا منفی ندارد. می‌توانی با عبارت دیگری امتحان کنی.</small>'
+   return
+ }
  const old=state.proofs[id],t=Date.now(),turn=old?.turn||0
  const more=id==='speak:1.2'&&!issue&&turn<3
  const ok=!issue&&!more
  const result={t,tries:(old?.tries||0)+1,ok,first:old?.first||(ok?t:0),turn:more?turn+1:issue?turn:0,s,reason}
+ if(txGender(id))result.checked=true
  const delayed=id.startsWith('after/')
- if(delayed)result.turn=issue?1-turn:turn
+ if(delayed){
+   const n=recallTurn(old)
+   result.recall=2;result.turn=issue?n+1:n
+   result.dueAt=issue?t+DAY:0
+   result.history=[...(old?.history||[])]
+   if(old&&!old.recall)result.history.push({t:old.t,v:old.s,legacy:true})
+   result.history.push({t,v:s,prompt:row[0],ok:!issue})
+   state.proofs[id]=result
+ }
  if(id==='speak:1.2'){
    result.dialogue=[...(turn?old?.dialogue||[]:[])]
    if(!issue)result.dialogue[turn]=s
@@ -160,10 +168,10 @@ actions.txAnswer=(f,form)=>{
  if(issue){
    box.className='tx-feedback note'
    box.innerHTML='<p>'+esc(issue)+'</p>'
-   if(delayed&&!old?.ok){
+   if(delayed){
      form.querySelector('button').disabled=true
      for(const b of $$('[data-do=txHear]'))b.disabled=true
-     box.innerHTML+='<p>پاسخ این نوبت • '+esc(row[1].split('/')[0])+'</p><p>برای ثبت بازیابی، همین مهارت را در یک نمونهٔ دیگر نشان بده.</p>'+txButton(id,'نمونهٔ دیگر','primary')
+     box.innerHTML+='<p>نمونهٔ این نوبت • '+esc(row[1].split('/')[0])+'</p><p>اصلاح فوری تمرین است. '+(result.turn===3?'هر سه نمونه استفاده شد. از فردا یک اجرای جدید را با بازبین انجام بده.':'آزمون مستقل بعدی با نمونه‌ای تازه، زودتر از ۲۴ ساعت دیگر باز نمی‌شود.')+'</p>'+btn('تمرین بدون نمره','open',['recap',txSource(id).id],'chip')+txButton(txSource(id).level,'کارنامه و موعد بعدی')
      box.querySelector('button')?.focus()
    }
    if(!delayed&&(result.mistakes||result.tries)>=2){
@@ -180,13 +188,17 @@ actions.txAnswer=(f,form)=>{
    (id==='speak:1.2'?txMark('tea'):'')
 }
 function txMission(k){
+ if(makeUpKey(k)){
+   const t=txSource(k)
+   return ['بازیابی مستقل • '+t.title+' • روز '+fa(+k.split('/')[2]),'بازبین یک '+(t.final?'پیام شنیداری':'مسئلهٔ کاربردی')+' تازه دربارهٔ این مبحث انتخاب کند. صورت سؤال و پاسخ را بدون نمایش نمونه در یک ضبط ثبت کنید.','بازبین تازگی پرسش، درستی محتوا و استقلال اولین پاسخ را تأیید کرده است.']
+ }
  if(k==='tea')return ['کافه در بغداد','میزبان باش و دوستت را به چای دعوت کن. سپس نقش مهمان را بگیر، بپذیر و بگو حساب با توست. در اجرای دوم محترمانه رد کن و زمان دیگری پیشنهاد بده.','دعوت روشن، پذیرش، پیشنهاد پرداخت با مرجع درست، رد و جایگزین.']
  if(k==='L0')return ['روخوانی قرآن • فلق','آیات ۱ و ۲ فلق را جدا بخوان. سپس «مِن شَرِّ» را در پیوستگی بخوان.','مخرج قاف و حروف حلقی، وقف بر قاف، اخفای نون ساکن پیش از شین، بدون افزودن حرکت.']
  if(k==='L1')return ['تجوید • اخلاص و ناس','سورهٔ اخلاص را کامل و سپس نخستین آیهٔ ناس را با وقف بخوان.','قلقلهٔ دال در وقف، غنهٔ نون مشدد، ثبات کشش و صحت متن بر اساس حفص.']
  const t=checkById.get(k)
  return t.level==='L0'?foundationMissions[zeroTopics.indexOf(t)]:l1Missions[k]
 }
-const txLevel=k=>k==='tea'?'L0':checkById.get(k).level
+const txLevel=k=>makeUpKey(k)?txSource(k).level:k==='tea'?'L0':checkById.get(k).level
 const txCriteria=k=>[txMission(k)[2],/^L[01]$/.test(k)?'متن کامل و درست، بدون حذف یا افزودن و با وقف مناسب':'همهٔ بخش‌های درخواست در ترتیب و موقعیت درست انجام شد.',/^L[01]$/.test(k)?'مخارج، حرکات و طول صداها طبق روایت حفص درست‌اند.':'گفتار بدون متن قابل فهم است و صورت زبانی و تلفظ با موقعیت سازگار است.',
  ...(k==='gram:2'?['برای هر دو نام، ضمیر و خبر و توضیح رابطهٔ آن‌ها با مرجع نام درست است.']:[])]
 const txStatus=k=>txReviewed(k)?'قبول':state.performances[k]?.review?'نیاز به اجرای دوباره':state.performances[k]?'در انتظار بازبینی':'سنجیده نشده'
@@ -200,6 +212,7 @@ function txBoard(l){
    const p=score?.by[k]
    const ok=p&&p[0]*5>=p[1]*4
    let status=!p?'سنجیده نشده':fa(p[0])+' از '+fa(p[1])+' • '+(ok?'قبول':'نیاز به تمرین')
+   if(k==='W'&&score?.pending)status='نیازمند ارزیابی · '+fa(score.pending)+' پاسخ'
    if(k==='S'){
     const list=missionKeys(l).filter(x=>x!==l),n=list.filter(txReviewed).length
     status=fa(n)+' از '+fa(list.length)+' • '+(n===list.length?'قبول':list.some(x=>state.performances[x]?.review&&!txReviewed(x))?'نیاز به تکرار':list.some(x=>state.performances[x]&&!state.performances[x].review)?'در انتظار بازبینی':'سنجیده نشده یا ناقص')
@@ -243,7 +256,7 @@ function reviewSheet(data){
  const node=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;document.body.append(el);return el}
  node('h1',data.title);node('p',data.task);node('p',data.written)
  for(const [i,[s,r]] of data.names.entries())node('p',(i?'سعاد':'أسامة')+' • '+s+' • '+r)
- const a=node('audio','');a.controls=true;a.src=data.audio
+ if(data.audio){const a=node('audio','');a.controls=true;a.src=data.audio}
  node('p','۰ انجام نشده، ۱ ناقص یا با کمک، ۲ درست و مستقل. برای هر معیار نمره بدهید و محل خطا و راه اصلاح را بنویسید.')
  const inputs=data.criteria.map(c=>{node('p',c);const el=node('select','');for(const n of ['نمره','۰','۱','۲'])el.add(new Option(n));return el})
  const fields=['نام بازبین','تخصص و صلاحیت','شاهد، زمان در ضبط و بازخورد اصلاحی'].map(x=>{node('p',x);return node('textarea','')})
@@ -260,8 +273,11 @@ actions.txExport=async k=>{
  const audio=await new Promise((ok,no)=>{const reader=new FileReader();reader.onerror=no;reader.onload=()=>ok(reader.result);reader.readAsDataURL(r.blob)})
  const [title,task]=txMission(k)
  const data=JSON.stringify({title,task,audio,id:item.id,names:item.names,written:item.written,criteria:txCriteria(k)}).replace(/</g,'\\u003c')
+ downloadReviewSheet(data,item.id)
+}
+function downloadReviewSheet(data,id){
  const html='<!doctype html><html dir="rtl" lang="fa"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>لسان • بازبینی</title><style>body{max-width:42rem;margin:auto;padding:1rem;font:18px/1.8 Tahoma}textarea,select,button,audio{display:block;width:100%;font:inherit;margin:.6rem 0}button{background:#15534a;color:white}</style><body><script>('+reviewSheet.toString()+')('+data+')<'+ '/script></body></html>'
- const a=document.createElement('a');a.href=blobUrl(new Blob([html],{type:'text/html'}));a.download='Lisan-review-'+item.id+'.html';a.click()
+ const a=document.createElement('a');a.href=blobUrl(new Blob([html],{type:'text/html'}));a.download='Lisan-review-'+id+'.html';a.click()
 }
 function txValidReview(k,item,r){
  return r?.id===item.id&&[r.name,r.role,r.note].every(x=>typeof x==='string'&&x.trim()&&x.length<=6000)&&Array.isArray(r.scores)&&r.scores.length===txCriteria(k).length&&r.scores.every(v=>[0,1,2].includes(v))
@@ -277,8 +293,10 @@ actions.txImport=async f=>{
 }
 PARENT.transfer='path'
 views.transfer=id=>{
- if(['L0','L1'].includes(id))return txBoard(id)
+ if(['L0','L1'].includes(id))return pendingPanel(id)+txBoard(id)
  if(typeof id!=='string')return txBoard('L0')
+ const mk=id.startsWith('mission/')?id.slice(8):id
+ if(makeUpKey(mk)&&state.proofs[mk]?.turn===3&&state.proofs[mk].dueAt<=Date.now())return txPerformance(mk)
  if(id.startsWith('mission/')&&['L0','L1'].some(l=>missionKeys(l).includes(id.slice(8))))return txPerformance(id.slice(8))
  const row=txTask(id)
  return row?txExercise(id,row):txBoard(txSource(id)?.level==='L1'?'L1':'L0')
@@ -294,12 +312,14 @@ function txValidate(s,check){
  for(const [key,v] of Object.entries(s.proofs||{})){
    const [,id,d]=key.split('/')
    check(freeRows.has(key)||key==='after/'+id+'/'+d&&['1','7'].includes(d)&&(laterRows.has(id)||['L0','L1'].includes(id)))
-   if(key.startsWith('after/'))check(v&&[0,1].includes(v.turn))
+   if(key.startsWith('after/')){
+     check(v&&(v.recall===2?countValue(v.dueAt)&&Array.isArray(v.history)&&v.history.every(x=>typeof x.v==='string'&&countValue(x.t)):[0,1].includes(v.turn)))
+   }
    if(v?.dialogue!==undefined)check(key==='speak:1.2'&&Array.isArray(v.dialogue)&&v.dialogue.length<=4&&v.dialogue.every(x=>typeof x==='string')&&countValue(v.mistakes))
    check(v&&typeof v.ok==='boolean'&&countValue(v.t)&&countValue(v.first)&&countValue(v.tries)&&v.tries>0&&typeof v.s==='string'&&typeof v.reason==='string'&&countValue(v.turn)&&v.turn<=3)
  }
  for(const [key,item] of Object.entries(s.performances||{})){
-   check(['L0','L1'].some(l=>missionKeys(l).includes(key))&&item&&typeof item.id==='string'&&typeof item.recording==='string'&&countValue(item.submitted)&&typeof item.written==='string'&&Array.isArray(item.names)&&item.names.every(p=>Array.isArray(p)&&p.length===2&&p.every(x=>typeof x==='string')))
+   check((makeUpKey(key)||['L0','L1'].some(l=>missionKeys(l).includes(key)))&&item&&typeof item.id==='string'&&typeof item.recording==='string'&&countValue(item.submitted)&&typeof item.written==='string'&&Array.isArray(item.names)&&item.names.every(p=>Array.isArray(p)&&p.length===2&&p.every(x=>typeof x==='string')))
    if(item.review)check(txValidReview(key,item,item.review)&&countValue(item.review.t))
  }
  for(const score of s.scores||[])if(score.by!==undefined){

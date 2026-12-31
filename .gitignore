@@ -1,7 +1,14 @@
 __pycache__/
-
-/Lisan.html
-/LISAN-Review.zip
-/LISAN-Journey*.html
-/LISAN-Journey*.zip
+.venv/
 .DS_Store
+
+# Local builds and reviewer packages
+/Lisan.html
+/Lisan-L0*.html
+/LISAN-*.html
+/LISAN-*.zip
+
+# Personal backups, individual review sheets and returned reports
+lisan-????-??-??*.json
+Lisan-review-*.html
+review-*.json

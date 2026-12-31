@@ -33,9 +33,10 @@ function openRun(kind, id, step) {
   zeroAdapt(key,steps,prior)
   const concise=course&&encounters.has(key)&&(!prior||prior.concise===1)
   if(concise)shortLesson(key,steps)
-  let i = clamp(step ?? (course ? state.pos[key] : 0) ?? 0, 0, steps.length - 1)
   const draft = { layout, results: prior?.results || {}, hints: prior?.hints || {}, errors: prior?.errors || {}, flagged: prior?.flagged || {}, round }
   if(concise)draft.concise=1
+  if(concise&&(!prior||prior.studio===1)){integrateStudio(key,steps);draft.studio=1}
+  let i = clamp(step ?? (course ? state.pos[key] : 0) ?? 0, 0, steps.length - 1)
   if (foundation.has(key) && (!prior || prior.foundation)) draft.foundation = true
   if (kind === 'speak' && !oldLines) draft.restoredLines = true
   if (course && steps.some(s => s.q?.revised)) {

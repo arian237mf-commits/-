@@ -77,6 +77,13 @@ function listeningConcept(c) {
 function normalizeProgress(s) {
   const f = fresh()
   const result = { ...f, ...s, set: { ...f.set, ...s.set, min: { ...f.set.min, ...s.set?.min } } }
+  for(const key of ['gram:3','syntax:gender']){
+    const proof=result.proofs[key]
+    if(proof?.ok&&proof.reason&&!proof.checked&&genderVerdict(key,proof.s,proof.reason).status!=='correct'){
+      ;(result.pendingWork??=[]).push({id:'prior-'+key+'-'+proof.t,key,t:proof.t,prompt:'دلیل نسخهٔ قبل · '+key,s:proof.s,reason:proof.reason})
+      result.proofs[key]={...proof,ok:false,first:0}
+    }
+  }
   for (const id of Object.keys(result.cards)) {
     let target = id
     if (/^(v|q|g):.*#S$/.test(id)) target = id.slice(0, -1) + 'W'
