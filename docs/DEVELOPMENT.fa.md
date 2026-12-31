@@ -34,6 +34,7 @@ python3 tools/journey_audit.py
 python3 build.py
 python3 tools/grammar_audit.py
 python3 tools/l1_audit.py
+python3 tools/l2_audit.py LISAN-L2-Review.zip
 python3 tools/review_pack.py LISAN-Field-Review.zip
 python3 tools/verify_review.py LISAN-Field-Review.zip
 node tests/verbs.mjs
@@ -46,6 +47,7 @@ python3 tests/browser_checks.py
 | `data/course.js` | گردآوری منابع با `tools/build_course.py` |
 | `lessons.csv` و `recording-queue.csv` | ثبت همهٔ سطوح و صف ضبط با `tools/content_audit.py` |
 | `learning-journey.csv` | بررسی مسیر دو فصل و بانک آزمون با `tools/journey_audit.py` |
+| `L2-audit.csv`، `L2-exams.csv` و `L2-audio.csv` | تطبیق ۲۰۷ درس، ۱۸۰ سؤال و ۱۳۸ ضبط با مسیر فصل دو در `tools/l2_audit.py` |
 | `sw.js` و `Lisan.html` | ساخت مجدد با `build.py` پس از تغییر برنامه، داده، صدا یا تصویر |
 | `grammar-coverage.csv` و `Lisan-L1-audit.csv` | استخراج از آخرین نسخهٔ تک‌فایلی با دو ابزار ممیزی مرورگر |
 
@@ -56,9 +58,8 @@ python3 tests/browser_checks.py
 `tests/browser_checks.py` یک سرور موقت محلی می‌سازد و پس از آزمون‌ها آن را می‌بندد. برای بررسی انتقال از نسخه‌های قبلی، مسیر `index.html` یا فایل تک‌صفحه‌ای آن‌ها را هم بدهید. برای اجرای جداگانهٔ همین آزمون می‌توانید از نمونهٔ زیر در مخزنی با تاریخچهٔ کامل استفاده کنید.
 
 ```sh
-git worktree add --detach ../lisan-journey 8e3556b
-git worktree add --detach ../lisan-l1 9192e42
-python3 tests/continuity.py ../lisan-journey/index.html ../lisan-l1/index.html
+git worktree add --detach ../lisan-field ff6fe81
+python3 tests/continuity.py ../lisan-field/index.html
 ```
 
-آزمون از هر مبدأ یک پشتیبان با سه پاسخ در هر یک از پنج آزمون و یک ضبط ساختگی می‌گیرد. پس از بازیابی در نمایهٔ تازه، جمع پاسخ‌های منتقل‌شده و بایگانی‌شده باید برای هر آزمون سه باشد. ورود دوباره نباید ضبط تکراری ایجاد کند. آزمون واقعی بین دستگاه‌ها و ارزیابی تلفظ در [راهنمای آمادگی](content/STATUS.fa.md) آمده‌اند.
+آزمون از هر مبدأ یک پشتیبان با سه پاسخ در هر یک از ۹ آزمون شامل تعیین سطح، هفتگی و آزمون‌های مبحثی و جامع و یک ضبط ساختگی می‌گیرد. پس از بازیابی در نمایهٔ تازه، جمع پاسخ‌های منتقل‌شده و بایگانی‌شده باید برای هر آزمون سه باشد. ورود دوباره نباید ضبط تکراری ایجاد کند. آزمون واقعی بین دستگاه‌ها و ارزیابی تلفظ در [راهنمای آمادگی](content/STATUS.fa.md) آمده‌اند.

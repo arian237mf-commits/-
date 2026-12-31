@@ -69,6 +69,7 @@ function runView() {
   if (!run) return home()
   const s = run.steps[run.i], u = UNIT[run.kind].info(run.id)
   const bar = `<div class="runbar">${btn('✕ خروج', 'leave', [], 'quiet')}<div class="grow"><small>${esc(u.title)}</small><progress aria-label="پیشرفت درس" max="${run.steps.length}" value="${run.i + 1}"></progress></div><small>${fa(run.i + 1)}/${fa(run.steps.length)}</small>${soundSwitch()}</div>`
+  if(!run.i&&run.course&&l2Lessons.has(run.key)&&!s.q)return l2First(bar,s)
   if(!run.i&&run.course&&encounters.has(run.key)&&!s.q)return discoveryStart(bar,s)
   const dialogue = !run.i && run.kind === 'speak' && lisanArt.dialogues[run.id]
   if (!s.q) return bar + `<section class="step">${stepHeading(s)}${dialogue ? artImage(dialogue, 'dialogue-art') : ''}${typeof s.html === 'function' ? s.html() : s.html}<div class="foot">${run.i && !run.exam.length ? btn('قبلی', 'step', [-1], 'quiet') : ''}${btn(run.i === run.steps.length - 1 ? 'پایان' : 'ادامه', 'step', [1], 'primary')}</div></section>`
@@ -85,7 +86,7 @@ function questionHtml(q, seed) {
   if (q.audio) body += `<div class="row">${btn('▶ شنیدن', 'hear', [q.audio, state.set.rate], 'say')}${btn('آهسته', 'hear', [q.audio, 0.7], 'quiet')}</div>`
   if (q.opts) body += '<div class="opts">' + mix([q.a, ...q.opts], seed).map(o => btn(esc(o), 'answer', [o], /[\u0600-\u06ff]/.test(o) && q.arabicOpts !== false && q.optAr ? 'opt ar' : 'opt')).join('') + '</div>'
   else if (q.tiles) body += `<div class="slots ar" id="slots" dir="rtl"></div><div class="opts">${mix(q.tiles.map((t, i) => [t, i]), seed).map(([t, i]) => btn(esc(t), 'tile', [t, i], 'opt ar')).join('')}</div>${btn('برگرداندن واژه', 'undoTile', [], 'quiet')} ${btn('پاک کردن', 'untile', [], 'quiet')} ${btn('بررسی', 'answerTiles', [], 'primary')}`
-  else body += `<form data-do="answerForm" class="row"><input name="v" aria-label="${q.field?'پاسخ مستقل':'پاسخ عربی'}" class="grow ar" dir="rtl" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${q.field?'پاسخ را طبق درخواست سؤال بنویس':'پاسخت را به عربی بنویس'}" required><button class="primary">بررسی</button></form>${q.txMarks || q.writing && q.writing.goal!=='iraqi' ? markPad() : ''}${keyboard()}`
+  else body += `<form data-do="answerForm" class="row"><input name="v" aria-label="${q.field||q.contextual?'پاسخ مستقل':'پاسخ عربی'}" class="grow ar" dir="rtl" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${q.field||q.contextual?'پاسخ را طبق درخواست سؤال بنویس':'پاسخت را به عربی بنویس'}" required><button class="primary">بررسی</button></form>${q.txMarks || q.writing && q.writing.goal!=='iraqi' ? markPad() : ''}${keyboard()}`
   const support=lessonSupport(q)
   if(!support && zeroHelpKey(q)) body+='<div class="t-help">'+btn('توضیح درس و مثال','zeroHelp',[],'chip')+'<div class="z-hint"></div></div>'
   return `${support}<div class="ask">${q.ask}</div>${body}<div id="fb" aria-live="polite"></div><div class="foot">${q.exam ? '' : btn('راهنما', 'hint', [], 'quiet')}${btn(q.exam ? 'نمی‌دانم' : 'رد کردن', support?'previewSkip':'skipQ', ['skipped'], 'quiet')}${btn('سؤال اشکال دارد', 'skipQ', ['flawed'], 'quiet')}</div>`
@@ -173,7 +174,7 @@ actions.hint = () => {
 }
 // Keep word boundaries in production. Punctuation and Arabic/Persian keyboard differences are optional.
 const answerKey = s => String(s).trim().split(/\s+/).map(norm).filter(Boolean).join(' ')
-const correct = (q, v) => q.field ? fieldCorrect(q,v) : q.txMarks ? txNorm(q.a,true)===txNorm(v,true) : q.writing ? !writingIssue(q,v) : [q.a, ...(q.also || [])].some(a => (q.checkMarks ? verbSpelling(a,v) : q.strict ? strict(a) === strict(v) : q.opts ? a === v : answerKey(a) === answerKey(v)))
+const correct = (q, v) => q.field || q.contextual ? fieldCorrect(q,v) : q.txMarks ? txNorm(q.a,true)===txNorm(v,true) : q.writing ? !writingIssue(q,v) : [q.a, ...(q.also || [])].some(a => (q.checkMarks ? verbSpelling(a,v) : q.strict ? strict(a) === strict(v) : q.opts ? a === v : answerKey(a) === answerKey(v)))
 actions.answer = v => {
   const q = current()
   if (run.state === 'closed' || run.results[run.i]) return

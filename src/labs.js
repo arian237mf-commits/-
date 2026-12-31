@@ -481,6 +481,7 @@ function validateBackup(raw) {
     checkById.has(x.topic) && countValue(x.t) && countValue(x.right) && countValue(x.total) &&
     x.right <= x.total && x.total === (checkById.get(x.topic).final ? 20 : 10)))
   if (s.exams !== undefined) check(Array.isArray(s.exams) && s.exams.every(e => countValue(e.t) && dictionary(e.by) &&
+    (e.items===undefined || Array.isArray(e.items) && e.items.length<=24 && e.items.every(c=>typeof c==='string')) &&
     Object.entries(e.by).every(([skill, pair]) => Object.hasOwn(SKILLS, skill) && Array.isArray(pair) &&
       pair.length === 2 && pair.every(countValue) && pair[0] <= pair[1])))
   return normalizeProgress(s)
@@ -571,7 +572,7 @@ async function commitBackup({ s, blobs }) {
   durable = true
 }
 views.settings = () => `<h1>تنظیمات</h1>${durable ? '' : '<p class="note bad">مرورگر ذخیره نمی‌کند. قبل از بستن، پشتیبان بگیر.</p>'}
-${card('آزمون مسیر', `<label class="chk"><input type="checkbox" data-change="flag" data-k="gates" ${state.set.gates ? 'checked' : ''}> شرط قبولی ۸۰٪ برای ورود به مبحث و فصل بعد</label><small>با خاموش کردن قفل، همهٔ درس‌ها، مرورها و آزمون‌ها آزاد می‌شوند. درس‌های تکمیل‌شده و نیمه‌کاره همیشه در دسترس‌اند.</small>`)}
+${card('آزمون مسیر', `<label class="chk"><input type="checkbox" data-change="flag" data-k="gates" ${state.set.gates ? 'checked' : ''}> رعایت پیش‌نیازها و حد نصاب هر آزمون برای ادامهٔ مسیر</label><small>با خاموش کردن قفل، همهٔ درس‌ها، مرورها و آزمون‌ها آزاد می‌شوند. درس‌های تکمیل‌شده و نیمه‌کاره همیشه در دسترس‌اند.</small>`)}
 ${card('زمان روزانه', Object.entries(TRACKS).map(([k, t]) => `<label>${t.name} <input type="number" min="0" max="120" data-change="min" data-k="${k}" value="${state.set.min[k]}"> دقیقه</label>`).join(''))}
 ${card('نمایش', `<label>اندازهٔ نوشته <input type="range" min="14" max="24" data-change="font" value="${state.set.font}"></label><label>پوسته ${themeSelect()}</label>${[['effects', 'صدای پاسخ درست، تلاش دوباره، رد کردن و پایان درس'], ['translit', 'خواندن با حروف فارسی زیر متن'], ['arabic', 'محیط عربی: منو به عربی'], ['memorize', 'ابزار حفظ قرآن']].map(([k, t]) => `<label class="chk"><input type="checkbox" data-change="flag" data-k="${k}" ${state.set[k] ? 'checked' : ''}> ${t}</label>`).join('')}<label>سرعت صدا <select data-change="rate">${[0.7, 0.85, 1].map(r => `<option ${r === state.set.rate ? 'selected' : ''} value="${r}">${fa(r, 2)}</option>`).join('')}</select></label>`)}
 ${card('تصویر بخش‌ها', bannerChoice('practice', 'تمرین') + bannerChoice('library', 'کتابخانه') +
@@ -623,10 +624,10 @@ function merge(a, b) {
   out.trials=by(a.trials||[],b.trials||[]).sort((x,y)=>x.t-y.t)
   out.archive=by(a.archive||[],b.archive||[])
   out.pendingWork=by(b.pendingWork||[],a.pendingWork||[])
-  for(const w of out.pendingWork){
+  out.pendingWork=out.pendingWork.map(w=>{
     const other=b.pendingWork?.find(x=>x.id===w.id)
-    if(!w.review&&other?.review)w.review=other.review
-  }
+    return !w.review&&other?.review?{...w,review:other.review}:w
+  })
   out.quizzes = { ...b.quizzes, ...a.quizzes }
   for(const [key,x] of Object.entries(a.quizzes)){
     const y=b.quizzes[key]
@@ -642,6 +643,19 @@ function merge(a, b) {
   txMerge(out,a,b)
   mergeCross(out,a,b)
   out.scores = by(b.scores || [], a.scores || []).sort((x, y) => x.t - y.t)
+  // Both devices may have reviewed different answers from the same exam.
+  // Replay only unresolved decisions, without changing either preview input.
+  out.scores=out.scores.map(score=>{
+    if(!score.pending||!score.by?.W||!Array.isArray(score.repair))return score
+    const work=out.pendingWork.filter(w=>w.scoreId===score.id&&w.key===score.topic)
+    const reviewed=work.filter(w=>w.review&&score.repair.includes(w.question))
+    const pending=work.filter(w=>!w.review).length
+    if(!reviewed.length||pending>=score.pending)return score
+    const accepted=new Set(reviewed.filter(w=>w.review.ok).map(w=>w.question))
+    const [right,total]=score.by.W
+    return {...score,pending,right:score.right+accepted.size,
+      by:{...score.by,W:[right+accepted.size,total]},repair:score.repair.filter(c=>!accepted.has(c))}
+  })
   out.practice = { ...a.practice }
   for (const [date, minutes] of Object.entries(b.practice || {})) out.practice[date] = Math.max(minutes, out.practice[date] || 0)
   for (const [k, c] of Object.entries(b.cards)) if (!out.cards[k] || (c.last || 0) > (out.cards[k].last || 0)) out.cards[k] = c

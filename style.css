@@ -747,3 +747,11 @@ body[data-view="cross"] .tx-feedback { margin-block:1rem }
 .sixty summary {font-weight:700;cursor:pointer}
 .sixty progress,.sixty>button.quiet {display:block;width:100%;text-align:start;height:auto}
 .sixty progress {height:.4rem;margin-block:1rem}
+
+/* L2 comparisons keep long Persian and Arabic answers readable on a phone. */
+.two-scene { overflow-wrap:anywhere }
+.two-scene textarea { display:block; box-sizing:border-box; width:100%; margin:.85rem 0; line-height:1.9; resize:vertical }
+.two-scene [hidden] { display:none }
+.two-scene .two-context { font-size:.95em; margin-block:.65rem }
+.two-scene .two-attempt { white-space:pre-wrap; margin-bottom:.8rem }
+.two-scene .discover-answer { scroll-margin-block:5rem }

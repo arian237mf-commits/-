@@ -10,10 +10,16 @@ with sync_playwright() as w,tempfile.TemporaryDirectory() as td:
   p.goto(Path(arg).resolve().as_uri(),timeout=90000)
   p.evaluate("""()=>{
    state=fresh();state.set.gates=false;state.set.effects=false
-   for(const key of ['read:1','gram:2','gram:9','L0','L1']){
+   for(const key of ['read:1','gram:2','gram:9','L0','L1','gram:29','L2']){
     openRun('checkpoint',key);actions.step(1)
     for(let i=0;i<3;i++){run.heard=true;actions.answer(current().a)}
     actions.leave()
+   }
+   for(const key of ['gram:29','gram:15','gram:16','gram:17','gram:18','gram:19','gram:20','speak:1.1','speak:2.1','speak:2.2'])state.done[key]=[Date.now()]
+   for(const kind of ['place','exam']){
+     openRun(kind,'now');actions.step(1)
+     for(let i=0;i<3;i++){run.heard=true;actions.answer(current().a)}
+     actions.leave()
    }
    go('transfer','mission/read:1')
   }""")
@@ -23,7 +29,7 @@ with sync_playwright() as w,tempfile.TemporaryDirectory() as td:
   with p.expect_download() as d:p.evaluate('actions.backup(true)')
   f=Path(td)/'transfer.json';d.value.save_as(f)
   raw=json.loads(f.read_text());p.context.close()
-  assert len(raw['blobs'])==1 and len(raw['state']['quizzes'])==5
+  assert len(raw['blobs'])==1 and len(raw['state']['quizzes'])==9
   p=b.new_page(offline=True,viewport={'width':360,'height':780})
   p.goto((root/'Lisan.html').as_uri(),timeout=90000)
   result=p.evaluate("""async raw=>{
@@ -33,7 +39,8 @@ with sync_playwright() as w,tempfile.TemporaryDirectory() as td:
     if(recs.length!==1||recs[0].id!==state.performances['read:1'].recording || !recs[0].blob.size)throw Error('recording')
     const summary={}
     for(const [k,d] of Object.entries(raw.state.quizzes)){
-     openRun('checkpoint',k.slice(11))
+     if(k.startsWith('checkpoint:'))openRun('checkpoint',k.slice(11))
+     else openRun(k,'now')
      const arch=state.archive?.find(v=>v.key===k)
      const kept=run.exam.length
      if(kept<3&&(!arch||JSON.stringify(arch.draft.responses)!==JSON.stringify(d.responses)||!document.body.innerText.includes('سابقه')))throw Error('lost '+k+' '+JSON.stringify([view,kept,arch?.rows,document.body.innerText.slice(0,160)]))

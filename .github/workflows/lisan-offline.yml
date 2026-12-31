@@ -36,6 +36,7 @@ jobs:
         run: |
           python3 tools/grammar_audit.py
           python3 tools/l1_audit.py
+          python3 tools/l2_audit.py "$RUNNER_TEMP/LISAN-L2-Review.zip"
           git diff --exit-code -- data/course.js sw.js docs/content/*.csv
       - name: Verify reviewer materials locally without publishing recordings
         run: |

@@ -10,11 +10,24 @@ function examResult() {
   for (const x of run.exam) { if (x.status === 'flawed' && run.kind !== 'checkpoint') continue; const s = (by[x.q.k] ||= [0, 0]); s[1]++; x.ok && s[0]++ }
   return by
 }
+function assessmentLesson(c){
+  const [tag,kind,id]=c.split(':')
+  if(tag!=='assess'||kind==='field')return
+  if(kind==='l2'&&+c.split(':')[3]>=2){
+    const audio=l2Case(id,+c.split(':')[3])?.audio
+    const key=l2Keys.find(k=>l2Clips(k).some(clip=>clip===audio||audio?.startsWith(clip+'_')))
+    if(key)return key
+  }
+  const key=kind==='l2'?id.replace('.',':'):kind+':'+id
+  return topicOf.has(key)?key:null
+}
 const answers = () => '<details><summary>پاسخ‌ها</summary>' + run.exam.map(x => {
   const q=x.q, practice=!x.ok && x.status!=='flawed' && grammarRepair(q.c)
-  const detail=q.field&&!x.ok&&x.v?'<p>'+esc(txIssue(['',[q.a,...q.also].join('/').replace(/^/,q.txMarks?'*':''),'',q.c],x.v))+'</p>':practice && x.v ? '<p>'+esc(writingIssue(q,x.v))+'</p>' : ''
-  const link=q.field&&!x.ok?fieldRepair(q.c):practice ? btn('مرور قاعده و تمرین دیگر','go',['gram','g'+topicParent(...practice.c.split(':').slice(1))],'quiet') : ''
-  const keys=modelAnswers(q)+(q.field&&q.audio?say(q.audio,'بازشنوی'):'')
+  const detail=needsReader(x)?'':q.field&&!x.ok&&x.v?'<p>'+esc(txIssue(['',[q.a,...q.also].join('/').replace(/^/,q.txMarks?'*':''),'',q.c],x.v))+'</p>':practice && x.v ? '<p>'+esc(writingIssue(q,x.v))+'</p>' : ''
+  const lesson=assessmentLesson(q.c)
+  const link=q.field&&!x.ok?fieldRepair(q.c):!x.ok&&lesson?
+    btn('برگشت به درس · '+esc(short(lesson.split(':'))),'open',lesson.split(':'),'quiet'):practice ? btn('مرور قاعده و تمرین دیگر','go',['gram','g'+topicParent(...practice.c.split(':').slice(1))],'quiet') : ''
+  const keys=modelAnswers(q)+(q.audio?say(q.audio,'بازشنوی'):'')
   return '<div class="line">'+q.ask+'<p>'+(x.status==='flawed'?'گزارش اشکال':x.ok?'✓':(needsReader(x)?'نیازمند ارزیابی · ':'✕ پاسخ تو · ')+esc(x.v||'نمی‌دانم'))+
     '</p>'+detail+keys+'<small>'+esc(q.why||'')+'</small>'+link+zeroRepair(q)+'</div>'
 }).join('') + '</details>'
@@ -29,57 +42,126 @@ const PLACE = [
     const i = d.clips?.findIndex(Boolean)
     return i >= 0 ? askLine(d, i, 'L') : askVocab(allVocab().find(x => x.d === d), 'R', 0)
   }) }]
+// A short diagnostic only supports recommendations for the sampled lessons.
+// Existing drafts keep their original prompts, including partial old dictations.
+const placementSamples = [
+  ['read:9','read:6','read:12'], ['gram:3','gram:2','gram:6'],
+  ['gram:9','gram:12','gram:7','gram:13'], ['speak:1.1','speak:2.1','speak:2.2']
+]
+function placementGrammar(part){
+  const rows=part===1?[
+    ['با هذا یا هذه و طبيبة بگو «این یک پزشک زن است».','هَذِهِ طَبِيبَةٌ','اشاره به زن با هذه می‌آید.'],
+    ['با افزودن حرف تعریف به كتاب بگو «آن کتابِ مشخص». فقط یک کلمه بنویس.','الْكِتَابُ','ال به خود اسم وصل می‌شود.'],
+    ['«در خانه» را با في و البيت بنویس. حرکت تاء را هم بگذار.','فِي الْبَيْتِ^','بعد از حرف جر، این اسم کسره می‌گیرد.']
+  ]:[
+    placementPrompts[3],
+    ['با ما و ذَهَبَ بدون ضمیر جدا بگو «نرفتیم».','مَا ذَهَبْنَا','ما فعل ماضی را نفی می‌کند و نا شناسهٔ ماست.'],
+    placementPrompts[1],
+    ['به یک مرد با فَتَحَ و الباب بگو «در را باز کن».','اِفْتَحْ^ الْبَابَ','امرِ مخاطب مرد مفردِ این فعل به سکون ختم می‌شود.']
+  ]
+  return rows.map((args,i)=>writing('diagnostic:grammar:'+part+':'+i,...args))
+}
+function placementListening(){
+  return [
+    ['d1_1_0','سلام مربوط به چه زمانی از روز است؟ یک واژهٔ فارسی.','صبح/صبحگاه','صباح نشانهٔ صبح است.'],
+    ['d2_1_1','پرسش مربوط به صبح چه روزی است؟ فارسی.','دیروز/صبح دیروز/دیروز صبح','البارحة الصبح به صبح دیروز اشاره دارد.'],
+    ['d2_2_0','برندا چه نسبتی با گوینده دارد؟ فارسی.','همسر/همسرش/زن/زنش/همسر او','مرتي یعنی همسرم.'],
+    ['d1_1_4','میزبان در پایان چه چیزی تعارف می‌کند؟ یک اسم کلی به فارسی.','نوشیدنی/نوشیدنی‌ها/یک نوشیدنی','تشرب فد شي یعنی چیزی می‌نوشی؟']
+  ].map(([audio,prompt,forms,why],n)=>{
+    const [a,...also]=forms.split('/')
+    return {c:'diagnostic:message:'+n,k:'L',audio,ask:'<p>'+esc(prompt)+'</p>',a,also,why,contextual:true}
+  })
+}
 UNIT.place = {
   ids: () => [], info: () => ({ title: 'تعیین سطح' }),
   steps(_id,_round,_legacy,_old,_layout,draft=state.quizzes.place) {
-    const out = [{ title: 'از کجا شروع کنیم؟', html: '<p>چهارده پرسش کوتاه. اگر خارج شوی، پاسخ‌ها ذخیره می‌شوند و از همان سؤال ادامه می‌دهی. حدس نزن؛ اگر بلد نیستی «نمی‌دانم» بزن. درس‌های بخشی که همه را درست جواب بدهی کنار گذاشته می‌شود و هر وقت خواستی باز هم در نقشه هست.</p>' }]
-    PLACE.forEach((p, n) => (draft?.questions?.[3]?.c.startsWith('g:') ? p.qs() : diagnostic(n,draft?.questions?.[0]?.c?.startsWith('assess:read:'))).forEach(q => { const s = examStep(q, p.name); s.q.part = n; out.push(s) }))
-    out.push({ title: 'نتیجه', html: () => {
-      const pass = PLACE.map((p, n) => { const r = run.exam.filter(x => x.q.part === n); return r.length === run.steps.filter(s => s.q?.part === n).length && r.every(x => x.ok) })
-      if (!pass[1]) pass[2] = false
-      run.pass = pass
-      return PLACE.map((p, n) => '<div class="line"><b>' + p.name + '</b> <small>' + (pass[n] ? 'بلدی؛ کنار گذاشته می‌شود' : 'از همین‌جا شروع می‌کنیم') + '</small></div>').join('') + btn('همین را اعمال کن', 'applyPlace', [], 'primary') + answers()
-    } })
+    const out = [{title:'از کجا شروع کنیم؟',html:'<p>۱۴ پرسش دربارهٔ خواندن، دستور و شنیدن. اگر نمی‌دانی همان را بزن. پس از خروج می‌توانی ادامه بدهی. در پایان خودت تصمیم می‌گیری کدام درس‌های نمونه را از پیشنهادهای روزانه کنار بگذاری. آزمون فصل و پیش‌نیازهایش سر جای خود می‌مانند.</p>'}]
+    const updated=!draft||draft.questions?.[10]?.c?.startsWith('diagnostic:message:')
+    const samples=updated?placementSamples:[placementSamples[0],['gram:8','gram:7','gram:14'],['gram:9','gram:12','gram:17','gram:13'],C.dlg.slice(0,4).map(d=>'speak:'+d.id)]
+    PLACE.forEach((p,n)=>{
+      const questions=draft?.questions?.[3]?.c.startsWith('g:') ? p.qs()
+        : updated&&n===3 ? placementListening()
+        : updated&&n>0 ? placementGrammar(n)
+        : diagnostic(n,draft?.questions?.[0]?.c?.startsWith('assess:read:'))
+      for(const q of questions)out.push(examStep({...q,part:n},p.name))
+    })
+    out.push({ title:'نتیجهٔ پیشنهادی',html:()=>{
+      const rows=PLACE.map((p,n)=>run.exam.filter(x=>x.q.part===n))
+      const pass=rows.map(r=>r.length>0&&r.every(x=>x.ok))
+      if(!pass[1])pass[2]=false
+      run.pass=pass
+      run.samples=samples
+      return PLACE.map((p,n)=>'<div class="line"><b>'+p.name+'</b> · '+fa(rows[n].filter(x=>x.ok).length)+' از '+fa(rows[n].length)+
+        '<p>'+(pass[n]?'پیشنهاد برای رد کردن تمرینِ مقدماتی':'پیشنهاد برای مرور')+' · '+samples[n].map(k=>esc(short(k.split(':')))).join('، ')+'</p></div>').join('')+
+        btn('اعمال پیشنهادها','applyPlace',[],'primary')+btn('همهٔ درس‌ها را نگه دار','step',[1],'quiet')+answers()
+    }})
     return out
   }
 }
-actions.applyPlace = () => { run.pass.forEach((ok, n) => ok && PLACE[n].units().forEach(k => (state.skip[k] = Date.now()))); save(); actions.step(1) }
+actions.applyPlace=()=>{
+  run.pass.forEach((ok,n)=>{if(ok)for(const k of run.samples[n])if(!did(k)&&!state.attempts[k])state.skip[k]=Date.now()})
+  save()
+  actions.step(1)
+}
 
+// Weekly tests rotate the learner's own material. Prefer fresh prompts and
+// unrepresented skills, then cover different lessons before a second draw.
+function weeklyForm(){
+  const turn=state.exams.length
+  const previous=new Set(state.exams.at(-1)?.items||[])
+  const previousText=new Set([...previous].map(c=>attempt(()=>restoreQuestion({c}).q.ask)).filter(Boolean))
+  const eligible=C.route.flatMap(t=>t.units.filter(u=>state.done[u.join(':')]?.length))
+  const blocked=pendingExamItems()
+  const pool=[]
+  function add(step,key){
+    if(step?.q&&!blocked.has(step.q.c))pool.push({step,key})
+  }
+  for(const [kind,id] of eligible){
+    const key=kind+':'+id
+    for(let i=0;i<3;i++){
+      const q=sourceTask(kind,id,turn*3+i)
+      if(q?.a)add(examStep(q,'مرور هفتگی · '+txSkill[q.k]),key)
+    }
+  }
+  if(eligible.some(([kind])=>kind==='sura')){
+    for(const step of UNIT.transfer.steps().filter(s=>s.q).slice(0,2))add(examStep(step.q,step.title),'transfer')
+  }
+  // Do not draw arbitrary free-speech clips from future chapters.
+  const seed='weekly/'+turn
+  const selected=[],seen=new Set(),concepts=new Set(),counts={},units={},audio=new Set()
+  for(const item of pool){
+    const q=item.step.q
+    item.priority=()=> (previous.has(q.c)||previousText.has(q.ask)?40:0)+(units[item.key]||0)*8+
+      (q.audio&&audio.has(q.audio)?15:0)+(counts[q.k]||0)*3
+  }
+  const candidates=mix(pool,seed)
+  while(selected.length<12){
+    let best,cost=Infinity
+    for(const item of candidates){
+      const q=item.step.q
+      if(concepts.has(q.c)||seen.has(q.ask))continue
+      const value=item.priority()
+      if(value<cost){best=item;cost=value}
+    }
+    if(!best)break
+    const q=best.step.q
+    selected.push(best.step)
+    seen.add(q.ask);concepts.add(q.c)
+    if(q.audio)audio.add(q.audio)
+    counts[q.k]=(counts[q.k]||0)+1
+    units[best.key]=(units[best.key]||0)+1
+  }
+  return mix(selected,seed+'/order')
+}
 UNIT.exam = {
   ids: () => [], info: () => ({ title: 'آزمون هفتگی' }),
   steps() {
-    const doneG = C.gram.filter(g => did('gram:' + g.id)), doneD = C.dlg.filter(d => did('speak:' + d.id))
     const saved = state.quizzes.exam
-    const out = saved ? saved.questions.map(restoreQuestion) : UNIT.transfer.steps().filter(s => s.q).map(s => examStep(s.q, s.title))
-    if (!saved) {
-      for (const [kind, group] of Object.entries(series)) {
-        const completed = group.rows.filter(x => state.done[kind + ':' + x.id])
-        if (!completed.length) continue
-        const item = shuffle(completed)[0]
-        out.push(examStep(sourceTask(kind,item.id,state.exams.length),group.name))
-      }
-      const tested = new Set(state.log.map(e => e.c))
-      for (const event of state.log) {
-        const [kind, id, part] = event.c.split(':')
-        if (kind === 'duet') {
-          const clip = followUp(kind, id)?.clips[part]
-          if (clip) tested.add('h:' + clip + ':q')
-        }
-      }
-      for (const kind of ['sense', 'exchange']) {
-        for (const item of series[kind].rows) {
-          if (state.done[kind + ':' + item.id]) tested.add('h:' + item.clip + ':q')
-        }
-      }
-      shuffle(C.listen.filter(x => !state.done['listen:' + x.id] && !tested.has('h:' + x.id + ':q'))).sort((a, b) => a.level - b.level).slice(0, 6).slice(0, doneD.length > 1 ? 3 : 0).forEach(x => out.push(examStep({ ...askHeard(x, 'q'), extra: { unseen: true } }, 'صدای تازه')))
-      shuffle(doneG).slice(0, 5).forEach(g => out.push(examStep(newCase('gram',g.id,true,state.exams.length),'تولید دستوری')))
-      shuffle(doneD.flatMap(d=>[0,1,2,3].map(i=>sourceTask('speak',d.id,i)))).slice(0, 4).forEach(q => out.push(examStep(q,'بغدادی')))
-    }
-    const qs = out.filter(Boolean)
-    if (qs.length < 6) return [{ title: 'هنوز زود است', html: '<p>بعد از چند درس، اینجا هر هفته با متن و صدایی که ندیده‌ای سنجیده می‌شوی.</p>' }]
-    return [{ title: 'آزمون هفتگی', html: '<p>' + fa(qs.length) + ' پرسش، بدون راهنما و با یک بار پاسخ. در صورت وجود نمونهٔ تازه، متن و صدای جدید هم می‌آید. اگر خارج شوی، پاسخ‌ها ذخیره می‌شوند و از همان سؤال ادامه می‌دهی. نتیجه را در پایان می‌بینی.</p>' }, ...qs, { title: 'نتیجه', html: () => {
+    const qs = saved ? saved.questions.map(restoreQuestion) : weeklyForm()
+    if (qs.length < 6) return [{ title: 'هنوز زود است', html: '<p>پس از تکمیل چند درس، وقتی دست‌کم شش سؤال متفاوت آماده باشد می‌توانی آزمون بدهی.</p>' }]
+    return [{ title: 'آزمون هفتگی', html: '<p>' + fa(qs.length) + ' پرسش، بدون راهنما و با یک بار پاسخ. سؤال‌ها از درس‌های تکمیل‌شده انتخاب می‌شوند. مهارت‌های کم‌تمرین را در جدول پایان ببین. اگر خارج شوی، پاسخ‌ها ذخیره می‌شوند و از همان سؤال ادامه می‌دهی. نتیجه را در پایان می‌بینی.</p>' }, ...qs, { title: 'نتیجه', html: () => {
       const by = examResult(), last = state.exams.filter(e => e.id !== run.examId).at(-1)
-      if (!run.examId) { run.examId = run.draft.examId = Date.now(); state.exams.push({ t: run.examId, id: run.examId, by }); save() }
+      if (!run.examId) { run.examId = run.draft.examId = Date.now(); state.exams.push({ t: run.examId, id: run.examId, by, items:run.exam.map(x=>x.q.c) }); save() }
       const sum = b => Object.values(b).reduce((a, s) => [a[0] + s[0], a[1] + s[1]], [0, 0]), now = sum(by)
       return '<p class="big-fa"><b>' + fa(now[0]) + '</b> درست از ' + fa(now[1]) + '</p>' + table(by) + (last ? '<p><small>آزمون پیشین: ' + fa(sum(last.by)[0]) + ' از ' + fa(sum(last.by)[1]) + '. پرسش‌ها یکی نیستند، پس این مقایسه تقریبی است.</small></p>' : '') + answers()
     } }]
