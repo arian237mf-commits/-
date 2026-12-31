@@ -782,3 +782,12 @@ body[data-view="cross"] .tx-feedback { margin-block:1rem }
 .lex-tools input {flex:1;min-width:7rem}
 .lex-entry mark.current {background:#f7c450;color:#231708}
 .lex-search select {min-width:0;max-width:100%}
+.lex-gloss,#studyBooks {margin:.7rem 0;padding:.75rem;border-inline-start:3px solid var(--mint);background:var(--card);border-radius:.6rem}
+.lex-gloss strong {font:600 1.5rem/1.6 Naskh,serif;color:var(--mint)}
+.lex-gloss p {font-size:.92rem;margin:.25rem 0}
+.lex-entry summary .excerpt {display:block;overflow-wrap:anywhere}
+.lex-entry .excerpt mark {background:#ffe7ab;color:#392e14;border-radius:.2em}
+@media(max-width:480px){.lex-entry summary {grid-template-columns:minmax(0,1fr);gap:.1rem}.lex-entry summary>small {justify-self:start}}
+#studyMatches,#lexResults {scroll-margin-top:4.7rem}
+.lex-library {margin:.5rem 0 0;font-size:.88rem}
+.lex-library[open] .lex-covers {margin-top:.6rem}

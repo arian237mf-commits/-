@@ -24,6 +24,7 @@ jobs:
           python3 tools/content_audit.py
           python3 tools/journey_audit.py
           python3 tools/words_audit.py
+          python3 tools/dictionary_forms.py --check
       - name: Check scripts and portable build
         run: |
           for f in src/*.js data/*.js sw.js; do node --check "$f"; done
