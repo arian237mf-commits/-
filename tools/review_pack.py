@@ -3,7 +3,7 @@ from pathlib import Path
 import csv, io, json, sys, zipfile, re, ast
 
 root = Path(__file__).resolve().parents[1]
-course = json.loads((root/'data/course.js').read_text().removeprefix('window.COURSE='))
+course = json.loads((root/'data/course.js').read_text(encoding='utf-8').removeprefix('window.COURSE='))
 topics = [x for x in course['route'] if x['level'] in ('L0','L1')]
 keys = [':'.join(u) for t in topics for u in t['units']]
 assert len(keys) == 184
@@ -16,7 +16,7 @@ with zipfile.ZipFile(sys.argv[1], 'w', zipfile.ZIP_DEFLATED) as z:
             writer.writerow(row + ['بررسی نشده','','','','',''])
         z.writestr(name,stream.getvalue().encode('utf-8-sig'))
     z.write(root/'docs/content/REVIEW.fa.md','README.fa.md')
-    z.writestr('STATUS.fa.md',(root/'docs/content/STATUS.fa.md').read_text().replace('../../LICENSES.txt','LICENSES.txt'))
+    z.writestr('STATUS.fa.md',(root/'docs/content/STATUS.fa.md').read_text(encoding='utf-8').replace('../../LICENSES.txt','LICENSES.txt'))
     z.write(root/'docs/content/PILOT.fa.md','PILOT.fa.md')
     for name in ['LICENSES.txt','data/practicum.js','src/practicum.js','src/evidence.js','data/discovery.js','data/cross.js','data/finals.js',
                  'data/duets.txt','data/audio.json','src/journey.js','src/transfer.js',
@@ -63,7 +63,7 @@ with zipfile.ZipFile(sys.argv[1], 'w', zipfile.ZIP_DEFLATED) as z:
     sheet('families.csv',['درس','ریشه','اسم','جنس و جمع','وزن','خانواده','هم‌آیی','فصیح','عراقی','سؤال','پاسخ'],bank('practicum',2))
     sheet('passages.csv',['سوره','شروع','پایان','تکلیف','ساختار','سورهٔ مقایسه','آیه','انتقال'],bank('practicum',3))
     sheet('transforms.csv',['درس','مثال','درخواست','پاسخ','تغییر','پاسخ دوم','توضیح'],bank('practicum',4))
-    raw=(root/'data/transfer.js').read_text().split('const listeningChecks=')[1].strip()
+    raw=(root/'data/transfer.js').read_text(encoding='utf-8').split('const listeningChecks=')[1].strip()
     voices=ast.literal_eval(re.sub(r'(L[01]):',r'"\1":',raw))
     sheet('delayed-listening.csv',['فصل','نوبت','روز','ضبط','پرسش','پاسخ','بازخورد'],
           [[l,i+1,day]+r for l,pool in voices.items() for i,pair in enumerate(pool) for day,r in zip([1,7],pair)])
@@ -93,5 +93,5 @@ with zipfile.ZipFile(sys.argv[1], 'w', zipfile.ZIP_DEFLATED) as z:
             source,who,rights='LICENSES.txt','نامشخص','نیازمند بررسی'
         return [path,label,source,who,'مستند نشده',rights]
     sheet('provenance.csv',['فایل','برچسب','منبع','اطلاعات گوینده','شهر گوینده','وضعیت ثبت‌شده در پروژه'],[provenance(row) for row in audio])
-    sheet('tajwid.csv',['سوره','پرسش','پاسخ','توضیح'],[[a[0],a[1],a[2],a[-1]] for a in (s.split('|') for s in (root/'data/tajwid.txt').read_text().splitlines() if s and not s.startswith('#')) if 'sura:'+a[0] in keys])
+    sheet('tajwid.csv',['سوره','پرسش','پاسخ','توضیح'],[[a[0],a[1],a[2],a[-1]] for a in (s.split('|') for s in (root/'data/tajwid.txt').read_text(encoding='utf-8').splitlines() if s and not s.startswith('#')) if 'sura:'+a[0] in keys])
     print(len(audio),'audio files,',len(record),'missing lines,',len(ayat),'verses')

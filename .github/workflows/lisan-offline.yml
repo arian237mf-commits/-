@@ -10,18 +10,50 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Rebuild course and validate lesson banks
         run: |
           python3 tools/build_course.py
+          python3 tools/content_audit.py
           python3 tools/journey_audit.py
-          git diff --exit-code -- data/course.js docs/content/learning-journey.csv
       - name: Check scripts and portable build
         run: |
-          for f in src/*.js data/{cross,discovery,finals,practicum,transfer}.js; do node --check "$f"; done
+          for f in src/*.js data/*.js sw.js; do node --check "$f"; done
+          node tests/verbs.mjs
           python3 build.py
+      - name: Install browser test dependencies
+        run: |
+          python3 -m pip install playwright==1.62.0
+          python3 -m playwright install --with-deps --only-shell chromium
+      - name: Compare tracked files with the running course
+        run: |
+          python3 tools/grammar_audit.py
+          python3 tools/l1_audit.py
+          git diff --exit-code -- data/course.js sw.js docs/content/*.csv
       - name: Verify reviewer materials locally without publishing recordings
         run: |
           python3 tools/review_pack.py "$RUNNER_TEMP/LISAN-Review.zip"
           python3 tools/verify_review.py "$RUNNER_TEMP/LISAN-Review.zip"
+      - name: Test web and offline lessons, grading, review and backup
+        run: python3 tests/browser_checks.py
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Decode and check every local recording
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          python3 tests/audio.py
